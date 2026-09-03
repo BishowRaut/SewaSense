@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - SewaSense</title>
+</head>
+<body>
+
+    <h1>Create Your SewaSense Account</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Username:</label>
+        <input type="text" name="username" required>
+
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <br><br>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <br><br>
+
+        <label>Phone:</label>
+        <input type="text" name="phone" required>
+
+        <br><br>
+
+        <label>Address:</label>
+        <input type="text" name="address" required>
+
+        <br><br>
+
+        <label>Account Type:</label>
+
+        <br>
+
+        <input type="radio" name="role" value="customer" required>
+        <label>Customer</label>
+
+        <br>
+
+        <input type="radio" name="role" value="provider">
+        <label>Provider</label>
+
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</body>
+</html>
