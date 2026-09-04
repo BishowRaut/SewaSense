@@ -7,9 +7,10 @@ from .views import (
     customer_dashboard,
     provider_dashboard,
     admin_dashboard,
-    profile_view
+    customer_profile,
+    provider_profile,
+    edit_customer_profile
 )
-
 
 urlpatterns = [
 
@@ -44,14 +45,20 @@ urlpatterns = [
     # Customer Profile
     path(
         'customer/profile/',
-         profile_view,
-        name='profile'
+          customer_profile,
+        name='customer_profile'
+),
+# Edit Customer Profile
+path(
+    'customer/profile/edit/',
+    edit_customer_profile,
+    name='edit_customer_profile'
 ),
 
    # Provider Profile
     path(
         'provider/profile/',
-         profile_view,
-        name='profile'
+          provider_profile,
+        name='provider_profile'
 ),
 ]

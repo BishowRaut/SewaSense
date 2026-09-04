@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Profile - SewaSense</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #F8FAFC;
+            color: #172033;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 72px;
+
+            background-color: #FFFFFF;
+
+            border-bottom: 1px solid #E2E8F0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 48px;
+        }
+
+        .logo {
+            text-decoration: none;
+
+            font-size: 24px;
+            font-weight: 700;
+
+            color: #0B2E59;
+        }
+
+        .logo span {
+            color: #009688;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+
+            color: #64748B;
+
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: #0B2E59;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            max-width: 800px;
+
+            margin: 48px auto;
+
+            padding: 0 24px;
+        }
+
+        .page-title {
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-size: 32px;
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            font-size: 15px;
+
+            color: #64748B;
+        }
+
+        /* =========================
+           FORM CARD
+        ========================= */
+
+        .form-card {
+            background-color: #FFFFFF;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 12px;
+
+            padding: 32px;
+
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        /* =========================
+           PROFILE PHOTO
+        ========================= */
+
+        .photo-section {
+            display: flex;
+
+            align-items: center;
+
+            gap: 20px;
+
+            padding-bottom: 28px;
+
+            margin-bottom: 28px;
+
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .profile-photo {
+            width: 80px;
+            height: 80px;
+
+            border-radius: 50%;
+
+            background-color: #E6F7F4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+
+            font-size: 32px;
+
+            color: #009688;
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        .photo-info h3 {
+            font-size: 16px;
+
+            margin-bottom: 6px;
+        }
+
+        .photo-info p {
+            font-size: 12px;
+
+            color: #64748B;
+
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            font-size: 13px;
+        }
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+
+            color: #172033;
+        }
+
+        .form-group input {
+            width: 100%;
+
+            height: 46px;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 8px;
+
+            padding: 0 14px;
+
+            font-size: 14px;
+
+            color: #172033;
+
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #009688;
+
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.18);
+        }
+
+        .form-row {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 16px;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .actions {
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 12px;
+
+            margin-top: 28px;
+
+            padding-top: 24px;
+
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .cancel-button,
+        .save-button {
+            text-decoration: none;
+
+            padding: 11px 20px;
+
+            border-radius: 8px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+        .cancel-button {
+            background-color: #FFFFFF;
+
+            color: #64748B;
+
+            border: 1px solid #E2E8F0;
+        }
+
+        .cancel-button:hover {
+            background-color: #F8FAFC;
+        }
+
+        .save-button {
+            border: none;
+
+            background-color: #009688;
+
+            color: #FFFFFF;
+        }
+
+        .save-button:hover {
+            background-color: #00796B;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .footer {
+            margin-top: 60px;
+
+            padding: 24px;
+
+            text-align: center;
+
+            border-top: 1px solid #E2E8F0;
+
+            color: #64748B;
+
+            font-size: 13px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .container {
+                margin: 32px auto;
+            }
+
+            .form-card {
+                padding: 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .cancel-button,
+            .save-button {
+                text-align: center;
+
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================= -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            Sewa<span>Sense</span>
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}" class="nav-link">
+                Home
+            </a>
+
+            <a href="{% url 'customer_dashboard' %}" class="nav-link">
+                Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+
+    <main class="container">
+
+
+        <div class="page-title">
+
+            <h1>
+                Edit Profile
+            </h1>
+
+            <p>
+                Update your personal information.
+            </p>
+
+        </div>
+
+
+        <!-- =========================
+             FORM CARD
+        ========================= -->
+
+        <div class="form-card">
+
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+
+                <!-- =========================
+                     PROFILE PHOTO
+                ========================= -->
+
+                <div class="photo-section">
+
+                    <div class="profile-photo">
+
+                        {% if profile.profile_photo %}
+
+                            <img
+                                src="{{ profile.profile_photo.url }}"
+                                alt="Profile Photo"
+                            >
+
+                        {% else %}
+
+                            👤
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="photo-info">
+
+                        <h3>
+                            Profile Photo
+                        </h3>
+
+                        <p>
+                            Upload a photo to personalize your profile.
+                        </p>
+
+                        <input
+                            type="file"
+                            name="profile_photo"
+                            class="file-input"
+                            accept="image/*"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================
+                     FULL NAME
+                ========================= -->
+
+                <div class="form-group">
+
+                    <label for="full_name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ profile.full_name }}"
+                        placeholder="Enter your full name"
+                    >
+
+                </div>
+
+
+                <!-- =========================
+                     PHONE + CITY
+                ========================= -->
+
+                <div class="form-row">
+
+
+                    <div class="form-group">
+
+                        <label for="phone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="phone"
+                            name="phone"
+                            value="{{ profile.phone }}"
+                            placeholder="Enter your phone number"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="city">
+                            City
+                        </label>
+
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            value="{{ profile.city }}"
+                            placeholder="Enter your city"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================
+                     ADDRESS
+                ========================= -->
+
+                <div class="form-group">
+
+                    <label for="address">
+                        Address
+                    </label>
+
+                    <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        value="{{ profile.address }}"
+                        placeholder="Enter your address"
+                    >
+
+                </div>
+
+
+                <!-- =========================
+                     ACTIONS
+                ========================= -->
+
+                <div class="actions">
+
+                    <a
+                        href="{% url 'customer_profile' %}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Save Changes
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+
+    <footer class="footer">
+
+        © 2026 SewaSense.
+        Connecting customers with trusted local services.
+
+    </footer>
+
+
+</body>
+
+</html>

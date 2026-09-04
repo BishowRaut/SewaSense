@@ -1,11 +1,1498 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
+    <title>Admin Dashboard - SewaSense</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #F8FAFC;
+            color: #172033;
+        }
+
+        /* =========================
+           MAIN LAYOUT
+        ========================= */
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 240px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            height: 72px;
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 24px;
+
+            border-bottom: 1px solid #E2E8F0;
+
+            text-decoration: none;
+
+            font-size: 24px;
+            font-weight: 700;
+
+            color: #0B2E59;
+        }
+
+        .logo span {
+            color: #009688;
+        }
+
+        .admin-badge {
+            margin-left: 8px;
+
+            padding: 4px 7px;
+
+            border-radius: 999px;
+
+            background-color: #0B2E59;
+            color: #FFFFFF;
+
+            font-size: 9px;
+            font-weight: 600;
+
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            padding: 24px 16px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            font-weight: 600;
+
+            color: #94A3B8;
+
+            text-transform: uppercase;
+
+            margin: 0 12px 12px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 11px 12px;
+
+            margin-bottom: 4px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            color: #64748B;
+
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background-color: #F1F5F9;
+            color: #0B2E59;
+        }
+
+        .menu-item.active {
+            background-color: #E6F7F4;
+            color: #00796B;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+
+            padding: 16px;
+
+            border-top: 1px solid #E2E8F0;
+        }
+
+        /* =========================
+           MAIN AREA
+        ========================= */
+
+        .main {
+            margin-left: 240px;
+
+            width: calc(100% - 240px);
+
+            min-height: 100vh;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            height: 64px;
+
+            background-color: #FFFFFF;
+
+            border-bottom: 1px solid #E2E8F0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 32px;
+        }
+
+        .topbar-title {
+            font-size: 18px;
+            font-weight: 600;
+
+            color: #172033;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+
+            background-color: #0B2E59;
+            color: #FFFFFF;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 17px;
+        }
+
+        .admin-name {
+            font-size: 14px;
+            font-weight: 600;
+
+            color: #172033;
+        }
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        .content {
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            padding: 32px;
+        }
+
+        /* =========================
+           WELCOME
+        ========================= */
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            font-weight: 600;
+
+            color: #172033;
+
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            font-size: 15px;
+
+            color: #64748B;
+        }
+
+        /* =========================
+           STATISTICS
+        ========================= */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 16px;
+
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: #FFFFFF;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 8px;
+
+            background-color: #E6F7F4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 20px;
+
+            margin-bottom: 14px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+
+            color: #64748B;
+
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+
+            font-weight: 700;
+
+            color: #172033;
+        }
+
+        .stat-change {
+            margin-top: 6px;
+
+            font-size: 11px;
+
+            color: #16A34A;
+        }
+
+        /* =========================
+           SECTION
+        ========================= */
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+
+            font-weight: 600;
+        }
+
+        .view-all {
+            text-decoration: none;
+
+            color: #00796B;
+
+            font-size: 14px;
+
+            font-weight: 600;
+        }
+
+        .view-all:hover {
+            color: #0B2E59;
+        }
+
+        /* =========================
+           CARD
+        ========================= */
+
+        .card {
+            background-color: #FFFFFF;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 12px;
+
+            padding: 24px;
+
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        /* =========================
+           DASHBOARD GRID
+        ========================= */
+
+        .dashboard-grid {
+            display: grid;
+
+            grid-template-columns: 1.4fr 1fr;
+
+            gap: 24px;
+        }
+
+        /* =========================
+           ACTIVITY
+        ========================= */
+
+        .activity {
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 14px;
+
+            padding: 16px 0;
+
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .activity:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 8px;
+
+            background-color: #E6F7F4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 19px;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin-bottom: 5px;
+        }
+
+        .activity-description {
+            font-size: 12px;
+
+            color: #64748B;
+
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 11px;
+
+            color: #94A3B8;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            padding: 5px 10px;
+
+            border-radius: 999px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: #DCFCE7;
+            color: #15803D;
+        }
+
+        .status-warning {
+            background-color: #FEF3C7;
+            color: #B45309;
+        }
+
+        .status-info {
+            background-color: #DBEAFE;
+            color: #2563EB;
+        }
+
+        /* =========================
+           MANAGEMENT CARDS
+        ========================= */
+
+        .management-grid {
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 16px;
+        }
+
+        .management-card {
+            background-color: #FFFFFF;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            text-decoration: none;
+
+            color: #172033;
+
+            transition: 0.2s ease;
+
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .management-card:hover {
+            border-color: #009688;
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        .management-icon {
+            width: 46px;
+            height: 46px;
+
+            border-radius: 10px;
+
+            background-color: #E6F7F4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 22px;
+
+            margin-bottom: 14px;
+        }
+
+        .management-card h3 {
+            font-size: 15px;
+
+            font-weight: 600;
+
+            margin-bottom: 5px;
+        }
+
+        .management-card p {
+            font-size: 12px;
+
+            line-height: 1.5;
+
+            color: #64748B;
+        }
+
+        /* =========================
+           QUICK ACTIONS
+        ========================= */
+
+        .quick-actions {
+            display: grid;
+
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 12px;
+        }
+
+        .quick-action {
+            padding: 15px;
+
+            border: 1px solid #E2E8F0;
+
+            border-radius: 8px;
+
+            background-color: #FFFFFF;
+
+            text-decoration: none;
+
+            text-align: center;
+
+            color: #172033;
+
+            font-size: 13px;
+
+            font-weight: 500;
+        }
+
+        .quick-action:hover {
+            border-color: #009688;
+
+            background-color: #E6F7F4;
+
+            color: #00796B;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .footer {
+            margin-top: 48px;
+
+            padding: 24px 0;
+
+            border-top: 1px solid #E2E8F0;
+
+            text-align: center;
+
+            color: #64748B;
+
+            font-size: 13px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1000px) {
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .management-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+
+                width: 100%;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 450px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+
 </head>
+
+
 <body>
-    <h1>Admin</h1>
+
+<div class="dashboard">
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+
+
+        <!-- Logo -->
+
+        <a href="{% url 'home' %}" class="logo">
+
+            Sewa<span>Sense</span>
+
+            <span class="admin-badge">
+                Admin
+            </span>
+
+        </a>
+
+
+        <div class="sidebar-menu">
+
+            <div class="menu-title">
+                Administration
+            </div>
+
+
+            <!-- Dashboard -->
+
+            <a href="{% url 'admin_dashboard' %}"
+               class="menu-item active">
+
+                <span class="menu-icon">
+                    🏠
+                </span>
+
+                Dashboard
+
+            </a>
+
+
+            <!-- Users -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    👥
+                </span>
+
+                Manage Users
+
+            </a>
+
+
+            <!-- Providers -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    👨‍🔧
+                </span>
+
+                Manage Providers
+
+            </a>
+
+
+            <!-- Services -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    🔧
+                </span>
+
+                Manage Services
+
+            </a>
+
+
+            <!-- Bookings -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    📋
+                </span>
+
+                Manage Bookings
+
+            </a>
+
+
+            <!-- Payments -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    💳
+                </span>
+
+                Manage Payments
+
+            </a>
+
+
+            <!-- Reviews -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    ⭐
+                </span>
+
+                Manage Reviews
+
+            </a>
+
+
+            <!-- Reports -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    📊
+                </span>
+
+                Reports
+
+            </a>
+
+
+            <!-- Settings -->
+
+            <a href="#"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    ⚙️
+                </span>
+
+                Settings
+
+            </a>
+
+        </div>
+
+
+        <!-- Sidebar Bottom -->
+
+        <div class="sidebar-bottom">
+
+            <a href="{% url 'home' %}"
+               class="menu-item">
+
+                <span class="menu-icon">
+                    🌐
+                </span>
+
+                Home Page
+
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main class="main">
+
+
+        <!-- =========================
+             TOPBAR
+        ========================= -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Admin Dashboard
+            </div>
+
+
+            <div class="admin-user">
+
+                <div class="admin-avatar">
+                    A
+                </div>
+
+                <div class="admin-name">
+
+                    {{ request.user.username }}
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =========================
+             CONTENT
+        ========================= -->
+
+        <div class="content">
+
+
+            <!-- =========================
+                 WELCOME
+            ========================= -->
+
+            <section class="welcome">
+
+                <h1>
+                    Welcome, {{ request.user.username }}!
+                </h1>
+
+                <p>
+                    Manage and monitor the SewaSense platform from one place.
+                </p>
+
+            </section>
+
+
+            <!-- =========================
+                 STATISTICS
+            ========================= -->
+
+            <section class="stats">
+
+
+                <!-- Total Users -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        👥
+                    </div>
+
+                    <div class="stat-label">
+                        Total Users
+                    </div>
+
+                    <div class="stat-value">
+                        124
+                    </div>
+
+                    <div class="stat-change">
+                        +8 this month
+                    </div>
+
+                </div>
+
+
+                <!-- Providers -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        👨‍🔧
+                    </div>
+
+                    <div class="stat-label">
+                        Service Providers
+                    </div>
+
+                    <div class="stat-value">
+                        48
+                    </div>
+
+                    <div class="stat-change">
+                        +5 this month
+                    </div>
+
+                </div>
+
+
+                <!-- Bookings -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        📋
+                    </div>
+
+                    <div class="stat-label">
+                        Total Bookings
+                    </div>
+
+                    <div class="stat-value">
+                        186
+                    </div>
+
+                    <div class="stat-change">
+                        +18 this month
+                    </div>
+
+                </div>
+
+
+                <!-- Revenue -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        💰
+                    </div>
+
+                    <div class="stat-label">
+                        Platform Revenue
+                    </div>
+
+                    <div class="stat-value">
+                        Rs. 86K
+                    </div>
+
+                    <div class="stat-change">
+                        +12% this month
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 ACTIVITY + OVERVIEW
+            ========================= -->
+
+            <div class="dashboard-grid">
+
+
+                <!-- Recent Activity -->
+
+                <section class="card">
+
+                    <div class="section-header">
+
+                        <h2>
+                            Recent Activity
+                        </h2>
+
+                        <a href="#"
+                           class="view-all">
+
+                            View All
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- Activity 1 -->
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            👤
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                New customer registered
+                            </div>
+
+                            <div class="activity-description">
+                                A new customer joined SewaSense.
+                            </div>
+
+                            <div class="activity-time">
+                                10 minutes ago
+                            </div>
+
+                        </div>
+
+                        <span class="status status-success">
+                            New
+                        </span>
+
+                    </div>
+
+
+                    <!-- Activity 2 -->
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            👨‍🔧
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                New provider registered
+                            </div>
+
+                            <div class="activity-description">
+                                A service provider submitted a registration.
+                            </div>
+
+                            <div class="activity-time">
+                                35 minutes ago
+                            </div>
+
+                        </div>
+
+                        <span class="status status-info">
+                            Review
+                        </span>
+
+                    </div>
+
+
+                    <!-- Activity 3 -->
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            📋
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                New booking created
+                            </div>
+
+                            <div class="activity-description">
+                                A customer requested a plumbing service.
+                            </div>
+
+                            <div class="activity-time">
+                                1 hour ago
+                            </div>
+
+                        </div>
+
+                        <span class="status status-success">
+                            Booking
+                        </span>
+
+                    </div>
+
+
+                    <!-- Activity 4 -->
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            ⭐
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                New review submitted
+                            </div>
+
+                            <div class="activity-description">
+                                A customer submitted a service review.
+                            </div>
+
+                            <div class="activity-time">
+                                2 hours ago
+                            </div>
+
+                        </div>
+
+                        <span class="status status-warning">
+                            Review
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Platform Overview -->
+
+                <section class="card">
+
+                    <div class="section-header">
+
+                        <h2>
+                            Platform Overview
+                        </h2>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            👥
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                Customers
+                            </div>
+
+                            <div class="activity-description">
+                                Registered customers
+                            </div>
+
+                        </div>
+
+                        <strong>
+                            76
+                        </strong>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            👨‍🔧
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                Providers
+                            </div>
+
+                            <div class="activity-description">
+                                Active service providers
+                            </div>
+
+                        </div>
+
+                        <strong>
+                            48
+                        </strong>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            🔧
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                Services
+                            </div>
+
+                            <div class="activity-description">
+                                Available service types
+                            </div>
+
+                        </div>
+
+                        <strong>
+                            24
+                        </strong>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            ⭐
+                        </div>
+
+                        <div class="activity-info">
+
+                            <div class="activity-title">
+                                Reviews
+                            </div>
+
+                            <div class="activity-description">
+                                Customer reviews
+                            </div>
+
+                        </div>
+
+                        <strong>
+                            92
+                        </strong>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- =========================
+                 MANAGEMENT
+            ========================= -->
+
+            <section class="section"
+                     style="margin-top: 32px;">
+
+                <div class="section-header">
+
+                    <h2>
+                        Platform Management
+                    </h2>
+
+                </div>
+
+
+                <div class="management-grid">
+
+
+                    <!-- Users -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            👥
+                        </div>
+
+                        <h3>
+                            Manage Users
+                        </h3>
+
+                        <p>
+                            View and manage registered customers and users.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Providers -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            👨‍🔧
+                        </div>
+
+                        <h3>
+                            Manage Providers
+                        </h3>
+
+                        <p>
+                            Review and manage service provider accounts.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Services -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            🔧
+                        </div>
+
+                        <h3>
+                            Manage Services
+                        </h3>
+
+                        <p>
+                            Add, update, or remove service categories.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Bookings -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            📋
+                        </div>
+
+                        <h3>
+                            Manage Bookings
+                        </h3>
+
+                        <p>
+                            Monitor customer bookings and service status.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Payments -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            💳
+                        </div>
+
+                        <h3>
+                            Manage Payments
+                        </h3>
+
+                        <p>
+                            Monitor payments and transaction records.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Reviews -->
+
+                    <a href="#"
+                       class="management-card">
+
+                        <div class="management-icon">
+                            ⭐
+                        </div>
+
+                        <h3>
+                            Manage Reviews
+                        </h3>
+
+                        <p>
+                            Monitor customer ratings and reviews.
+                        </p>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 QUICK ACTIONS
+            ========================= -->
+
+            <section class="section">
+
+                <div class="section-header">
+
+                    <h2>
+                        Quick Actions
+                    </h2>
+
+                </div>
+
+
+                <div class="quick-actions">
+
+                    <a href="#"
+                       class="quick-action">
+
+                        👥 Manage Users
+
+                    </a>
+
+
+                    <a href="#"
+                       class="quick-action">
+
+                        👨‍🔧 Review Providers
+
+                    </a>
+
+
+                    <a href="#"
+                       class="quick-action">
+
+                        📊 View Reports
+
+                    </a>
+
+
+                    <a href="#"
+                       class="quick-action">
+
+                        ⚙️ Settings
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 FOOTER
+            ========================= -->
+
+            <footer class="footer">
+
+                © 2026 SewaSense.
+                Administration Panel.
+
+            </footer>
+
+
+        </div>
+
+    </main>
+
+</div>
+
 </body>
+
 </html>
