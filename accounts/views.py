@@ -54,12 +54,24 @@ def register_view(request):
         phone = request.POST['phone']
         address = request.POST['address']
 
+        # Check if username already exists
+        if User.objects.filter(username=username).exists():
+            return render(
+                request,
+                'accounts/register.html',
+                {
+                    'error': 'Username already exists. Please choose another username.'
+                }
+            )
+
+        # Create user account
         user = User.objects.create_user(
             username=username,
             email=email,
             password=password
         )
 
+        # Create SewaSense profile
         Profile.objects.create(
             user=user,
             role=role,
@@ -67,15 +79,17 @@ def register_view(request):
             address=address
         )
 
-        # Automatically log in the newly registered user
+        # Automatically login after registration
         login(request, user)
 
-        # Redirect based on selected role
+        # Redirect according to role
         if role == 'customer':
             return redirect('customer_dashboard')
 
         elif role == 'provider':
             return redirect('provider_dashboard')
+        elif role == 'admin':
+                    return redirect('admin_dashboard')
 
     return render(request, 'accounts/register.html')
 
@@ -85,6 +99,20 @@ def customer_dashboard(request):
         request,
         'accounts/customer/dashboard.html'
     )
+def customer_profile(request):
+
+    if request.user.profile.role != 'customer':
+        return redirect('provider_profile')
+
+    profile = request.user.profile
+
+    return render(
+        request,
+        'accounts/customer/profile.html',
+        {
+            'profile': profile
+        }
+    )
 
 
 def provider_dashboard(request):
@@ -92,10 +120,24 @@ def provider_dashboard(request):
         request,
         'accounts/provider/dashboard.html'
     )
+def provider_profile(request):
 
+    if request.user.profile.role != 'provider':
+        return redirect('customer_profile')
+
+    profile = request.user.profile
+
+    return render(
+        request,
+        'accounts/provider/profile.html',
+        {
+            'profile': profile
+        }
+    )
 
 def admin_dashboard(request):
     return render(
         request,
         'accounts/admin/dashboard.html'
     )
+    

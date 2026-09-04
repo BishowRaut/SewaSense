@@ -1,12 +1,1152 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SewaSense Home</title>
-</head>
-<body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <h1>Welcome to SewaSense</h1>
-    <p>You have successfully logged in.</p>
+    <title>SewaSense - Find Trusted Local Services</title>
 
-</body>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ================================
+           SewaSense Design System
+           ================================ */
+
+      :root {
+        --navy: #0b2e59;
+        --navy-hover: #082342;
+
+        --teal: #009688;
+        --teal-hover: #00796b;
+        --light-teal: #26b5a5;
+
+        --background: #f8fafc;
+        --white: #ffffff;
+
+        --text-primary: #172033;
+        --text-secondary: #64748b;
+
+        --border: #e2e8f0;
+
+        --success: #16a34a;
+        --warning: #f59e0b;
+
+        --soft-surface: #f1f5f9;
+      }
+
+      /* ================================
+           General Reset
+           ================================ */
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 1200px;
+        margin: auto;
+      }
+
+      /* ================================
+           Navigation Bar
+           ================================ */
+
+      .navbar {
+        height: 72px;
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+
+        display: flex;
+        align-items: center;
+
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .nav-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        color: var(--navy);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .logo-icon {
+        width: 38px;
+        height: 38px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: var(--teal);
+        color: var(--white);
+
+        border-radius: 10px;
+
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .nav-links a {
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+
+        transition: 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--navy);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .login-btn {
+        color: var(--navy);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .register-btn {
+        background: var(--teal);
+        color: var(--white);
+
+        padding: 10px 18px;
+
+        border-radius: 8px;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        transition: 0.2s ease;
+      }
+
+      .register-btn:hover {
+        background: var(--teal-hover);
+      }
+
+      /* ================================
+           Hero Section
+           ================================ */
+
+      .hero {
+        padding: 90px 0 80px;
+        background: var(--white);
+      }
+
+      .hero-content {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+
+        gap: 60px;
+        align-items: center;
+      }
+
+      .hero-text h1 {
+        color: var(--navy);
+
+        font-size: 48px;
+        line-height: 1.15;
+
+        font-weight: 700;
+
+        margin-bottom: 22px;
+      }
+
+      .hero-text h1 span {
+        color: var(--teal);
+      }
+
+      .hero-text p {
+        max-width: 600px;
+
+        color: var(--text-secondary);
+
+        font-size: 17px;
+
+        margin-bottom: 32px;
+      }
+
+      /* ================================
+           Search Box
+           ================================ */
+
+      .search-box {
+        display: flex;
+
+        max-width: 620px;
+
+        background: var(--white);
+
+        border: 1px solid var(--border);
+
+        border-radius: 10px;
+
+        padding: 6px;
+
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      }
+
+      .search-box input {
+        flex: 1;
+
+        border: none;
+        outline: none;
+
+        padding: 14px 16px;
+
+        font-size: 15px;
+
+        color: var(--text-primary);
+      }
+
+      .search-box input::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .search-btn {
+        border: none;
+
+        background: var(--teal);
+        color: var(--white);
+
+        padding: 0 24px;
+
+        border-radius: 8px;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: 0.2s ease;
+      }
+
+      .search-btn:hover {
+        background: var(--teal-hover);
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        margin-top: 20px;
+      }
+
+      .primary-btn {
+        display: inline-block;
+
+        background: var(--teal);
+        color: var(--white);
+
+        padding: 13px 22px;
+
+        border-radius: 8px;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        transition: 0.2s ease;
+      }
+
+      .primary-btn:hover {
+        background: var(--teal-hover);
+      }
+
+      .secondary-btn {
+        display: inline-block;
+
+        background: var(--white);
+        color: var(--navy);
+
+        border: 1px solid var(--border);
+
+        padding: 12px 22px;
+
+        border-radius: 8px;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        transition: 0.2s ease;
+      }
+
+      .secondary-btn:hover {
+        border-color: var(--navy);
+      }
+
+      /* ================================
+           Hero Visual
+           ================================ */
+
+      .hero-visual {
+        min-height: 390px;
+
+        background: var(--soft-surface);
+
+        border-radius: 18px;
+
+        padding: 28px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .provider-card {
+        width: 100%;
+        max-width: 360px;
+
+        background: var(--white);
+
+        border: 1px solid var(--border);
+
+        border-radius: 14px;
+
+        padding: 22px;
+
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      }
+
+      .provider-top {
+        display: flex;
+        align-items: center;
+
+        gap: 14px;
+
+        margin-bottom: 18px;
+      }
+
+      .provider-avatar {
+        width: 58px;
+        height: 58px;
+
+        border-radius: 50%;
+
+        background: var(--teal);
+
+        color: var(--white);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .provider-info h3 {
+        font-size: 17px;
+        margin-bottom: 3px;
+      }
+
+      .provider-info p {
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+
+      .verified {
+        display: inline-block;
+
+        margin-top: 5px;
+
+        background: #dcfce7;
+        color: var(--success);
+
+        padding: 3px 8px;
+
+        border-radius: 999px;
+
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .provider-details {
+        border-top: 1px solid var(--border);
+
+        padding-top: 16px;
+
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .detail-item span {
+        display: block;
+
+        color: var(--text-secondary);
+
+        font-size: 12px;
+      }
+
+      .detail-item strong {
+        display: block;
+
+        margin-top: 3px;
+
+        font-size: 14px;
+      }
+
+      /* ================================
+           Services
+           ================================ */
+
+      .section {
+        padding: 80px 0;
+      }
+
+      .section-header {
+        text-align: center;
+
+        margin-bottom: 42px;
+      }
+
+      .section-header h2 {
+        color: var(--navy);
+
+        font-size: 32px;
+
+        margin-bottom: 10px;
+      }
+
+      .section-header p {
+        color: var(--text-secondary);
+
+        max-width: 600px;
+
+        margin: auto;
+
+        font-size: 15px;
+      }
+
+      .services-grid {
+        display: grid;
+
+        grid-template-columns: repeat(4, 1fr);
+
+        gap: 20px;
+      }
+
+      .service-card {
+        background: var(--white);
+
+        border: 1px solid var(--border);
+
+        border-radius: 12px;
+
+        padding: 28px 22px;
+
+        text-align: center;
+
+        transition: 0.2s ease;
+      }
+
+      .service-card:hover {
+        transform: translateY(-4px);
+
+        border-color: var(--teal);
+
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+      }
+
+      .service-icon {
+        width: 54px;
+        height: 54px;
+
+        margin: auto;
+        margin-bottom: 16px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #e6f7f4;
+
+        color: var(--teal);
+
+        border-radius: 12px;
+
+        font-size: 24px;
+      }
+
+      .service-card h3 {
+        font-size: 16px;
+
+        margin-bottom: 7px;
+      }
+
+      .service-card p {
+        color: var(--text-secondary);
+
+        font-size: 13px;
+      }
+
+      /* ================================
+           How It Works
+           ================================ */
+
+      .how-section {
+        background: var(--white);
+      }
+
+      .steps {
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+
+        gap: 30px;
+      }
+
+      .step {
+        text-align: center;
+
+        padding: 25px;
+      }
+
+      .step-number {
+        width: 52px;
+        height: 52px;
+
+        margin: 0 auto 18px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+
+        background: var(--navy);
+        color: var(--white);
+
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .step h3 {
+        color: var(--navy);
+
+        font-size: 18px;
+
+        margin-bottom: 8px;
+      }
+
+      .step p {
+        color: var(--text-secondary);
+
+        font-size: 14px;
+      }
+
+      /* ================================
+           Why SewaSense
+           ================================ */
+
+      .benefits {
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+
+        gap: 20px;
+      }
+
+      .benefit-card {
+        background: var(--white);
+
+        border: 1px solid var(--border);
+
+        border-radius: 12px;
+
+        padding: 30px;
+      }
+
+      .benefit-card h3 {
+        color: var(--navy);
+
+        font-size: 18px;
+
+        margin-bottom: 10px;
+      }
+
+      .benefit-card p {
+        color: var(--text-secondary);
+
+        font-size: 14px;
+      }
+
+      /* ================================
+           Provider CTA
+           ================================ */
+
+      .provider-cta {
+        background: var(--navy);
+
+        border-radius: 16px;
+
+        padding: 55px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 30px;
+      }
+
+      .provider-cta h2 {
+        color: var(--white);
+
+        font-size: 30px;
+
+        margin-bottom: 10px;
+      }
+
+      .provider-cta p {
+        color: #cbd5e1;
+
+        max-width: 600px;
+
+        font-size: 15px;
+      }
+
+      .provider-cta .primary-btn {
+        background: var(--teal);
+
+        white-space: nowrap;
+      }
+
+      /* ================================
+           Footer
+           ================================ */
+
+      .footer {
+        background: var(--white);
+
+        border-top: 1px solid var(--border);
+
+        padding: 50px 0 25px;
+
+        margin-top: 20px;
+      }
+
+      .footer-content {
+        display: grid;
+
+        grid-template-columns: 2fr 1fr 1fr;
+
+        gap: 50px;
+
+        margin-bottom: 35px;
+      }
+
+      .footer-brand p {
+        color: var(--text-secondary);
+
+        max-width: 400px;
+
+        margin-top: 12px;
+
+        font-size: 14px;
+      }
+
+      .footer-column h4 {
+        color: var(--navy);
+
+        font-size: 15px;
+
+        margin-bottom: 14px;
+      }
+
+      .footer-column a {
+        display: block;
+
+        color: var(--text-secondary);
+
+        font-size: 14px;
+
+        margin-bottom: 9px;
+      }
+
+      .footer-column a:hover {
+        color: var(--teal);
+      }
+
+      .footer-bottom {
+        border-top: 1px solid var(--border);
+
+        padding-top: 20px;
+
+        color: var(--text-secondary);
+
+        font-size: 12px;
+
+        text-align: center;
+      }
+
+      /* ================================
+           Responsive Design
+           ================================ */
+
+      @media (max-width: 900px) {
+        .nav-links {
+          display: none;
+        }
+
+        .hero-content {
+          grid-template-columns: 1fr;
+
+          gap: 40px;
+        }
+
+        .hero-text h1 {
+          font-size: 40px;
+        }
+
+        .services-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .steps {
+          grid-template-columns: 1fr;
+        }
+
+        .benefits {
+          grid-template-columns: 1fr;
+        }
+
+        .provider-cta {
+          flex-direction: column;
+
+          align-items: flex-start;
+        }
+
+        .footer-content {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .navbar {
+          height: 64px;
+        }
+
+        .logo {
+          font-size: 19px;
+        }
+
+        .nav-actions .login-btn {
+          display: none;
+        }
+
+        .hero {
+          padding: 60px 0;
+        }
+
+        .hero-text h1 {
+          font-size: 34px;
+        }
+
+        .hero-text p {
+          font-size: 15px;
+        }
+
+        .search-box {
+          flex-direction: column;
+
+          gap: 6px;
+        }
+
+        .search-btn {
+          height: 46px;
+        }
+
+        .hero-actions {
+          flex-direction: column;
+
+          align-items: stretch;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+          text-align: center;
+        }
+
+        .services-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .provider-cta {
+          padding: 35px 25px;
+        }
+
+        .footer-content {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- =========================================
+         NAVIGATION
+         ========================================= -->
+
+    <header class="navbar">
+      <div class="container nav-content">
+        <a href="/" class="logo">
+          <div class="logo-icon">S</div>
+
+          <span>SewaSense</span>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#services"> Services </a>
+
+          <a href="#how-it-works"> How It Works </a>
+
+          <a href="#why-us"> Why SewaSense </a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="{% url 'login' %}" class="login-btn"> Login </a>
+
+          <a href="{% url 'register' %}" class="register-btn"> Register </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================
+         HERO SECTION
+         ========================================= -->
+
+    <main>
+      <section class="hero">
+        <div class="container hero-content">
+          <div class="hero-text">
+            <h1>
+              Find Trusted
+              <span>Local Services</span>
+              Near You
+            </h1>
+
+            <p>
+              SewaSense connects you with reliable local service providers for
+              your everyday needs. Find the right service, compare providers,
+              and book with confidence.
+            </p>
+
+            <form class="search-box">
+              <input type="text" placeholder="What service do you need?" />
+
+              <button type="submit" class="search-btn">Search</button>
+            </form>
+
+            <div class="hero-actions">
+              <a href="#services" class="primary-btn"> Browse Services </a>
+
+              <a href="{% url 'register' %}" class="secondary-btn">
+                Become a Provider
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="provider-card">
+              <div class="provider-top">
+                <div class="provider-avatar">RP</div>
+
+                <div class="provider-info">
+                  <h3>Reliable Service Provider</h3>
+
+                  <p>Kathmandu, Nepal</p>
+
+                  <span class="verified"> ✓ Verified Provider </span>
+                </div>
+              </div>
+
+              <div class="provider-details">
+                <div class="detail-item">
+                  <span> Rating </span>
+
+                  <strong> ★ 4.8 </strong>
+                </div>
+
+                <div class="detail-item">
+                  <span> Experience </span>
+
+                  <strong> 5+ Years </strong>
+                </div>
+
+                <div class="detail-item">
+                  <span> Status </span>
+
+                  <strong> Available </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+             SERVICES
+             ========================================= -->
+
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-header">
+            <h2>Popular Services</h2>
+
+            <p>
+              Find skilled professionals for common household and local
+              services.
+            </p>
+          </div>
+
+          <div class="services-grid">
+            <div class="service-card">
+              <div class="service-icon">🔧</div>
+
+              <h3>Plumbing</h3>
+
+              <p>Find experienced plumbers for repairs and installations.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">⚡</div>
+
+              <h3>Electrical</h3>
+
+              <p>Get reliable electricians for electrical work.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">🧹</div>
+
+              <h3>Cleaning</h3>
+
+              <p>Book trusted professionals for home cleaning.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">🛠</div>
+
+              <h3>Repair & Maintenance</h3>
+
+              <p>Find professionals for everyday repair needs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+             HOW IT WORKS
+             ========================================= -->
+
+      <section class="section how-section" id="how-it-works">
+        <div class="container">
+          <div class="section-header">
+            <h2>How SewaSense Works</h2>
+
+            <p>Finding a local service provider is simple.</p>
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+
+              <h3>Find a Service</h3>
+
+              <p>
+                Search for the service you need and explore available providers.
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-number">2</div>
+
+              <h3>Choose a Provider</h3>
+
+              <p>
+                Compare provider profiles, ratings, location and availability.
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-number">3</div>
+
+              <h3>Book Your Service</h3>
+
+              <p>
+                Submit your request, confirm the booking and get your service
+                completed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+             WHY SEWASENSE
+             ========================================= -->
+
+      <section class="section" id="why-us">
+        <div class="container">
+          <div class="section-header">
+            <h2>Why Choose SewaSense?</h2>
+
+            <p>
+              Designed to make finding local services easier and more
+              trustworthy.
+            </p>
+          </div>
+
+          <div class="benefits">
+            <div class="benefit-card">
+              <h3>Trusted Providers</h3>
+
+              <p>
+                View provider profiles, ratings and relevant information before
+                making a booking.
+              </p>
+            </div>
+
+            <div class="benefit-card">
+              <h3>Convenient Booking</h3>
+
+              <p>
+                Submit service requests and manage your bookings from one place.
+              </p>
+            </div>
+
+            <div class="benefit-card">
+              <h3>Local Service Discovery</h3>
+
+              <p>
+                Discover service providers based on your service needs and
+                location.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+             PROVIDER CTA
+             ========================================= -->
+
+      <section class="section">
+        <div class="container">
+          <div class="provider-cta">
+            <div>
+              <h2>Are You a Service Provider?</h2>
+
+              <p>
+                Join SewaSense and connect with customers looking for local
+                services.
+              </p>
+            </div>
+
+            <a href="{% url 'register' %}" class="primary-btn">
+              Join as a Provider
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+         FOOTER
+         ========================================= -->
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <a href="/" class="logo">
+              <div class="logo-icon">S</div>
+
+              <span>SewaSense</span>
+            </a>
+
+            <p>
+              A platform connecting customers with local service providers in
+              Nepal.
+            </p>
+          </div>
+
+          <div class="footer-column">
+            <h4>Platform</h4>
+
+            <a href="#services"> Services </a>
+
+            <a href="#how-it-works"> How It Works </a>
+
+            <a href="#why-us"> Why SewaSense </a>
+          </div>
+
+          <div class="footer-column">
+            <h4>Account</h4>
+
+            <a href="{% url 'login' %}"> Login </a>
+
+            <a href="{% url 'register' %}"> Register </a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">© 2026 SewaSense. All rights reserved.</div>
+      </div>
+    </footer>
+  </body>
 </html>

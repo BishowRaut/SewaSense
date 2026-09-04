@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Provider Profile - SewaSense</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+        }
+
+        .navbar {
+            height: 72px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+        }
+
+        .logo {
+            color: #0B2E59;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .profile-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .profile-photo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #E6F7F4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: #009688;
+            font-size: 42px;
+            font-weight: 600;
+        }
+
+        .profile-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #E6F7F4;
+            color: #00796B;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-box {
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .info-label {
+            color: #64748B;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .empty {
+            color: #94A3B8;
+        }
+
+        .edit-button {
+            display: block;
+            width: 100%;
+            margin-top: 28px;
+            padding: 12px;
+            background: #009688;
+            color: #FFFFFF;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .edit-button:hover {
+            background: #00796B;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .container {
+                margin: 24px auto;
+            }
+
+            .profile-card {
+                padding: 24px;
+            }
+
+            .profile-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">SewaSense</div>
+    </nav>
+
+    <main class="container">
+
+        <div class="profile-card">
+
+            <div class="profile-header">
+
+                <div class="profile-photo">
+                    👤
+                </div>
+
+                <h1>{{ profile.full_name|default:"Provider" }}</h1>
+
+                <span class="role-badge">
+                    Service Provider
+                </span>
+
+            </div>
+
+            <div class="profile-info">
+
+                <div class="info-box">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">
+                        {{ profile.user.username }}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">
+                        {{ profile.user.email }}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value">
+                        {{ profile.phone|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">Address</div>
+                    <div class="info-value">
+                        {{ profile.address|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">City</div>
+                    <div class="info-value">
+                        {{ profile.city|default:"Not provided" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <a href="#" class="edit-button">
+                Edit Profile
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
