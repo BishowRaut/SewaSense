@@ -65,3 +65,79 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ProviderService(models.Model):
+
+    provider = models.ForeignKey(
+        'accounts.Profile',
+        on_delete=models.CASCADE,
+        related_name='provider_services'
+    )
+
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.CASCADE,
+        related_name='provider_services'
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['provider', 'service'],
+                name='unique_provider_service'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.provider.full_name} - {self.service.name}"
+
+
+class ProviderAvailability(models.Model):
+
+    DAY_CHOICES = [
+        (0, 'Monday'),
+        (1, 'Tuesday'),
+        (2, 'Wednesday'),
+        (3, 'Thursday'),
+        (4, 'Friday'),
+        (5, 'Saturday'),
+        (6, 'Sunday'),
+    ]
+
+    provider = models.ForeignKey(
+        'accounts.Profile',
+        on_delete=models.CASCADE,
+        related_name='availability'
+    )
+
+    day_of_week = models.IntegerField(
+        choices=DAY_CHOICES
+    )
+
+    start_time = models.TimeField()
+
+    end_time = models.TimeField()
+
+    is_available = models.BooleanField(
+        default=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['provider', 'day_of_week'],
+                name='unique_provider_day'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.provider.full_name} - {self.get_day_of_week_display()}"
