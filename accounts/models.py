@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 class Profile(models.Model):
@@ -43,6 +44,32 @@ class Profile(models.Model):
     city = models.CharField(
         max_length=100,
         blank=True
+    )
+
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        blank=True,
+        null=True
+    )
+
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        blank=True,
+        null=True
+    )
+
+    is_online = models.BooleanField(
+        default=False
+    )
+
+    urgent_service_enabled = models.BooleanField(
+        default=False
+    )
+
+    created_at = models.DateTimeField(
+        default=timezone.now
     )
 
     def __str__(self):
