@@ -4,7 +4,6 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Providers - {{ service.name }} | SewaSense</title>
@@ -29,7 +28,6 @@
         .navbar {
             background: #0B2E59;
             padding: 18px 8%;
-
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -47,6 +45,10 @@
             font-size: 15px;
         }
 
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+
         /* Main container */
 
         .container {
@@ -57,13 +59,14 @@
 
         .back-link {
             display: inline-block;
-
             margin-bottom: 20px;
-
             color: #009688;
             text-decoration: none;
-
             font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
         }
 
         .page-title {
@@ -89,21 +92,19 @@
 
         .provider-card {
             background: white;
-
             border: 1px solid #E2E8F0;
             border-radius: 14px;
-
             padding: 25px;
 
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 
-            transition: transform 0.2s ease,
-                        box-shadow 0.2s ease;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
         }
 
         .provider-card:hover {
             transform: translateY(-4px);
-
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         }
 
@@ -128,11 +129,15 @@
             margin-bottom: 18px;
         }
 
+        /* Provider name */
+
         .provider-name {
             color: #0B2E59;
             font-size: 22px;
             margin-bottom: 6px;
         }
+
+        /* Provider location */
 
         .provider-location {
             color: #64748B;
@@ -184,7 +189,6 @@
 
         .choose-button {
             display: block;
-
             width: 100%;
 
             text-align: center;
@@ -199,6 +203,8 @@
             text-decoration: none;
 
             font-weight: 600;
+
+            transition: background 0.2s ease;
         }
 
         .choose-button:hover {
@@ -266,7 +272,10 @@
             SewaSense
         </div>
 
-        <a href="/services/" class="nav-link">
+        <a
+            href="{% url 'service_list' %}"
+            class="nav-link"
+        >
             Services
         </a>
 
@@ -278,10 +287,17 @@
     <main class="container">
 
 
-        <a href="/services/{{ service.id }}/" class="back-link">
+        <!-- Back to Service -->
+
+        <a
+            href="{% url 'service_detail' service.id %}"
+            class="back-link"
+        >
             ← Back to {{ service.name }}
         </a>
 
+
+        <!-- Page Heading -->
 
         <h1 class="page-title">
             Available Providers
@@ -295,44 +311,66 @@
 
         {% if providers %}
 
+
             <div class="provider-grid">
 
 
                 {% for provider in providers %}
 
+
+                    <!-- Provider Card -->
+
                     <div class="provider-card">
 
 
+                        <!-- Provider Initial -->
+
                         <div class="provider-icon">
+
                             {{ provider.user.username|first|upper }}
+
                         </div>
 
+
+                        <!-- Provider Name -->
 
                         <h2 class="provider-name">
 
                             {% if provider.full_name %}
+
                                 {{ provider.full_name }}
+
                             {% else %}
+
                                 {{ provider.user.username }}
+
                             {% endif %}
 
                         </h2>
 
 
+                        <!-- Provider Location -->
+
                         {% if provider.city %}
 
                             <p class="provider-location">
+
                                 📍 {{ provider.city }}
+
                             </p>
 
                         {% else %}
 
                             <p class="provider-location">
+
                                 Location not provided
+
                             </p>
 
                         {% endif %}
 
+
+                        <!-- Online / Offline Status -->
 
                         {% if provider.is_online %}
 
@@ -357,27 +395,41 @@
                         {% endif %}
 
 
+                        <!-- Urgent Service Status -->
+
                         {% if provider.urgent_service_enabled %}
 
                             <p class="urgent">
+
                                 ✓ Urgent service available
+
                             </p>
 
                         {% else %}
 
                             <p class="not-urgent">
-                                Normal service available
+
+                                Urgent service unavailable
+
                             </p>
 
                         {% endif %}
 
 
-                        <a href="#" class="choose-button">
+                        <!-- Choose Provider -->
+
+                        <a
+                            href="{% url 'booking_form' service.id provider.id %}"
+                            class="choose-button"
+                        >
+
                             Choose Provider
+
                         </a>
 
 
                     </div>
+
 
                 {% endfor %}
 
@@ -387,14 +439,20 @@
 
         {% else %}
 
+
+            <!-- No Providers -->
+
             <div class="empty-message">
 
                 <p>
+
                     No providers are currently available for
                     {{ service.name }}.
+
                 </p>
 
             </div>
+
 
         {% endif %}
 

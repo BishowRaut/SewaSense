@@ -16,6 +16,7 @@ def similarity(value1, value2):
 
 
 def service_matches(service, query):
+
     query_words = query.lower().split()
 
     searchable_words = []
@@ -74,12 +75,15 @@ def service_list(request):
     ).select_related('category')
 
     if query:
+
         services = [
             service
             for service in all_services
             if service_matches(service, query)
         ]
+
     else:
+
         services = all_services
 
     return render(
@@ -131,5 +135,32 @@ def provider_list(request, service_id):
         {
             'service': service,
             'providers': providers
+        }
+    )
+
+
+@login_required
+def booking_form(request, service_id, provider_id):
+
+    service = get_object_or_404(
+        Service,
+        id=service_id,
+        is_active=True
+    )
+
+    provider = get_object_or_404(
+        Profile,
+        id=provider_id,
+        role='provider',
+        provider_services__service=service,
+        provider_services__is_active=True
+    )
+
+    return render(
+        request,
+        'bookings/booking_form.html',
+        {
+            'service': service,
+            'provider': provider,
         }
     )

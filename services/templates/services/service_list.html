@@ -4,7 +4,6 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>SewaSense Services</title>
@@ -17,6 +16,13 @@
             padding: 0;
         }
 
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #F8FAFC;
@@ -27,7 +33,9 @@
         /* Navigation */
 
         .navbar {
+            width: 100%;
             background: #0B2E59;
+
             padding: 18px 8%;
 
             display: flex;
@@ -47,47 +55,72 @@
             font-size: 15px;
         }
 
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+
         /* Main container */
 
         .container {
+            width: 100%;
             max-width: 1100px;
+
             margin: 50px auto;
+
             padding: 0 20px;
         }
 
+        /* Page title */
+
         .page-title {
             text-align: center;
+
             color: #0B2E59;
+
             font-size: 34px;
+
             margin-bottom: 40px;
         }
 
         /* Services grid */
 
         .services-grid {
+            width: 100%;
+
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
             gap: 24px;
         }
 
         /* Service card */
 
         .service-card {
+            min-width: 0;
+
             background: white;
+
             border: 1px solid #E2E8F0;
+
             border-radius: 14px;
+
             padding: 25px;
 
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.05);
 
-            transition: transform 0.2s ease,
-                        box-shadow 0.2s ease;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
         }
 
         .service-card:hover {
             transform: translateY(-4px);
 
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.08);
         }
 
         /* Category */
@@ -96,6 +129,7 @@
             display: inline-block;
 
             background: #E6F7F5;
+
             color: #009688;
 
             padding: 5px 12px;
@@ -103,6 +137,7 @@
             border-radius: 20px;
 
             font-size: 13px;
+
             font-weight: 600;
 
             margin-bottom: 15px;
@@ -112,26 +147,36 @@
 
         .service-name {
             color: #0B2E59;
+
             font-size: 23px;
+
             margin-bottom: 12px;
+
+            word-break: break-word;
         }
 
         /* Description */
 
         .description {
             color: #64748B;
+
             font-size: 15px;
 
             margin-bottom: 20px;
 
             min-height: 48px;
+
+            word-break: break-word;
         }
 
         /* Price */
 
         .price {
             margin-bottom: 8px;
+
             color: #172033;
+
+            font-size: 15px;
         }
 
         .price strong {
@@ -146,6 +191,7 @@
             margin-top: 15px;
 
             background: #009688;
+
             color: white;
 
             padding: 10px 18px;
@@ -156,7 +202,8 @@
 
             font-weight: 600;
 
-            transition: background 0.2s ease;
+            transition:
+                background 0.2s ease;
         }
 
         .details-button:hover {
@@ -179,15 +226,18 @@
             padding: 40px;
         }
 
-        /* Mobile */
+        /* Tablet */
 
         @media (max-width: 800px) {
 
             .services-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
             }
 
         }
+
+        /* Mobile */
 
         @media (max-width: 550px) {
 
@@ -197,14 +247,24 @@
 
             .container {
                 margin: 30px auto;
+
+                padding: 0 16px;
             }
 
             .page-title {
                 font-size: 28px;
+
+                margin-bottom: 30px;
             }
 
             .services-grid {
                 grid-template-columns: 1fr;
+
+                gap: 18px;
+            }
+
+            .service-card {
+                padding: 22px;
             }
 
         }
@@ -225,7 +285,10 @@
             SewaSense
         </div>
 
-        <a href="/services/" class="nav-link">
+        <a
+            href="{% url 'service_list' %}"
+            class="nav-link"
+        >
             Services
         </a>
 
@@ -236,6 +299,7 @@
 
     <main class="container">
 
+
         <h1 class="page-title">
             Available Services
         </h1>
@@ -243,61 +307,106 @@
 
         {% if services %}
 
+
             <div class="services-grid">
+
 
                 {% for service in services %}
 
+
+                    <!-- Service Card -->
+
                     <div class="service-card">
+
+
+                        <!-- Category -->
 
                         <span class="category">
                             {{ service.category.name }}
                         </span>
 
 
+                        <!-- Service Name -->
+
                         <h2 class="service-name">
                             {{ service.name }}
                         </h2>
 
 
+                        <!-- Description -->
+
                         <p class="description">
-                            {{ service.description }}
+
+                            {% if service.description %}
+
+                                {{ service.description }}
+
+                            {% else %}
+
+                                Professional {{ service.name|lower }}
+                                service.
+
+                            {% endif %}
+
                         </p>
 
 
+                        <!-- Starting Price -->
+
                         <p class="price">
+
                             Starting Price:
+
                             <strong>
                                 Rs. {{ service.starting_price }}
                             </strong>
+
                         </p>
 
 
+                        <!-- Minimum Charge -->
+
                         <p class="price">
+
                             Minimum Charge:
+
                             <strong>
                                 Rs. {{ service.minimum_charge }}
                             </strong>
+
                         </p>
 
 
+                        <!-- View Details -->
+
                         <a
-                            href="/services/{{ service.id }}/"
+                            href="{% url 'service_detail' service.id %}"
                             class="details-button"
                         >
                             View Details
                         </a>
 
+
                     </div>
+
 
                 {% endfor %}
 
+
             </div>
+
 
         {% else %}
 
+
+            <!-- Empty State -->
+
             <p class="empty-message">
-                No services available.
+
+                No services are currently available.
+
             </p>
+
 
         {% endif %}
 
