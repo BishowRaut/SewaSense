@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Providers - {{ service.name }} | SewaSense</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+
+        .navbar {
+            background: #0B2E59;
+            padding: 18px 8%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        /* Main container */
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+
+            margin-bottom: 20px;
+
+            color: #009688;
+            text-decoration: none;
+
+            font-weight: 600;
+        }
+
+        .page-title {
+            color: #0B2E59;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748B;
+            margin-bottom: 35px;
+        }
+
+        /* Provider grid */
+
+        .provider-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        /* Provider card */
+
+        .provider-card {
+            background: white;
+
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+
+            padding: 25px;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .provider-card:hover {
+            transform: translateY(-4px);
+
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Provider icon */
+
+        .provider-icon {
+            width: 60px;
+            height: 60px;
+
+            border-radius: 50%;
+
+            background: #E6F7F5;
+            color: #009688;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 24px;
+            font-weight: bold;
+
+            margin-bottom: 18px;
+        }
+
+        .provider-name {
+            color: #0B2E59;
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .provider-location {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* Status */
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin-bottom: 10px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+
+            border-radius: 50%;
+
+            background: #22C55E;
+        }
+
+        .offline .status-dot {
+            background: #94A3B8;
+        }
+
+        /* Urgent status */
+
+        .urgent {
+            color: #009688;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .not-urgent {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Button */
+
+        .choose-button {
+            display: block;
+
+            width: 100%;
+
+            text-align: center;
+
+            background: #009688;
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            font-weight: 600;
+        }
+
+        .choose-button:hover {
+            background: #00796B;
+        }
+
+        /* Empty */
+
+        .empty-message {
+            background: white;
+
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+
+            padding: 40px;
+
+            text-align: center;
+
+            color: #64748B;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 800px) {
+
+            .provider-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 550px) {
+
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+
+            .page-title {
+                font-size: 27px;
+            }
+
+            .provider-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Navigation -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            SewaSense
+        </div>
+
+        <a href="/services/" class="nav-link">
+            Services
+        </a>
+
+    </nav>
+
+
+    <!-- Main Content -->
+
+    <main class="container">
+
+
+        <a href="/services/{{ service.id }}/" class="back-link">
+            ← Back to {{ service.name }}
+        </a>
+
+
+        <h1 class="page-title">
+            Available Providers
+        </h1>
+
+
+        <p class="subtitle">
+            Providers offering {{ service.name }}
+        </p>
+
+
+        {% if providers %}
+
+            <div class="provider-grid">
+
+
+                {% for provider in providers %}
+
+                    <div class="provider-card">
+
+
+                        <div class="provider-icon">
+                            {{ provider.user.username|first|upper }}
+                        </div>
+
+
+                        <h2 class="provider-name">
+
+                            {% if provider.full_name %}
+                                {{ provider.full_name }}
+                            {% else %}
+                                {{ provider.user.username }}
+                            {% endif %}
+
+                        </h2>
+
+
+                        {% if provider.city %}
+
+                            <p class="provider-location">
+                                📍 {{ provider.city }}
+                            </p>
+
+                        {% else %}
+
+                            <p class="provider-location">
+                                Location not provided
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if provider.is_online %}
+
+                            <div class="status">
+
+                                <span class="status-dot"></span>
+
+                                Online
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="status offline">
+
+                                <span class="status-dot"></span>
+
+                                Offline
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if provider.urgent_service_enabled %}
+
+                            <p class="urgent">
+                                ✓ Urgent service available
+                            </p>
+
+                        {% else %}
+
+                            <p class="not-urgent">
+                                Normal service available
+                            </p>
+
+                        {% endif %}
+
+
+                        <a href="#" class="choose-button">
+                            Choose Provider
+                        </a>
+
+
+                    </div>
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+            <div class="empty-message">
+
+                <p>
+                    No providers are currently available for
+                    {{ service.name }}.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+    </main>
+
+
+</body>
+
+</html>

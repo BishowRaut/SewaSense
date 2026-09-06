@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ service.name }} - SewaSense</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: #0B2E59;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #009688;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .service-card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .category {
+            display: inline-block;
+            background: #E6F7F5;
+            color: #009688;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            color: #0B2E59;
+            font-size: 34px;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #64748B;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .price-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .price-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .price-label {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            color: #0B2E59;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .action-button {
+            display: inline-block;
+            background: #009688;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-button:hover {
+            background: #00796B;
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+
+            .service-card {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .price-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            SewaSense
+        </div>
+
+        <a href="/services/" class="nav-link">
+            Services
+        </a>
+
+    </nav>
+
+
+    <main class="container">
+
+        <a href="/services/" class="back-link">
+            ← Back to Services
+        </a>
+
+
+        <div class="service-card">
+
+            <span class="category">
+                {{ service.category.name }}
+            </span>
+
+            <h1>
+                {{ service.name }}
+            </h1>
+
+            <p class="description">
+                {{ service.description }}
+            </p>
+
+
+            <div class="price-section">
+
+                <div class="price-box">
+
+                    <div class="price-label">
+                        Starting Price
+                    </div>
+
+                    <div class="price">
+                        Rs. {{ service.starting_price }}
+                    </div>
+
+                </div>
+
+
+                <div class="price-box">
+
+                    <div class="price-label">
+                        Minimum Charge
+                    </div>
+
+                    <div class="price">
+                        Rs. {{ service.minimum_charge }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <a href="#" class="action-button">
+                Find Providers
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
