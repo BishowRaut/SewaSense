@@ -915,10 +915,15 @@
                 </h2>
 
 
-                <form class="search-form">
+                <form
+                    class="search-form"
+                    method="GET"
+                    action="{% url 'service_list' %}"
+                >
 
                     <input
                         type="text"
+                        name="q"
                         class="search-input"
                         placeholder="Search for plumbing, electrical, cleaning..."
                     >
@@ -947,7 +952,10 @@
                         Popular Services
                     </h2>
 
-                    <a href="#" class="view-all">
+                    <a
+                        href="{% url 'service_list' %}"
+                        class="view-all"
+                    >
                         View All
                     </a>
 
@@ -1280,7 +1288,10 @@
 
                 <div class="quick-actions">
 
-                    <a href="#" class="quick-action">
+                    <a
+                        href="{% url 'service_list' %}"
+                        class="quick-action"
+                    >
                         🔍 Find a Service
                     </a>
 
