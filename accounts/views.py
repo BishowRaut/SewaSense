@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from .models import Profile
-
+from bookings.models import Booking
 
 def login_view(request):
 
@@ -177,19 +177,28 @@ def edit_customer_profile(request):
 # =========================================================
 # PROVIDER DASHBOARD
 # =========================================================
-
 @login_required
 def provider_dashboard(request):
-
     if request.user.profile.role != 'provider':
         return redirect('home')
 
+    provider = request.user.profile
+
+    pending_requests = Booking.objects.filter(
+        provider=provider,
+        status='pending'
+    ).select_related(
+        'customer__user',
+        'service'
+    ).order_by('-created_at')
+
     return render(
         request,
-        'accounts/provider/dashboard.html'
+        'accounts/provider/dashboard.html',
+        {
+            'pending_requests': pending_requests,
+        }
     )
-
-
 # =========================================================
 # PROVIDER PROFILE
 # =========================================================
@@ -221,7 +230,64 @@ def admin_dashboard(request):
     if not request.user.is_staff:
         return redirect('home')
 
+    total_users = User.objects.count()
+
+    total_customers = Profile.objects.filter(
+        role='customer'
+    ).count()
+
+    total_providers = Profile.objects.filter(
+        role='provider'
+    ).count()
+
     return render(
         request,
-        'accounts/admin/dashboard.html'
+        'accounts/admin/dashboard.html',
+        {
+            'total_users': total_users,
+            'total_customers': total_customers,
+            'total_providers': total_providers,
+        }
+    )
+
+
+# =========================================================
+# ADMIN USER MANAGEMENT
+# =========================================================
+
+@login_required
+def admin_users(request):
+
+    if not request.user.is_staff:
+        return redirect('home')
+
+    users = User.objects.select_related('profile').all()
+
+    return render(
+        request,
+        'accounts/admin/users.html',
+        {
+            'users': users
+        }
+    )
+# =========================================================
+# ADMIN USER DETAIL
+# =========================================================
+
+@login_required
+def admin_user_detail(request, user_id):
+
+    if not request.user.is_staff:
+        return redirect('home')
+
+    user = User.objects.select_related('profile').get(
+        id=user_id
+    )
+
+    return render(
+        request,
+        'accounts/admin/user_detail.html',
+        {
+            'selected_user': user
+        }
     )
