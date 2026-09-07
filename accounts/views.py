@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect,get_object_or_404
 
 from .models import Profile
 from bookings.models import Booking
@@ -107,6 +107,11 @@ def register_view(request):
         request,
         'accounts/register.html'
     )
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
 
 
 # =========================================================
@@ -179,6 +184,7 @@ def edit_customer_profile(request):
 # =========================================================
 @login_required
 def provider_dashboard(request):
+
     if request.user.profile.role != 'provider':
         return redirect('home')
 
@@ -192,13 +198,42 @@ def provider_dashboard(request):
         'service'
     ).order_by('-created_at')
 
+    active_jobs = Booking.objects.filter(
+        provider=provider,
+        status__in=['accepted', 'confirmed', 'in_progress']
+    ).select_related(
+        'customer__user',
+        'service'
+    ).order_by('-created_at')
+
     return render(
         request,
         'accounts/provider/dashboard.html',
         {
             'pending_requests': pending_requests,
+            'active_jobs': active_jobs,
         }
     )
+
+# =========================================================
+# PROVIDER Accept_booking
+# =========================================================
+@login_required
+def accept_booking(request, booking_id):
+    if request.user.profile.role != 'provider':
+        return redirect('home')
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        provider=request.user.profile,
+        status='pending'
+    )
+
+    booking.status = 'accepted'
+    booking.save()
+
+    return redirect('provider_dashboard')
 # =========================================================
 # PROVIDER PROFILE
 # =========================================================

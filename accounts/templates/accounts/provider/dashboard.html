@@ -8,7 +8,6 @@
     <title>Provider Dashboard - SewaSense</title>
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -800,7 +799,6 @@
                 font-size: 27px;
             }
         }
-
     </style>
 
 </head>
@@ -808,584 +806,616 @@
 
 <body>
 
-<div class="dashboard">
-
-
-    <!-- =========================
-         SIDEBAR
-    ========================= -->
-
-    <aside class="sidebar">
-
-        <a href="{% url 'home' %}" class="logo">
-            Sewa<span>Sense</span>
-        </a>
-
-
-        <div class="sidebar-menu">
-
-            <div class="menu-title">
-                Provider Menu
-            </div>
-
-
-            <a href="{% url 'provider_dashboard' %}"
-               class="menu-item active">
-
-                <span class="menu-icon">
-                    🏠
-                </span>
-
-                Dashboard
-
-            </a>
-
-
-            <a href="{% url 'provider_profile' %}"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    👤
-                </span>
-
-                My Profile
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    📋
-                </span>
-
-                Service Requests
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    🔧
-                </span>
-
-                My Services
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    🟢
-                </span>
-
-                Availability
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    🛠️
-                </span>
-
-                Active Jobs
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    💬
-                </span>
-
-                Messages
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    💰
-                </span>
-
-                Earnings
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    ⭐
-                </span>
-
-                Reviews
-
-            </a>
-
-
-            <a href="#"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    ⚙️
-                </span>
-
-                Settings
-
-            </a>
-
-        </div>
-
-
-        <div class="sidebar-bottom">
-
-            <a href="{% url 'home' %}"
-               class="menu-item">
-
-                <span class="menu-icon">
-                    🌐
-                </span>
-
-                Home Page
-
-            </a>
-
-        </div>
-
-    </aside>
-
-
-    <!-- =========================
-         MAIN
-    ========================= -->
-
-    <main class="main">
-
-
-        <!-- TOPBAR -->
-
-        <header class="topbar">
-
-            <div class="topbar-title">
-                Provider Dashboard
-            </div>
-
-
-            <div class="user-area">
-
-                <div class="user-avatar">
-                    👤
-                </div>
-
-                <div class="user-name">
-                    {{ request.user.username }}
-                </div>
-
-            </div>
-
-        </header>
+    <div class="dashboard">
 
 
         <!-- =========================
-             CONTENT
+             SIDEBAR
         ========================= -->
 
-        <div class="content">
+        <aside class="sidebar">
+
+            <a href="{% url 'home' %}" class="logo">
+                Sewa<span>Sense</span>
+            </a>
 
 
-            <!-- WELCOME -->
+            <div class="sidebar-menu">
 
-            <section class="welcome">
-
-                <h1>
-                    Welcome back, {{ request.user.username }}!
-                </h1>
-
-                <p>
-                    Manage your services, requests, and customers from here.
-                </p>
-
-            </section>
-
-
-            <!-- =========================
-                 AVAILABILITY
-            ========================= -->
-
-            <div class="availability-bar">
-
-                <div class="availability-info">
-
-                    <div class="availability-dot"></div>
-
-                    <div class="availability-text">
-
-                        <strong>
-                            You are currently available
-                        </strong>
-
-                        <span>
-                            Customers can request your services.
-                        </span>
-
-                    </div>
-
+                <div class="menu-title">
+                    Provider Menu
                 </div>
 
 
-                <button class="availability-button">
-                    Manage Availability
-                </button>
+                <a href="{% url 'provider_dashboard' %}" class="menu-item active">
+
+                    <span class="menu-icon">
+                        🏠
+                    </span>
+
+                    Dashboard
+
+                </a>
+
+
+                <a href="{% url 'provider_profile' %}" class="menu-item">
+
+                    <span class="menu-icon">
+                        👤
+                    </span>
+
+                    My Profile
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        📋
+                    </span>
+
+                    Service Requests
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        🔧
+                    </span>
+
+                    My Services
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        🟢
+                    </span>
+
+                    Availability
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        🛠️
+                    </span>
+
+                    Active Jobs
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        💬
+                    </span>
+
+                    Messages
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        💰
+                    </span>
+
+                    Earnings
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        ⭐
+                    </span>
+
+                    Reviews
+
+                </a>
+
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        ⚙️
+                    </span>
+
+                    Settings
+
+                </a>
 
             </div>
 
 
-            <!-- =========================
-                 STATISTICS
-            ========================= -->
+            <div class="sidebar-bottom">
 
-            <section class="stats">
+                <a href="{% url 'home' %}" class="menu-item">
+
+                    <span class="menu-icon">
+                        🌐
+                    </span>
+
+                    Home Page
+
+                </a>
+
+            </div>
+
+        </aside>
 
 
-                <!-- Requests -->
+        <!-- =========================
+             MAIN
+        ========================= -->
 
-                <div class="stat-card">
+        <main class="main">
 
-                    <div class="stat-icon">
-                        📋
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <div class="topbar-title">
+                    Provider Dashboard
+                </div>
+
+
+                <div class="user-area">
+
+                    <div class="user-avatar">
+                        👤
                     </div>
 
-                    <div class="stat-label">
-                        New Requests
-                    </div>
-
-                    <div class="stat-value">
-                        {{ pending_requests|length }}
+                    <div class="user-name">
+                        {{ request.user.username }}
                     </div>
 
                 </div>
 
-
-                <!-- Active Jobs -->
-
-                <div class="stat-card">
-
-                    <div class="stat-icon">
-                        🛠️
-                    </div>
-
-                    <div class="stat-label">
-                        Active Jobs
-                    </div>
-
-                    <div class="stat-value">
-                        0
-                    </div>
-
-                </div>
-
-
-                <!-- Completed -->
-
-                <div class="stat-card">
-
-                    <div class="stat-icon">
-                        ✓
-                    </div>
-
-                    <div class="stat-label">
-                        Completed Jobs
-                    </div>
-
-                    <div class="stat-value">
-                        0
-                    </div>
-
-                </div>
-
-
-                <!-- Earnings -->
-
-                <div class="stat-card">
-
-                    <div class="stat-icon">
-                        💰
-                    </div>
-
-                    <div class="stat-label">
-                        Total Earnings
-                    </div>
-
-                    <div class="stat-value">
-                        Rs. 0
-                    </div>
-
-                </div>
-
-            </section>
+            </header>
 
 
             <!-- =========================
-                 DASHBOARD GRID
+                 CONTENT
             ========================= -->
 
-            <div class="dashboard-grid">
+            <div class="content">
+
+
+                <!-- WELCOME -->
+
+                <section class="welcome">
+
+                    <h1>
+                        Welcome back, {{ request.user.username }}!
+                    </h1>
+
+                    <p>
+                        Manage your services, requests, and customers from here.
+                    </p>
+
+                </section>
 
 
                 <!-- =========================
-                     SERVICE REQUESTS
+                     AVAILABILITY
                 ========================= -->
 
-                <section class="card">
+                <div class="availability-bar">
 
-                    <div class="section-header">
+                    <div class="availability-info">
 
-                        <h2>
-                            New Service Requests
-                        </h2>
+                        <div class="availability-dot"></div>
 
-                        <span class="view-all">
-                            {{ pending_requests|length }} Pending
-                        </span>
+                        <div class="availability-text">
+
+                            <strong>
+                                You are currently available
+                            </strong>
+
+                            <span>
+                                Customers can request your services.
+                            </span>
+
+                        </div>
 
                     </div>
 
 
-                    {% if pending_requests %}
+                    <button class="availability-button">
+                        Manage Availability
+                    </button>
 
-                        {% for booking in pending_requests %}
+                </div>
 
-                            <div class="request">
 
-                                <div class="request-top">
+                <!-- =========================
+                     STATISTICS
+                ========================= -->
 
-                                    <div class="request-info">
+                <section class="stats">
 
-                                        <div class="request-icon">
-                                            🔧
+
+                    <!-- Requests -->
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            📋
+                        </div>
+
+                        <div class="stat-label">
+                            New Requests
+                        </div>
+
+                        <div class="stat-value">
+                            {{ pending_requests|length }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- Active Jobs -->
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            🛠️
+                        </div>
+
+                        <div class="stat-label">
+                            Active Jobs
+                        </div>
+
+                        <div class="stat-value">
+                            {{ active_jobs|length }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- Completed -->
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            ✓
+                        </div>
+
+                        <div class="stat-label">
+                            Completed Jobs
+                        </div>
+
+                        <div class="stat-value">
+                            0
+                        </div>
+
+                    </div>
+
+
+                    <!-- Earnings -->
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            💰
+                        </div>
+
+                        <div class="stat-label">
+                            Total Earnings
+                        </div>
+
+                        <div class="stat-value">
+                            Rs. 0
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =========================
+                     DASHBOARD GRID
+                ========================= -->
+
+                <div class="dashboard-grid">
+
+
+                    <!-- =========================
+                         SERVICE REQUESTS
+                    ========================= -->
+
+                    <section class="card">
+
+                        <div class="section-header">
+
+                            <h2>
+                                New Service Requests
+                            </h2>
+
+                            <span class="view-all">
+                                {{ pending_requests|length }} Pending
+                            </span>
+
+                        </div>
+
+
+                        {% if pending_requests %}
+
+                            {% for booking in pending_requests %}
+
+                                <div class="request">
+
+                                    <div class="request-top">
+
+                                        <div class="request-info">
+
+                                            <div class="request-icon">
+                                                🔧
+                                            </div>
+
+                                            <div>
+
+                                                <div class="request-name">
+                                                    {{ booking.service.name }}
+                                                </div>
+
+                                                <div class="request-customer">
+                                                    Customer:
+                                                    {{ booking.customer.user.username }}
+                                                </div>
+
+                                            </div>
+
                                         </div>
 
-                                        <div>
 
-                                            <div class="request-name">
-                                                {{ booking.service.name }}
-                                            </div>
+                                        <span class="status status-new">
+                                            New
+                                        </span>
 
-                                            <div class="request-customer">
-                                                Customer:
-                                                {{ booking.customer.user.username }}
-                                            </div>
+                                    </div>
+
+
+                                    <div class="request-details">
+
+                                        <span>
+                                            📍 {{ booking.service_address }}
+                                        </span>
+
+                                        <span>
+                                            📅 {{ booking.booking_date }}
+                                        </span>
+
+                                        <span>
+                                            🕐 {{ booking.booking_time }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="request-details">
+
+                                        <span>
+                                            🔖 {{ booking.booking_type|title }}
+                                        </span>
+
+                                        {% if booking.notes %}
+
+                                            <span>
+                                                📝 {{ booking.notes }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <div class="request-actions">
+
+                                        <a href="{% url 'accept_booking' booking.id %}"
+                                           class="accept-button">
+                                            Accept
+                                        </a>
+
+                                        <button class="decline-button">
+                                            Decline
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">
+                                    📋
+                                </div>
+
+                                <p>
+                                    No new service requests at the moment.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </section>
+
+
+                    <!-- =========================
+                         ACTIVE JOBS
+                    ========================= -->
+
+                    <section class="card">
+
+                        <div class="section-header">
+
+                            <h2>
+                                Active Jobs
+                            </h2>
+
+                            <span class="view-all">
+                                {{ active_jobs|length }} Active
+                            </span>
+
+                        </div>
+
+
+                        {% if active_jobs %}
+
+                            {% for booking in active_jobs %}
+
+                                <div class="job">
+
+                                    <div class="job-icon">
+                                        🔧
+                                    </div>
+
+
+                                    <div class="job-info">
+
+                                        <div class="job-name">
+                                            {{ booking.service.name }}
+                                        </div>
+
+                                        <div class="job-customer">
+                                            Customer:
+                                            {{ booking.customer.user.username }}
+                                        </div>
+
+                                        <div class="job-time">
+
+                                            📅 {{ booking.booking_date }}
+
+                                            &nbsp;
+
+                                            🕐 {{ booking.booking_time }}
 
                                         </div>
 
                                     </div>
 
 
-                                    <span class="status status-new">
-                                        New
+                                    <span class="status status-progress">
+
+                                        {{ booking.status|title }}
+
                                     </span>
 
                                 </div>
 
+                            {% endfor %}
 
-                                <div class="request-details">
+                        {% else %}
 
-                                    <span>
-                                        📍 {{ booking.service_address }}
-                                    </span>
+                            <div class="empty-state">
 
-                                    <span>
-                                        📅 {{ booking.booking_date }}
-                                    </span>
-
-                                    <span>
-                                        🕐 {{ booking.booking_time }}
-                                    </span>
-
+                                <div class="empty-icon">
+                                    🛠️
                                 </div>
 
-
-                                <div class="request-details">
-
-                                    <span>
-                                        🔖 {{ booking.booking_type|title }}
-                                    </span>
-
-                                    {% if booking.notes %}
-
-                                        <span>
-                                            📝 {{ booking.notes }}
-                                        </span>
-
-                                    {% endif %}
-
-                                </div>
-
-
-                                <div class="request-actions">
-
-                                    <button class="accept-button">
-                                        Accept
-                                    </button>
-
-                                    <button class="decline-button">
-                                        Decline
-                                    </button>
-
-                                </div>
+                                <p>
+                                    No active jobs at the moment.
+                                </p>
 
                             </div>
 
-                        {% endfor %}
+                        {% endif %}
 
-                    {% else %}
+                    </section>
 
-                        <div class="empty-state">
-
-                            <div class="empty-icon">
-                                📋
-                            </div>
-
-                            <p>
-                                No new service requests at the moment.
-                            </p>
-
-                        </div>
-
-                    {% endif %}
-
-                </section>
+                </div>
 
 
                 <!-- =========================
-                     ACTIVE JOBS
+                     QUICK ACTIONS
                 ========================= -->
 
-                <section class="card">
+                <section class="section" style="margin-top: 32px;">
 
                     <div class="section-header">
 
                         <h2>
-                            Active Jobs
+                            Quick Actions
                         </h2>
 
-                        <a href="#"
-                           class="view-all">
+                    </div>
 
-                            View All
+
+                    <div class="quick-actions">
+
+
+                        <a href="#" class="quick-action">
+
+                            <div class="quick-action-icon">
+                                🔧
+                            </div>
+
+                            Manage Services
+
+                        </a>
+
+
+                        <a href="#" class="quick-action">
+
+                            <div class="quick-action-icon">
+                                🟢
+                            </div>
+
+                            Update Availability
+
+                        </a>
+
+
+                        <a href="#" class="quick-action">
+
+                            <div class="quick-action-icon">
+                                💰
+                            </div>
+
+                            View Earnings
 
                         </a>
 
                     </div>
 
-
-                    <div class="empty-state">
-
-                        <div class="empty-icon">
-                            🛠️
-                        </div>
-
-                        <p>
-                            No active jobs at the moment.
-                        </p>
-
-                    </div>
-
                 </section>
+
+
+                <!-- =========================
+                     FOOTER
+                ========================= -->
+
+                <footer class="footer">
+
+                    © 2026 SewaSense.
+                    Connecting customers with trusted local services.
+
+                </footer>
+
 
             </div>
 
+        </main>
 
-            <!-- =========================
-                 QUICK ACTIONS
-            ========================= -->
-
-            <section class="section"
-                     style="margin-top: 32px;">
-
-                <div class="section-header">
-
-                    <h2>
-                        Quick Actions
-                    </h2>
-
-                </div>
-
-
-                <div class="quick-actions">
-
-
-                    <a href="#"
-                       class="quick-action">
-
-                        <div class="quick-action-icon">
-                            🔧
-                        </div>
-
-                        Manage Services
-
-                    </a>
-
-
-                    <a href="#"
-                       class="quick-action">
-
-                        <div class="quick-action-icon">
-                            🟢
-                        </div>
-
-                        Update Availability
-
-                    </a>
-
-
-                    <a href="#"
-                       class="quick-action">
-
-                        <div class="quick-action-icon">
-                            💰
-                        </div>
-
-                        View Earnings
-
-                    </a>
-
-                </div>
-
-            </section>
-
-
-            <!-- =========================
-                 FOOTER
-            ========================= -->
-
-            <footer class="footer">
-
-                © 2026 SewaSense.
-                Connecting customers with trusted local services.
-
-            </footer>
-
-
-        </div>
-
-    </main>
-
-</div>
+    </div>
 
 </body>
 

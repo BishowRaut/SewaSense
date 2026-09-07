@@ -1,4 +1,5 @@
 from django.urls import path
+from . import views
 
 from .views import (
     login_view,
@@ -9,7 +10,11 @@ from .views import (
     admin_dashboard,
     customer_profile,
     provider_profile,
-    edit_customer_profile
+    edit_customer_profile,
+     admin_users,
+    admin_user_detail,
+    logout
+     
 )
 
 urlpatterns = [
@@ -34,6 +39,12 @@ urlpatterns = [
         provider_dashboard,
         name='provider_dashboard'
     ),
+        # Accept Booking
+    path(
+    'provider/booking/<int:booking_id>/accept/',
+    views.accept_booking,
+    name='accept_booking'
+),
 
     # Admin Dashboard
     path(
@@ -60,5 +71,24 @@ path(
         'provider/profile/',
           provider_profile,
         name='provider_profile'
+),
+
+
+path(
+    'admin-dashboard/users/',
+    admin_users,
+    name='admin_users'
+),
+
+path(
+    'admin-dashboard/users/<int:user_id>/',
+    admin_user_detail,
+    name='admin_user_detail'
+),
+
+path(
+    'logout/',
+    views.logout_view,
+    name='logout'
 ),
 ]
