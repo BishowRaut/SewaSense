@@ -234,6 +234,29 @@ def accept_booking(request, booking_id):
     booking.save()
 
     return redirect('provider_dashboard')
+
+# decline_booking
+
+@login_required
+def decline_booking(request, booking_id):
+
+    if request.user.profile.role != 'provider':
+        return redirect('home')
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        provider=request.user.profile,
+        status='pending'
+    )
+
+    booking.status = 'declined'
+    booking.save()
+
+    return redirect('provider_dashboard')
+
+
+
 # =========================================================
 # PROVIDER PROFILE
 # =========================================================

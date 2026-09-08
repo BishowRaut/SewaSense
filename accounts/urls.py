@@ -45,6 +45,12 @@ urlpatterns = [
     views.accept_booking,
     name='accept_booking'
 ),
+# Decline_booking
+path(
+    'provider/booking/<int:booking_id>/decline/',
+    views.decline_booking,
+    name='decline_booking'
+),
 
     # Admin Dashboard
     path(

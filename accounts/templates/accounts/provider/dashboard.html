@@ -1,1422 +1,1147 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Provider Dashboard - SewaSense</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #F8FAFC;
-            color: #172033;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f8fafc;
+        color: #172033;
+      }
 
-        /* =========================
+      /* =========================
            MAIN LAYOUT
         ========================= */
 
-        .dashboard {
-            display: flex;
-            min-height: 100vh;
-        }
+      .dashboard {
+        display: flex;
+        min-height: 100vh;
+      }
 
-        /* =========================
+      /* =========================
            SIDEBAR
         ========================= */
 
-        .sidebar {
-            width: 240px;
-            background-color: #FFFFFF;
-            border-right: 1px solid #E2E8F0;
+      .sidebar {
+        width: 240px;
+        background-color: #ffffff;
+        border-right: 1px solid #e2e8f0;
 
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
 
-            display: flex;
-            flex-direction: column;
-        }
+        display: flex;
+        flex-direction: column;
+      }
 
-        .logo {
-            height: 72px;
+      .logo {
+        height: 72px;
 
-            display: flex;
-            align-items: center;
+        display: flex;
+        align-items: center;
 
-            padding: 0 24px;
+        padding: 0 24px;
 
-            border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid #e2e8f0;
 
-            text-decoration: none;
+        text-decoration: none;
 
-            font-size: 24px;
-            font-weight: 700;
+        font-size: 24px;
+        font-weight: 700;
 
-            color: #0B2E59;
-        }
+        color: #0b2e59;
+      }
 
-        .logo span {
-            color: #009688;
-        }
+      .logo span {
+        color: #009688;
+      }
 
-        .sidebar-menu {
-            padding: 24px 16px;
-        }
+      .sidebar-menu {
+        padding: 24px 16px;
+      }
 
-        .menu-title {
-            font-size: 12px;
-            font-weight: 600;
+      .menu-title {
+        font-size: 12px;
+        font-weight: 600;
 
-            color: #94A3B8;
+        color: #94a3b8;
 
-            text-transform: uppercase;
+        text-transform: uppercase;
 
-            margin: 0 12px 12px;
-        }
+        margin: 0 12px 12px;
+      }
 
-        .menu-item {
-            display: flex;
-            align-items: center;
+      .menu-item {
+        display: flex;
+        align-items: center;
 
-            gap: 12px;
+        gap: 12px;
 
-            padding: 11px 12px;
+        padding: 11px 12px;
 
-            margin-bottom: 4px;
+        margin-bottom: 4px;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            text-decoration: none;
+        text-decoration: none;
 
-            color: #64748B;
+        color: #64748b;
 
-            font-size: 14px;
-            font-weight: 500;
-        }
+        font-size: 14px;
+        font-weight: 500;
+      }
 
-        .menu-item:hover {
-            background-color: #F1F5F9;
-            color: #0B2E59;
-        }
+      .menu-item:hover {
+        background-color: #f1f5f9;
+        color: #0b2e59;
+      }
 
-        .menu-item.active {
-            background-color: #E6F7F4;
-            color: #00796B;
-            font-weight: 600;
-        }
+      .menu-item.active {
+        background-color: #e6f7f4;
+        color: #00796b;
+        font-weight: 600;
+      }
 
-        .menu-icon {
-            width: 20px;
-            text-align: center;
-        }
+      .menu-icon {
+        width: 20px;
+        text-align: center;
+      }
 
-        .sidebar-bottom {
-            margin-top: auto;
+      .sidebar-bottom {
+        margin-top: auto;
 
-            padding: 16px;
+        padding: 16px;
 
-            border-top: 1px solid #E2E8F0;
-        }
+        border-top: 1px solid #e2e8f0;
+      }
 
-        /* =========================
+      /* =========================
            MAIN
         ========================= */
 
-        .main {
-            margin-left: 240px;
+      .main {
+        margin-left: 240px;
 
-            width: calc(100% - 240px);
+        width: calc(100% - 240px);
 
-            min-height: 100vh;
-        }
+        min-height: 100vh;
+      }
 
-        /* =========================
+      /* =========================
            TOPBAR
         ========================= */
 
-        .topbar {
-            height: 64px;
+      .topbar {
+        height: 64px;
 
-            background-color: #FFFFFF;
+        background-color: #ffffff;
 
-            border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid #e2e8f0;
 
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
 
-            padding: 0 32px;
-        }
+        padding: 0 32px;
+      }
 
-        .topbar-title {
-            font-size: 18px;
-            font-weight: 600;
+      .topbar-title {
+        font-size: 18px;
+        font-weight: 600;
 
-            color: #172033;
-        }
+        color: #172033;
+      }
 
-        .user-area {
-            display: flex;
-            align-items: center;
+      .user-area {
+        display: flex;
+        align-items: center;
 
-            gap: 12px;
-        }
+        gap: 12px;
+      }
 
-        .user-avatar {
-            width: 38px;
-            height: 38px;
+      .user-avatar {
+        width: 38px;
+        height: 38px;
 
-            border-radius: 50%;
+        border-radius: 50%;
 
-            background-color: #E6F7F4;
+        background-color: #e6f7f4;
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-            font-size: 18px;
-        }
+        font-size: 18px;
+      }
 
-        .user-name {
-            font-size: 14px;
-            font-weight: 600;
+      .user-name {
+        font-size: 14px;
+        font-weight: 600;
 
-            color: #172033;
-        }
+        color: #172033;
+      }
 
-        /* =========================
+      /* =========================
            CONTENT
         ========================= */
 
-        .content {
-            max-width: 1200px;
+      .content {
+        max-width: 1200px;
 
-            margin: 0 auto;
+        margin: 0 auto;
 
-            padding: 32px;
-        }
+        padding: 32px;
+      }
 
-        /* =========================
+      /* =========================
            WELCOME
         ========================= */
 
-        .welcome {
-            margin-bottom: 28px;
-        }
+      .welcome {
+        margin-bottom: 28px;
+      }
 
-        .welcome h1 {
-            font-size: 32px;
-            font-weight: 600;
+      .welcome h1 {
+        font-size: 32px;
+        font-weight: 600;
 
-            color: #172033;
+        color: #172033;
 
-            margin-bottom: 8px;
-        }
+        margin-bottom: 8px;
+      }
 
-        .welcome p {
-            font-size: 15px;
+      .welcome p {
+        font-size: 15px;
 
-            color: #64748B;
-        }
+        color: #64748b;
+      }
 
-        /* =========================
+      /* =========================
            STATUS BAR
         ========================= */
 
-        .availability-bar {
-            background-color: #FFFFFF;
+      .availability-bar {
+        background-color: #ffffff;
 
-            border: 1px solid #E2E8F0;
+        border: 1px solid #e2e8f0;
 
-            border-radius: 12px;
+        border-radius: 12px;
 
-            padding: 20px 24px;
+        padding: 20px 24px;
 
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
 
-            margin-bottom: 32px;
+        margin-bottom: 32px;
 
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        }
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
 
-        .availability-info {
-            display: flex;
-            align-items: center;
+      .availability-info {
+        display: flex;
+        align-items: center;
 
-            gap: 12px;
-        }
+        gap: 12px;
+      }
 
-        .availability-dot {
-            width: 12px;
-            height: 12px;
+      .availability-dot {
+        width: 12px;
+        height: 12px;
 
-            border-radius: 50%;
+        border-radius: 50%;
 
-            background-color: #16A34A;
-        }
+        background-color: #16a34a;
+      }
 
-        .availability-text strong {
-            display: block;
+      .availability-text strong {
+        display: block;
 
-            font-size: 15px;
+        font-size: 15px;
 
-            margin-bottom: 4px;
-        }
+        margin-bottom: 4px;
+      }
 
-        .availability-text span {
-            font-size: 12px;
+      .availability-text span {
+        font-size: 12px;
 
-            color: #64748B;
-        }
+        color: #64748b;
+      }
 
-        .availability-button {
-            border: none;
+      .availability-button {
+        border: none;
 
-            background-color: #009688;
+        background-color: #009688;
 
-            color: #FFFFFF;
+        color: #ffffff;
 
-            padding: 10px 18px;
+        padding: 10px 18px;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            font-size: 13px;
+        font-size: 13px;
 
-            font-weight: 600;
+        font-weight: 600;
 
-            cursor: pointer;
-        }
+        cursor: pointer;
+      }
 
-        .availability-button:hover {
-            background-color: #00796B;
-        }
+      .availability-button:hover {
+        background-color: #00796b;
+      }
 
-        /* =========================
+      /* =========================
            STAT CARDS
         ========================= */
 
-        .stats {
-            display: grid;
+      .stats {
+        display: grid;
 
-            grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, 1fr);
 
-            gap: 16px;
+        gap: 16px;
 
-            margin-bottom: 32px;
-        }
+        margin-bottom: 32px;
+      }
 
-        .stat-card {
-            background-color: #FFFFFF;
+      .stat-card {
+        background-color: #ffffff;
 
-            border: 1px solid #E2E8F0;
+        border: 1px solid #e2e8f0;
 
-            border-radius: 12px;
+        border-radius: 12px;
 
-            padding: 20px;
+        padding: 20px;
 
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        }
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
 
-        .stat-icon {
-            width: 42px;
-            height: 42px;
+      .stat-icon {
+        width: 42px;
+        height: 42px;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            background-color: #E6F7F4;
+        background-color: #e6f7f4;
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-            font-size: 20px;
+        font-size: 20px;
 
-            margin-bottom: 14px;
-        }
+        margin-bottom: 14px;
+      }
 
-        .stat-label {
-            font-size: 13px;
+      .stat-label {
+        font-size: 13px;
 
-            color: #64748B;
+        color: #64748b;
 
-            margin-bottom: 6px;
-        }
+        margin-bottom: 6px;
+      }
 
-        .stat-value {
-            font-size: 26px;
+      .stat-value {
+        font-size: 26px;
 
-            font-weight: 700;
+        font-weight: 700;
 
-            color: #172033;
-        }
+        color: #172033;
+      }
 
-        /* =========================
+      /* =========================
            SECTION
         ========================= */
 
-        .section {
-            margin-bottom: 32px;
-        }
+      .section {
+        margin-bottom: 32px;
+      }
 
-        .section-header {
-            display: flex;
+      .section-header {
+        display: flex;
 
-            justify-content: space-between;
+        justify-content: space-between;
 
-            align-items: center;
+        align-items: center;
 
-            margin-bottom: 16px;
-        }
+        margin-bottom: 16px;
+      }
 
-        .section-header h2 {
-            font-size: 22px;
+      .section-header h2 {
+        font-size: 22px;
 
-            font-weight: 600;
-        }
+        font-weight: 600;
+      }
 
-        .view-all {
-            text-decoration: none;
+      .view-all {
+        text-decoration: none;
 
-            color: #00796B;
+        color: #00796b;
 
-            font-size: 14px;
+        font-size: 14px;
 
-            font-weight: 600;
-        }
+        font-weight: 600;
+      }
 
-        .view-all:hover {
-            color: #0B2E59;
-        }
+      .view-all:hover {
+        color: #0b2e59;
+      }
 
-        /* =========================
+      /* =========================
            GRID
         ========================= */
 
-        .dashboard-grid {
-            display: grid;
+      .dashboard-grid {
+        display: grid;
 
-            grid-template-columns: 1.4fr 1fr;
+        grid-template-columns: 1.4fr 1fr;
 
-            gap: 24px;
-        }
+        gap: 24px;
+      }
 
-        /* =========================
+      /* =========================
            CARD
         ========================= */
 
-        .card {
-            background-color: #FFFFFF;
+      .card {
+        background-color: #ffffff;
 
-            border: 1px solid #E2E8F0;
+        border: 1px solid #e2e8f0;
 
-            border-radius: 12px;
+        border-radius: 12px;
 
-            padding: 24px;
+        padding: 24px;
 
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        }
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
 
-        /* =========================
+      /* =========================
            SERVICE REQUEST
         ========================= */
 
-        .request {
-            padding: 16px 0;
+      .request {
+        padding: 16px 0;
 
-            border-bottom: 1px solid #E2E8F0;
-        }
+        border-bottom: 1px solid #e2e8f0;
+      }
 
-        .request:last-child {
-            border-bottom: none;
-        }
+      .request:last-child {
+        border-bottom: none;
+      }
 
-        .request-top {
-            display: flex;
+      .request-top {
+        display: flex;
 
-            justify-content: space-between;
+        justify-content: space-between;
 
-            align-items: flex-start;
+        align-items: flex-start;
 
-            margin-bottom: 10px;
-        }
+        margin-bottom: 10px;
+      }
 
-        .request-info {
-            display: flex;
+      .request-info {
+        display: flex;
 
-            align-items: center;
+        align-items: center;
 
-            gap: 12px;
-        }
+        gap: 12px;
+      }
 
-        .request-icon {
-            width: 42px;
-            height: 42px;
+      .request-icon {
+        width: 42px;
+        height: 42px;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            background-color: #F1F5F9;
+        background-color: #f1f5f9;
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-            font-size: 20px;
-        }
+        font-size: 20px;
+      }
 
-        .request-name {
-            font-size: 14px;
+      .request-name {
+        font-size: 14px;
 
-            font-weight: 600;
+        font-weight: 600;
 
-            margin-bottom: 4px;
-        }
+        margin-bottom: 4px;
+      }
 
-        .request-customer {
-            font-size: 12px;
+      .request-customer {
+        font-size: 12px;
 
-            color: #64748B;
-        }
+        color: #64748b;
+      }
 
-        .request-details {
-            display: flex;
+      .request-details {
+        display: flex;
 
-            gap: 18px;
+        gap: 18px;
 
-            margin-left: 54px;
+        margin-left: 54px;
 
-            margin-top: 8px;
+        margin-top: 8px;
 
-            font-size: 12px;
+        font-size: 12px;
 
-            color: #64748B;
+        color: #64748b;
 
-            flex-wrap: wrap;
-        }
+        flex-wrap: wrap;
+      }
 
-        .request-actions {
-            display: flex;
+      .request-actions {
+        display: flex;
 
-            gap: 8px;
+        gap: 8px;
 
-            margin-top: 12px;
+        margin-top: 12px;
 
-            margin-left: 54px;
-        }
+        margin-left: 54px;
+      }
 
-        .accept-button,
-        .decline-button {
-            padding: 8px 14px;
+      .accept-button,
+      .decline-button {
+        padding: 8px 14px;
 
-            border-radius: 7px;
+        border-radius: 7px;
 
-            font-size: 12px;
+        font-size: 12px;
 
-            font-weight: 600;
+        font-weight: 600;
 
-            cursor: pointer;
-        }
+        cursor: pointer;
+      }
 
-        .accept-button {
-            border: none;
+      .accept-button {
+        border: none;
 
-            background-color: #009688;
+        background-color: #009688;
 
-            color: #FFFFFF;
-        }
+        color: #ffffff;
+      }
 
-        .accept-button:hover {
-            background-color: #00796B;
-        }
+      .accept-button:hover {
+        background-color: #00796b;
+      }
 
-        .decline-button {
-            border: 1px solid #E2E8F0;
+      .decline-button {
+        border: 1px solid #e2e8f0;
 
-            background-color: #FFFFFF;
+        background-color: #ffffff;
 
-            color: #64748B;
-        }
+        color: #64748b;
+      }
 
-        .decline-button:hover {
-            background-color: #F8FAFC;
-        }
+      .decline-button:hover {
+        background-color: #f8fafc;
+      }
 
-        /* =========================
+      /* =========================
            STATUS BADGES
         ========================= */
 
-        .status {
-            padding: 5px 10px;
+      .status {
+        padding: 5px 10px;
 
-            border-radius: 999px;
+        border-radius: 999px;
 
-            font-size: 11px;
+        font-size: 11px;
 
-            font-weight: 600;
-        }
+        font-weight: 600;
+      }
 
-        .status-new {
-            background-color: #DBEAFE;
+      .status-new {
+        background-color: #dbeafe;
 
-            color: #2563EB;
-        }
+        color: #2563eb;
+      }
 
-        .status-progress {
-            background-color: #FEF3C7;
+      .status-progress {
+        background-color: #fef3c7;
 
-            color: #B45309;
-        }
+        color: #b45309;
+      }
 
-        .status-completed {
-            background-color: #DCFCE7;
+      .status-completed {
+        background-color: #dcfce7;
 
-            color: #15803D;
-        }
+        color: #15803d;
+      }
 
-        /* =========================
+      /* =========================
            ACTIVE JOBS
         ========================= */
 
-        .job {
-            display: flex;
+      .job {
+        display: flex;
 
-            align-items: center;
+        align-items: center;
 
-            gap: 14px;
+        gap: 14px;
 
-            padding: 14px 0;
+        padding: 14px 0;
 
-            border-bottom: 1px solid #E2E8F0;
-        }
+        border-bottom: 1px solid #e2e8f0;
+      }
 
-        .job:last-child {
-            border-bottom: none;
-        }
+      .job:last-child {
+        border-bottom: none;
+      }
 
-        .job-icon {
-            width: 44px;
-            height: 44px;
+      .job-icon {
+        width: 44px;
+        height: 44px;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            background-color: #E6F7F4;
+        background-color: #e6f7f4;
 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-            font-size: 20px;
-        }
+        font-size: 20px;
+      }
 
-        .job-info {
-            flex: 1;
-        }
+      .job-info {
+        flex: 1;
+      }
 
-        .job-name {
-            font-size: 14px;
+      .job-name {
+        font-size: 14px;
 
-            font-weight: 600;
+        font-weight: 600;
 
-            margin-bottom: 4px;
-        }
+        margin-bottom: 4px;
+      }
 
-        .job-customer {
-            font-size: 12px;
+      .job-customer {
+        font-size: 12px;
 
-            color: #64748B;
+        color: #64748b;
 
-            margin-bottom: 4px;
-        }
+        margin-bottom: 4px;
+      }
 
-        .job-time {
-            font-size: 12px;
+      .job-time {
+        font-size: 12px;
 
-            color: #64748B;
-        }
+        color: #64748b;
+      }
 
-        /* =========================
+      /* =========================
            EMPTY STATE
         ========================= */
 
-        .empty-state {
-            padding: 30px 10px;
+      .empty-state {
+        padding: 30px 10px;
 
-            text-align: center;
+        text-align: center;
 
-            color: #64748B;
+        color: #64748b;
 
-            font-size: 14px;
-        }
+        font-size: 14px;
+      }
 
-        .empty-icon {
-            font-size: 32px;
+      .empty-icon {
+        font-size: 32px;
 
-            margin-bottom: 10px;
-        }
+        margin-bottom: 10px;
+      }
 
-        /* =========================
+      /* =========================
            QUICK ACTIONS
         ========================= */
 
-        .quick-actions {
-            display: grid;
+      .quick-actions {
+        display: grid;
 
-            grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, 1fr);
 
-            gap: 12px;
-        }
+        gap: 12px;
+      }
 
-        .quick-action {
-            text-decoration: none;
+      .quick-action {
+        text-decoration: none;
 
-            padding: 18px;
+        padding: 18px;
 
-            border: 1px solid #E2E8F0;
+        border: 1px solid #e2e8f0;
 
-            border-radius: 8px;
+        border-radius: 8px;
 
-            text-align: center;
+        text-align: center;
 
-            color: #172033;
+        color: #172033;
 
-            font-size: 13px;
+        font-size: 13px;
 
-            font-weight: 500;
-        }
+        font-weight: 500;
+      }
 
-        .quick-action:hover {
-            border-color: #009688;
+      .quick-action:hover {
+        border-color: #009688;
 
-            color: #00796B;
+        color: #00796b;
 
-            background-color: #E6F7F4;
-        }
+        background-color: #e6f7f4;
+      }
 
-        .quick-action-icon {
-            font-size: 22px;
+      .quick-action-icon {
+        font-size: 22px;
 
-            margin-bottom: 8px;
-        }
+        margin-bottom: 8px;
+      }
 
-        /* =========================
+      /* =========================
            FOOTER
         ========================= */
 
-        .footer {
-            margin-top: 48px;
+      .footer {
+        margin-top: 48px;
 
-            padding: 24px 0;
+        padding: 24px 0;
 
-            border-top: 1px solid #E2E8F0;
+        border-top: 1px solid #e2e8f0;
 
-            text-align: center;
+        text-align: center;
 
-            color: #64748B;
+        color: #64748b;
 
-            font-size: 13px;
-        }
+        font-size: 13px;
+      }
 
-        /* =========================
+      /* =========================
            RESPONSIVE
         ========================= */
 
-        @media (max-width: 1000px) {
-
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
+      @media (max-width: 1000px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
         }
 
-        @media (max-width: 700px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
 
-            .sidebar {
-                display: none;
-            }
-
-            .main {
-                margin-left: 0;
-
-                width: 100%;
-            }
-
-            .content {
-                padding: 20px;
-            }
-
-            .topbar {
-                padding: 0 20px;
-            }
-
-            .stats {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .availability-bar {
-                align-items: flex-start;
-
-                gap: 16px;
-
-                flex-direction: column;
-            }
-
-            .request-details {
-                margin-left: 0;
-
-                flex-wrap: wrap;
-            }
-
-            .request-actions {
-                margin-left: 0;
-            }
-
-            .quick-actions {
-                grid-template-columns: 1fr;
-            }
+      @media (max-width: 700px) {
+        .sidebar {
+          display: none;
         }
 
-        @media (max-width: 450px) {
+        .main {
+          margin-left: 0;
 
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome h1 {
-                font-size: 27px;
-            }
+          width: 100%;
         }
+
+        .content {
+          padding: 20px;
+        }
+
+        .topbar {
+          padding: 0 20px;
+        }
+
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .availability-bar {
+          align-items: flex-start;
+
+          gap: 16px;
+
+          flex-direction: column;
+        }
+
+        .request-details {
+          margin-left: 0;
+
+          flex-wrap: wrap;
+        }
+
+        .request-actions {
+          margin-left: 0;
+        }
+
+        .quick-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 450px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .welcome h1 {
+          font-size: 27px;
+        }
+      }
     </style>
+  </head>
 
-</head>
-
-
-<body>
-
+  <body>
     <div class="dashboard">
-
-
-        <!-- =========================
+      <!-- =========================
              SIDEBAR
         ========================= -->
 
-        <aside class="sidebar">
+      <aside class="sidebar">
+        <a href="{% url 'home' %}" class="logo"> Sewa<span>Sense</span> </a>
 
-            <a href="{% url 'home' %}" class="logo">
-                Sewa<span>Sense</span>
-            </a>
+        <div class="sidebar-menu">
+          <div class="menu-title">Provider Menu</div>
 
+          <a href="{% url 'provider_dashboard' %}" class="menu-item active">
+            <span class="menu-icon"> 🏠 </span>
 
-            <div class="sidebar-menu">
+            Dashboard
+          </a>
 
-                <div class="menu-title">
-                    Provider Menu
-                </div>
+          <a href="{% url 'provider_profile' %}" class="menu-item">
+            <span class="menu-icon"> 👤 </span>
 
+            My Profile
+          </a>
 
-                <a href="{% url 'provider_dashboard' %}" class="menu-item active">
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 📋 </span>
 
-                    <span class="menu-icon">
-                        🏠
-                    </span>
+            Service Requests
+          </a>
 
-                    Dashboard
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 🔧 </span>
 
-                </a>
+            My Services
+          </a>
 
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 🟢 </span>
 
-                <a href="{% url 'provider_profile' %}" class="menu-item">
+            Availability
+          </a>
 
-                    <span class="menu-icon">
-                        👤
-                    </span>
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 🛠️ </span>
 
-                    My Profile
+            Active Jobs
+          </a>
 
-                </a>
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 💬 </span>
 
+            Messages
+          </a>
 
-                <a href="#" class="menu-item">
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> 💰 </span>
 
-                    <span class="menu-icon">
-                        📋
-                    </span>
+            Earnings
+          </a>
 
-                    Service Requests
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> ⭐ </span>
 
-                </a>
+            Reviews
+          </a>
 
+          <a href="#" class="menu-item">
+            <span class="menu-icon"> ⚙️ </span>
 
-                <a href="#" class="menu-item">
+            Settings
+          </a>
+        </div>
 
-                    <span class="menu-icon">
-                        🔧
-                    </span>
+        <div class="sidebar-bottom">
+          <a href="{% url 'home' %}" class="menu-item">
+            <span class="menu-icon"> 🌐 </span>
 
-                    My Services
+            Home Page
+          </a>
+        </div>
+      </aside>
 
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        🟢
-                    </span>
-
-                    Availability
-
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        🛠️
-                    </span>
-
-                    Active Jobs
-
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        💬
-                    </span>
-
-                    Messages
-
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        💰
-                    </span>
-
-                    Earnings
-
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        ⭐
-                    </span>
-
-                    Reviews
-
-                </a>
-
-
-                <a href="#" class="menu-item">
-
-                    <span class="menu-icon">
-                        ⚙️
-                    </span>
-
-                    Settings
-
-                </a>
-
-            </div>
-
-
-            <div class="sidebar-bottom">
-
-                <a href="{% url 'home' %}" class="menu-item">
-
-                    <span class="menu-icon">
-                        🌐
-                    </span>
-
-                    Home Page
-
-                </a>
-
-            </div>
-
-        </aside>
-
-
-        <!-- =========================
+      <!-- =========================
              MAIN
         ========================= -->
 
-        <main class="main">
+      <main class="main">
+        <!-- TOPBAR -->
 
+        <header class="topbar">
+          <div class="topbar-title">Provider Dashboard</div>
 
-            <!-- TOPBAR -->
+          <div class="user-area">
+            <div class="user-avatar">👤</div>
 
-            <header class="topbar">
+            <div class="user-name">{{ request.user.username }}</div>
+          </div>
+        </header>
 
-                <div class="topbar-title">
-                    Provider Dashboard
-                </div>
-
-
-                <div class="user-area">
-
-                    <div class="user-avatar">
-                        👤
-                    </div>
-
-                    <div class="user-name">
-                        {{ request.user.username }}
-                    </div>
-
-                </div>
-
-            </header>
-
-
-            <!-- =========================
+        <!-- =========================
                  CONTENT
             ========================= -->
 
-            <div class="content">
+        <div class="content">
+          <!-- WELCOME -->
 
+          <section class="welcome">
+            <h1>Welcome back, {{ request.user.username }}!</h1>
 
-                <!-- WELCOME -->
+            <p>Manage your services, requests, and customers from here.</p>
+          </section>
 
-                <section class="welcome">
-
-                    <h1>
-                        Welcome back, {{ request.user.username }}!
-                    </h1>
-
-                    <p>
-                        Manage your services, requests, and customers from here.
-                    </p>
-
-                </section>
-
-
-                <!-- =========================
+          <!-- =========================
                      AVAILABILITY
                 ========================= -->
 
-                <div class="availability-bar">
+          <div class="availability-bar">
+            <div class="availability-info">
+              <div class="availability-dot"></div>
 
-                    <div class="availability-info">
+              <div class="availability-text">
+                <strong> You are currently available </strong>
 
-                        <div class="availability-dot"></div>
+                <span> Customers can request your services. </span>
+              </div>
+            </div>
 
-                        <div class="availability-text">
+            <button class="availability-button">Manage Availability</button>
+          </div>
 
-                            <strong>
-                                You are currently available
-                            </strong>
-
-                            <span>
-                                Customers can request your services.
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <button class="availability-button">
-                        Manage Availability
-                    </button>
-
-                </div>
-
-
-                <!-- =========================
+          <!-- =========================
                      STATISTICS
                 ========================= -->
 
-                <section class="stats">
+          <section class="stats">
+            <!-- Requests -->
 
+            <div class="stat-card">
+              <div class="stat-icon">📋</div>
 
-                    <!-- Requests -->
+              <div class="stat-label">New Requests</div>
 
-                    <div class="stat-card">
+              <div class="stat-value">{{ pending_requests|length }}</div>
+            </div>
 
-                        <div class="stat-icon">
-                            📋
-                        </div>
+            <!-- Active Jobs -->
 
-                        <div class="stat-label">
-                            New Requests
-                        </div>
+            <div class="stat-card">
+              <div class="stat-icon">🛠️</div>
 
-                        <div class="stat-value">
-                            {{ pending_requests|length }}
-                        </div>
+              <div class="stat-label">Active Jobs</div>
 
-                    </div>
+              <div class="stat-value">{{ active_jobs|length }}</div>
+            </div>
 
+            <!-- Completed -->
 
-                    <!-- Active Jobs -->
+            <div class="stat-card">
+              <div class="stat-icon">✓</div>
 
-                    <div class="stat-card">
+              <div class="stat-label">Completed Jobs</div>
 
-                        <div class="stat-icon">
-                            🛠️
-                        </div>
+              <div class="stat-value">0</div>
+            </div>
 
-                        <div class="stat-label">
-                            Active Jobs
-                        </div>
+            <!-- Earnings -->
 
-                        <div class="stat-value">
-                            {{ active_jobs|length }}
-                        </div>
+            <div class="stat-card">
+              <div class="stat-icon">💰</div>
 
-                    </div>
+              <div class="stat-label">Total Earnings</div>
 
+              <div class="stat-value">Rs. 0</div>
+            </div>
+          </section>
 
-                    <!-- Completed -->
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-                            ✓
-                        </div>
-
-                        <div class="stat-label">
-                            Completed Jobs
-                        </div>
-
-                        <div class="stat-value">
-                            0
-                        </div>
-
-                    </div>
-
-
-                    <!-- Earnings -->
-
-                    <div class="stat-card">
-
-                        <div class="stat-icon">
-                            💰
-                        </div>
-
-                        <div class="stat-label">
-                            Total Earnings
-                        </div>
-
-                        <div class="stat-value">
-                            Rs. 0
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =========================
+          <!-- =========================
                      DASHBOARD GRID
                 ========================= -->
 
-                <div class="dashboard-grid">
-
-
-                    <!-- =========================
+          <div class="dashboard-grid">
+            <!-- =========================
                          SERVICE REQUESTS
                     ========================= -->
 
-                    <section class="card">
+            <section class="card">
+              <div class="section-header">
+                <h2>New Service Requests</h2>
 
-                        <div class="section-header">
+                <span class="view-all">
+                  {{ pending_requests|length }} Pending
+                </span>
+              </div>
 
-                            <h2>
-                                New Service Requests
-                            </h2>
+              {% if pending_requests %} {% for booking in pending_requests %}
 
-                            <span class="view-all">
-                                {{ pending_requests|length }} Pending
-                            </span>
+              <div class="request">
+                <div class="request-top">
+                  <div class="request-info">
+                    <div class="request-icon">🔧</div>
 
-                        </div>
+                    <div>
+                      <div class="request-name">{{ booking.service.name }}</div>
 
+                      <div class="request-customer">
+                        Customer: {{ booking.customer.user.username }}
+                      </div>
+                    </div>
+                  </div>
 
-                        {% if pending_requests %}
+                  <span class="status status-new"> New </span>
+                </div>
 
-                            {% for booking in pending_requests %}
+                <div class="request-details">
+                  <span> 📍 {{ booking.service_address }} </span>
 
-                                <div class="request">
+                  <span> 📅 {{ booking.booking_date }} </span>
 
-                                    <div class="request-top">
+                  <span> 🕐 {{ booking.booking_time }} </span>
+                </div>
 
-                                        <div class="request-info">
+                <div class="request-details">
+                  <span> 🔖 {{ booking.booking_type|title }} </span>
 
-                                            <div class="request-icon">
-                                                🔧
-                                            </div>
+                  {% if booking.notes %}
 
-                                            <div>
+                  <span> 📝 {{ booking.notes }} </span>
 
-                                                <div class="request-name">
-                                                    {{ booking.service.name }}
-                                                </div>
+                  {% endif %}
+                </div>
 
-                                                <div class="request-customer">
-                                                    Customer:
-                                                    {{ booking.customer.user.username }}
-                                                </div>
+                <div class="request-actions">
+                  <a
+                    href="{% url 'accept_booking' booking.id %}"
+                    class="accept-button"
+                  >
+                    Accept
+                  </a>
 
-                                            </div>
+                  <a
+                    href="{% url 'decline_booking' booking.id %}"
+                    class="decline-button"
+                  >
+                    Decline
+                  </a>
+                </div>
+              </div>
 
-                                        </div>
+              {% endfor %} {% else %}
 
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
 
-                                        <span class="status status-new">
-                                            New
-                                        </span>
+                <p>No new service requests at the moment.</p>
+              </div>
 
-                                    </div>
+              {% endif %}
+            </section>
 
-
-                                    <div class="request-details">
-
-                                        <span>
-                                            📍 {{ booking.service_address }}
-                                        </span>
-
-                                        <span>
-                                            📅 {{ booking.booking_date }}
-                                        </span>
-
-                                        <span>
-                                            🕐 {{ booking.booking_time }}
-                                        </span>
-
-                                    </div>
-
-
-                                    <div class="request-details">
-
-                                        <span>
-                                            🔖 {{ booking.booking_type|title }}
-                                        </span>
-
-                                        {% if booking.notes %}
-
-                                            <span>
-                                                📝 {{ booking.notes }}
-                                            </span>
-
-                                        {% endif %}
-
-                                    </div>
-
-
-                                    <div class="request-actions">
-
-                                        <a href="{% url 'accept_booking' booking.id %}"
-                                           class="accept-button">
-                                            Accept
-                                        </a>
-
-                                        <button class="decline-button">
-                                            Decline
-                                        </button>
-
-                                    </div>
-
-                                </div>
-
-                            {% endfor %}
-
-                        {% else %}
-
-                            <div class="empty-state">
-
-                                <div class="empty-icon">
-                                    📋
-                                </div>
-
-                                <p>
-                                    No new service requests at the moment.
-                                </p>
-
-                            </div>
-
-                        {% endif %}
-
-                    </section>
-
-
-                    <!-- =========================
+            <!-- =========================
                          ACTIVE JOBS
                     ========================= -->
 
-                    <section class="card">
+            <section class="card">
+              <div class="section-header">
+                <h2>Active Jobs</h2>
 
-                        <div class="section-header">
+                <span class="view-all"> {{ active_jobs|length }} Active </span>
+              </div>
 
-                            <h2>
-                                Active Jobs
-                            </h2>
+              {% if active_jobs %} {% for booking in active_jobs %}
 
-                            <span class="view-all">
-                                {{ active_jobs|length }} Active
-                            </span>
+              <div class="job">
+                <div class="job-icon">🔧</div>
 
-                        </div>
+                <div class="job-info">
+                  <div class="job-name">{{ booking.service.name }}</div>
 
+                  <div class="job-customer">
+                    Customer: {{ booking.customer.user.username }}
+                  </div>
 
-                        {% if active_jobs %}
-
-                            {% for booking in active_jobs %}
-
-                                <div class="job">
-
-                                    <div class="job-icon">
-                                        🔧
-                                    </div>
-
-
-                                    <div class="job-info">
-
-                                        <div class="job-name">
-                                            {{ booking.service.name }}
-                                        </div>
-
-                                        <div class="job-customer">
-                                            Customer:
-                                            {{ booking.customer.user.username }}
-                                        </div>
-
-                                        <div class="job-time">
-
-                                            📅 {{ booking.booking_date }}
-
-                                            &nbsp;
-
-                                            🕐 {{ booking.booking_time }}
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <span class="status status-progress">
-
-                                        {{ booking.status|title }}
-
-                                    </span>
-
-                                </div>
-
-                            {% endfor %}
-
-                        {% else %}
-
-                            <div class="empty-state">
-
-                                <div class="empty-icon">
-                                    🛠️
-                                </div>
-
-                                <p>
-                                    No active jobs at the moment.
-                                </p>
-
-                            </div>
-
-                        {% endif %}
-
-                    </section>
-
+                  <div class="job-time">
+                    📅 {{ booking.booking_date }} &nbsp; 🕐 {{
+                    booking.booking_time }}
+                  </div>
                 </div>
 
+                <span class="status status-progress">
+                  {{ booking.status|title }}
+                </span>
+              </div>
 
-                <!-- =========================
+              {% endfor %} {% else %}
+
+              <div class="empty-state">
+                <div class="empty-icon">🛠️</div>
+
+                <p>No active jobs at the moment.</p>
+              </div>
+
+              {% endif %}
+            </section>
+          </div>
+
+          <!-- =========================
                      QUICK ACTIONS
                 ========================= -->
 
-                <section class="section" style="margin-top: 32px;">
+          <section class="section" style="margin-top: 32px">
+            <div class="section-header">
+              <h2>Quick Actions</h2>
+            </div>
 
-                    <div class="section-header">
+            <div class="quick-actions">
+              <a href="#" class="quick-action">
+                <div class="quick-action-icon">🔧</div>
 
-                        <h2>
-                            Quick Actions
-                        </h2>
+                Manage Services
+              </a>
 
-                    </div>
+              <a href="#" class="quick-action">
+                <div class="quick-action-icon">🟢</div>
 
+                Update Availability
+              </a>
 
-                    <div class="quick-actions">
+              <a href="#" class="quick-action">
+                <div class="quick-action-icon">💰</div>
 
+                View Earnings
+              </a>
+            </div>
+          </section>
 
-                        <a href="#" class="quick-action">
-
-                            <div class="quick-action-icon">
-                                🔧
-                            </div>
-
-                            Manage Services
-
-                        </a>
-
-
-                        <a href="#" class="quick-action">
-
-                            <div class="quick-action-icon">
-                                🟢
-                            </div>
-
-                            Update Availability
-
-                        </a>
-
-
-                        <a href="#" class="quick-action">
-
-                            <div class="quick-action-icon">
-                                💰
-                            </div>
-
-                            View Earnings
-
-                        </a>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =========================
+          <!-- =========================
                      FOOTER
                 ========================= -->
 
-                <footer class="footer">
-
-                    © 2026 SewaSense.
-                    Connecting customers with trusted local services.
-
-                </footer>
-
-
-            </div>
-
-        </main>
-
+          <footer class="footer">
+            © 2026 SewaSense. Connecting customers with trusted local services.
+          </footer>
+        </div>
+      </main>
     </div>
-
-</body>
-
+  </body>
 </html>
