@@ -440,8 +440,7 @@
       .request:last-child {
         border-bottom: none;
       }
-
-      .request-top {
+      z .request-top {
         display: flex;
 
         justify-content: space-between;
@@ -1086,9 +1085,14 @@
                   </div>
                 </div>
 
-                <span class="status status-progress">
-                  {{ booking.status|title }}
-                </span>
+                {% if booking.status == 'accepted' %}
+                <a
+                  href="{% url 'start_booking' booking.id %}"
+                  class="start-button"
+                >
+                  Start Job
+                </a>
+                {% endif %}
               </div>
 
               {% endfor %} {% else %}

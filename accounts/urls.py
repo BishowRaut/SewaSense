@@ -52,6 +52,13 @@ path(
     name='decline_booking'
 ),
 
+# start_booking
+path(
+    'provider/booking/<int:booking_id>/start/',
+    views.start_booking,
+    name='start_booking'
+),
+
     # Admin Dashboard
     path(
         'admin-dashboard/',
