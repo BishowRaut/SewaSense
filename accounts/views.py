@@ -1,10 +1,11 @@
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect,get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import Profile
 from bookings.models import Booking
+
 
 def login_view(request):
 
@@ -107,11 +108,14 @@ def register_view(request):
         request,
         'accounts/register.html'
     )
+
+
 @login_required
 def logout_view(request):
-    logout(request)
-    return redirect('login')
 
+    logout(request)
+
+    return redirect('login')
 
 
 # =========================================================
@@ -149,6 +153,8 @@ def customer_profile(request):
             'profile': profile
         }
     )
+
+
 @login_required
 def edit_customer_profile(request):
 
@@ -179,9 +185,11 @@ def edit_customer_profile(request):
         }
     )
 
+
 # =========================================================
 # PROVIDER DASHBOARD
 # =========================================================
+
 @login_required
 def provider_dashboard(request):
 
@@ -190,6 +198,7 @@ def provider_dashboard(request):
 
     provider = request.user.profile
 
+    # New booking requests
     pending_requests = Booking.objects.filter(
         provider=provider,
         status='pending'
@@ -198,13 +207,33 @@ def provider_dashboard(request):
         'service'
     ).order_by('-created_at')
 
+    # Active jobs
     active_jobs = Booking.objects.filter(
         provider=provider,
-        status__in=['accepted', 'confirmed', 'in_progress']
+        status__in=[
+            'accepted',
+            'confirmed',
+            'in_progress'
+        ]
     ).select_related(
         'customer__user',
         'service'
     ).order_by('-created_at')
+
+    # Completed bookings
+    completed_jobs = Booking.objects.filter(
+        provider=provider,
+        status='completed'
+    ).select_related(
+        'customer__user',
+        'service'
+    ).order_by('-updated_at')
+
+    # Calculate total earnings from completed bookings
+    total_earnings = sum(
+        booking.final_price or 0
+        for booking in completed_jobs
+    )
 
     return render(
         request,
@@ -212,14 +241,19 @@ def provider_dashboard(request):
         {
             'pending_requests': pending_requests,
             'active_jobs': active_jobs,
+            'completed_jobs': completed_jobs,
+            'total_earnings': total_earnings,
         }
     )
 
+
 # =========================================================
-# PROVIDER Accept_booking
+# PROVIDER ACCEPT BOOKING
 # =========================================================
+
 @login_required
 def accept_booking(request, booking_id):
+
     if request.user.profile.role != 'provider':
         return redirect('home')
 
@@ -235,7 +269,10 @@ def accept_booking(request, booking_id):
 
     return redirect('provider_dashboard')
 
-# decline_booking
+
+# =========================================================
+# PROVIDER DECLINE BOOKING
+# =========================================================
 
 @login_required
 def decline_booking(request, booking_id):
@@ -254,7 +291,12 @@ def decline_booking(request, booking_id):
     booking.save()
 
     return redirect('provider_dashboard')
-# start_booking
+
+
+# =========================================================
+# PROVIDER START BOOKING
+# =========================================================
+
 @login_required
 def start_booking(request, booking_id):
 
@@ -272,6 +314,30 @@ def start_booking(request, booking_id):
     booking.save()
 
     return redirect('provider_dashboard')
+
+
+# =========================================================
+# PROVIDER COMPLETE BOOKING
+# =========================================================
+
+@login_required
+def complete_booking(request, booking_id):
+
+    if request.user.profile.role != 'provider':
+        return redirect('home')
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        provider=request.user.profile,
+        status='in_progress'
+    )
+
+    booking.status = 'completed'
+    booking.save()
+
+    return redirect('provider_dashboard')
+
 
 # =========================================================
 # PROVIDER PROFILE
@@ -344,6 +410,8 @@ def admin_users(request):
             'users': users
         }
     )
+
+
 # =========================================================
 # ADMIN USER DETAIL
 # =========================================================

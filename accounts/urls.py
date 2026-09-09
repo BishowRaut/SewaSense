@@ -59,6 +59,12 @@ path(
     name='start_booking'
 ),
 
+path(
+    'provider/booking/<int:booking_id>/complete/',
+    views.complete_booking,
+    name='complete_booking'
+),
+
     # Admin Dashboard
     path(
         'admin-dashboard/',
