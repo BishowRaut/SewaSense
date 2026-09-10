@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | SewaSense</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            color: #0B2E59;
+            margin-top: 0;
+        }
+
+        .booking-info {
+            margin: 25px 0;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .label {
+            color: #64748B;
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #009688;
+            margin: 25px 0;
+        }
+
+        .payment-methods {
+            margin-top: 25px;
+        }
+
+        .method {
+            display: block;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .method:hover {
+            border-color: #009688;
+        }
+
+        .pay-button {
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 20px;
+            background: #009688;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pay-button:hover {
+            background: #00796B;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Complete Payment</h1>
+
+        <div class="booking-info">
+
+            <div class="row">
+                <span class="label">Service</span>
+                <span>{{ booking.service.name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Provider</span>
+                <span>{{ booking.provider.full_name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Date</span>
+                <span>{{ booking.booking_date }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Time</span>
+                <span>{{ booking.booking_time }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Address</span>
+                <span>{{ booking.service_address }}</span>
+            </div>
+
+        </div>
+
+        <div class="price">
+            Total: Rs. {{ booking.final_price }}
+        </div>
+
+     <form method="POST" action="{% url 'process_payment' booking.id %}">
+
+    {% csrf_token %}
+
+    <div class="payment-methods">
+
+        <h3>Select Payment Method</h3>
+
+        <label class="method">
+            <input type="radio" name="payment_method" value="esewa" required>
+            eSewa
+        </label>
+
+        <label class="method">
+            <input type="radio" name="payment_method" value="cash">
+            Cash
+        </label>
+
+    </div>
+
+    <button type="submit" class="pay-button">
+        Continue Payment
+    </button>
+
+</form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
