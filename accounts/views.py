@@ -128,9 +128,19 @@ def customer_dashboard(request):
     if request.user.profile.role != 'customer':
         return redirect('home')
 
+    bookings = Booking.objects.filter(
+        customer=request.user.profile
+    ).select_related(
+        'service',
+        'provider__user'
+    ).order_by('-created_at')[:5]
+
     return render(
         request,
-        'accounts/customer/dashboard.html'
+        'accounts/customer/dashboard.html',
+        {
+            'bookings': bookings
+        }
     )
 
 
@@ -229,10 +239,15 @@ def provider_dashboard(request):
         'service'
     ).order_by('-updated_at')
 
-    # Calculate total earnings from completed bookings
+    # Only successfully paid completed bookings count as earnings
+    paid_completed_jobs = completed_jobs.filter(
+        payment__payment_status='successful'
+    )
+
+    # Calculate total earnings
     total_earnings = sum(
         booking.final_price or 0
-        for booking in completed_jobs
+        for booking in paid_completed_jobs
     )
 
     return render(
@@ -245,8 +260,6 @@ def provider_dashboard(request):
             'total_earnings': total_earnings,
         }
     )
-
-
 # =========================================================
 # PROVIDER ACCEPT BOOKING
 # =========================================================
@@ -268,7 +281,6 @@ def accept_booking(request, booking_id):
     booking.save()
 
     return redirect('provider_dashboard')
-
 
 # =========================================================
 # PROVIDER DECLINE BOOKING

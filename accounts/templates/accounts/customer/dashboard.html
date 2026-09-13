@@ -2,12 +2,14 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Customer Dashboard - SewaSense</title>
 
     <style>
+
         * {
             margin: 0;
             padding: 0;
@@ -29,6 +31,7 @@
             min-height: 100vh;
         }
 
+
         /* =========================
            SIDEBAR
         ========================= */
@@ -39,6 +42,7 @@
             border-right: 1px solid #E2E8F0;
 
             position: fixed;
+
             top: 0;
             bottom: 0;
             left: 0;
@@ -46,6 +50,7 @@
             display: flex;
             flex-direction: column;
         }
+
 
         .logo {
             height: 72px;
@@ -65,13 +70,16 @@
             color: #0B2E59;
         }
 
+
         .logo span {
             color: #009688;
         }
 
+
         .sidebar-menu {
             padding: 24px 16px;
         }
+
 
         .menu-title {
             font-size: 12px;
@@ -83,6 +91,7 @@
 
             margin: 0 12px 12px;
         }
+
 
         .menu-item {
             display: flex;
@@ -104,21 +113,27 @@
             font-weight: 500;
         }
 
+
         .menu-item:hover {
             background-color: #F1F5F9;
             color: #0B2E59;
         }
 
+
         .menu-item.active {
             background-color: #E6F7F4;
+
             color: #00796B;
+
             font-weight: 600;
         }
+
 
         .menu-icon {
             width: 20px;
             text-align: center;
         }
+
 
         .sidebar-bottom {
             margin-top: auto;
@@ -127,6 +142,7 @@
 
             border-top: 1px solid #E2E8F0;
         }
+
 
         /* =========================
            MAIN AREA
@@ -140,6 +156,7 @@
             min-height: 100vh;
         }
 
+
         /* =========================
            TOPBAR
         ========================= */
@@ -152,24 +169,32 @@
             border-bottom: 1px solid #E2E8F0;
 
             display: flex;
+
             align-items: center;
+
             justify-content: space-between;
 
             padding: 0 32px;
         }
 
+
         .topbar-title {
             font-size: 18px;
+
             font-weight: 600;
 
             color: #172033;
         }
 
+
         .user-area {
             display: flex;
+
             align-items: center;
+
             gap: 12px;
         }
+
 
         .user-avatar {
             width: 38px;
@@ -180,18 +205,23 @@
             background-color: #E6F7F4;
 
             display: flex;
+
             align-items: center;
+
             justify-content: center;
 
             font-size: 18px;
         }
 
+
         .user-name {
             font-size: 14px;
+
             font-weight: 600;
 
             color: #172033;
         }
+
 
         /* =========================
            CONTENT
@@ -205,6 +235,7 @@
             padding: 32px;
         }
 
+
         /* =========================
            WELCOME
         ========================= */
@@ -213,8 +244,10 @@
             margin-bottom: 28px;
         }
 
+
         .welcome h1 {
             font-size: 32px;
+
             font-weight: 600;
 
             color: #172033;
@@ -222,11 +255,13 @@
             margin-bottom: 8px;
         }
 
+
         .welcome p {
             font-size: 15px;
 
             color: #64748B;
         }
+
 
         /* =========================
            SEARCH
@@ -246,17 +281,22 @@
             margin-bottom: 32px;
         }
 
+
         .search-box h2 {
             font-size: 18px;
+
             font-weight: 600;
 
             margin-bottom: 16px;
         }
 
+
         .search-form {
             display: flex;
+
             gap: 12px;
         }
+
 
         .search-input {
             flex: 1;
@@ -274,11 +314,13 @@
             outline: none;
         }
 
+
         .search-input:focus {
             border-color: #009688;
 
             box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.18);
         }
+
 
         .search-button {
             height: 46px;
@@ -294,14 +336,17 @@
             color: #FFFFFF;
 
             font-size: 14px;
+
             font-weight: 600;
 
             cursor: pointer;
         }
 
+
         .search-button:hover {
             background-color: #00796B;
         }
+
 
         /* =========================
            SECTION
@@ -311,19 +356,24 @@
             margin-bottom: 32px;
         }
 
+
         .section-header {
             display: flex;
 
             justify-content: space-between;
+
             align-items: center;
 
             margin-bottom: 16px;
         }
 
+
         .section-header h2 {
             font-size: 22px;
+
             font-weight: 600;
         }
+
 
         .view-all {
             text-decoration: none;
@@ -331,12 +381,15 @@
             color: #00796B;
 
             font-size: 14px;
+
             font-weight: 600;
         }
+
 
         .view-all:hover {
             color: #0B2E59;
         }
+
 
         /* =========================
            SERVICE CATEGORIES
@@ -349,6 +402,7 @@
 
             gap: 16px;
         }
+
 
         .category-card {
             background-color: #FFFFFF;
@@ -368,6 +422,7 @@
             transition: 0.2s ease;
         }
 
+
         .category-card:hover {
             border-color: #009688;
 
@@ -375,6 +430,7 @@
 
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
+
 
         .category-icon {
             width: 52px;
@@ -387,24 +443,30 @@
             background-color: #E6F7F4;
 
             display: flex;
+
             align-items: center;
+
             justify-content: center;
 
             font-size: 24px;
         }
 
+
         .category-card h3 {
             font-size: 15px;
+
             font-weight: 600;
 
             margin-bottom: 5px;
         }
+
 
         .category-card p {
             font-size: 12px;
 
             color: #64748B;
         }
+
 
         /* =========================
            DASHBOARD GRID
@@ -417,6 +479,7 @@
 
             gap: 24px;
         }
+
 
         /* =========================
            CARD
@@ -434,6 +497,7 @@
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         }
 
+
         /* =========================
            BOOKINGS
         ========================= */
@@ -448,11 +512,15 @@
             padding: 16px 0;
 
             border-bottom: 1px solid #E2E8F0;
+
+            gap: 16px;
         }
+
 
         .booking:last-child {
             border-bottom: none;
         }
+
 
         .booking-info {
             display: flex;
@@ -460,22 +528,30 @@
             align-items: center;
 
             gap: 12px;
+
+            min-width: 0;
         }
+
 
         .booking-icon {
             width: 42px;
             height: 42px;
+
+            flex-shrink: 0;
 
             border-radius: 8px;
 
             background-color: #F1F5F9;
 
             display: flex;
+
             align-items: center;
+
             justify-content: center;
 
             font-size: 20px;
         }
+
 
         .booking-name {
             font-size: 14px;
@@ -485,11 +561,13 @@
             margin-bottom: 4px;
         }
 
+
         .booking-date {
             font-size: 12px;
 
             color: #64748B;
         }
+
 
         .status {
             padding: 5px 10px;
@@ -499,17 +577,31 @@
             font-size: 12px;
 
             font-weight: 600;
+
+            white-space: nowrap;
         }
+
 
         .status-pending {
             background-color: #FEF3C7;
+
             color: #B45309;
         }
 
+
         .status-confirmed {
             background-color: #DCFCE7;
+
             color: #15803D;
         }
+
+
+        .status-declined {
+            background-color: #FEE2E2;
+
+            color: #B91C1C;
+        }
+
 
         /* =========================
            PROVIDERS
@@ -527,9 +619,11 @@
             border-bottom: 1px solid #E2E8F0;
         }
 
+
         .provider:last-child {
             border-bottom: none;
         }
+
 
         .provider-avatar {
             width: 46px;
@@ -540,15 +634,19 @@
             background-color: #E6F7F4;
 
             display: flex;
+
             align-items: center;
+
             justify-content: center;
 
             font-size: 20px;
         }
 
+
         .provider-info {
             flex: 1;
         }
+
 
         .provider-name {
             font-size: 14px;
@@ -558,6 +656,7 @@
             margin-bottom: 4px;
         }
 
+
         .provider-service {
             font-size: 12px;
 
@@ -566,17 +665,20 @@
             margin-bottom: 4px;
         }
 
+
         .provider-meta {
             font-size: 12px;
 
             color: #64748B;
         }
 
+
         .rating {
             color: #F59E0B;
 
             font-weight: 600;
         }
+
 
         /* =========================
            QUICK ACTIONS
@@ -591,6 +693,7 @@
 
             margin-top: 16px;
         }
+
 
         .quick-action {
             text-decoration: none;
@@ -610,6 +713,7 @@
             font-weight: 500;
         }
 
+
         .quick-action:hover {
             border-color: #009688;
 
@@ -617,6 +721,39 @@
 
             background-color: #E6F7F4;
         }
+
+
+        /* =========================
+           EMPTY BOOKINGS
+        ========================= */
+
+        .empty-bookings {
+            padding: 30px 0;
+
+            text-align: center;
+
+            color: #64748B;
+        }
+
+
+        .empty-bookings-icon {
+            font-size: 32px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .empty-bookings p {
+            font-size: 14px;
+        }
+
+
+        .empty-bookings .small-text {
+            margin-top: 6px;
+
+            font-size: 13px;
+        }
+
 
         /* =========================
            FOOTER
@@ -636,6 +773,7 @@
             font-size: 13px;
         }
 
+
         /* =========================
            RESPONSIVE
         ========================= */
@@ -646,20 +784,25 @@
                 width: 200px;
             }
 
+
             .main {
                 margin-left: 200px;
 
                 width: calc(100% - 200px);
             }
 
+
             .categories {
                 grid-template-columns: repeat(2, 1fr);
             }
 
+
             .dashboard-grid {
                 grid-template-columns: 1fr;
             }
+
         }
+
 
         @media (max-width: 650px) {
 
@@ -667,37 +810,57 @@
                 display: none;
             }
 
+
             .main {
                 margin-left: 0;
 
                 width: 100%;
             }
 
+
             .content {
                 padding: 20px;
             }
+
 
             .topbar {
                 padding: 0 20px;
             }
 
+
             .categories {
                 grid-template-columns: 1fr 1fr;
             }
+
 
             .search-form {
                 flex-direction: column;
             }
 
+
             .search-button {
                 width: 100%;
             }
 
+
             .quick-actions {
                 grid-template-columns: 1fr;
             }
+
+
+            .booking {
+                align-items: flex-start;
+            }
+
+
+            .booking-info {
+                align-items: flex-start;
+            }
+
         }
+
     </style>
+
 </head>
 
 
@@ -872,9 +1035,7 @@
                 </div>
 
                 <div class="user-name">
-
                     {{ request.user.username }}
-
                 </div>
 
             </div>
@@ -928,6 +1089,7 @@
                         placeholder="Search for plumbing, electrical, cleaning..."
                     >
 
+
                     <button
                         type="submit"
                         class="search-button"
@@ -951,6 +1113,7 @@
                     <h2>
                         Popular Services
                     </h2>
+
 
                     <a
                         href="{% url 'service_list' %}"
@@ -1056,6 +1219,7 @@
                             Recent Bookings
                         </h2>
 
+
                         <a href="#" class="view-all">
                             View All
                         </a>
@@ -1063,94 +1227,149 @@
                     </div>
 
 
-                    <div class="booking">
+                    {% if bookings %}
 
-                        <div class="booking-info">
+                        {% for booking in bookings %}
 
-                            <div class="booking-icon">
-                                🔧
-                            </div>
+                            <div class="booking">
 
-                            <div>
 
-                                <div class="booking-name">
-                                    Plumbing Service
+                                <div class="booking-info">
+
+
+                                    <div class="booking-icon">
+                                        🔧
+                                    </div>
+
+
+                                    <div>
+
+                                        <div class="booking-name">
+
+                                            {{ booking.service.name }}
+
+                                        </div>
+
+
+                                        <div class="booking-date">
+
+                                            {{ booking.booking_date }}
+                                            ·
+                                            {{ booking.booking_time }}
+
+                                            ·
+
+                                            {% if booking.provider.full_name %}
+
+                                                {{ booking.provider.full_name }}
+
+                                            {% else %}
+
+                                                {{ booking.provider.user.username }}
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
                                 </div>
 
-                                <div class="booking-date">
-                                    September 5, 2026 · 10:00 AM
-                                </div>
+
+                                {% if booking.status == 'pending' %}
+
+                                    <span class="status status-pending">
+                                        Pending
+                                    </span>
+
+
+                                {% elif booking.status == 'confirmed' %}
+
+                                    <span class="status status-confirmed">
+                                        Confirmed
+                                    </span>
+
+
+                                {% elif booking.status == 'accepted' %}
+
+                                    <span class="status status-confirmed">
+                                        Accepted
+                                    </span>
+
+
+                                {% elif booking.status == 'in_progress' %}
+
+                                    <span class="status status-confirmed">
+                                        In Progress
+                                    </span>
+
+
+                                {% elif booking.status == 'completed' %}
+
+                                    <span class="status status-confirmed">
+                                        Completed
+                                    </span>
+
+
+                                {% elif booking.status == 'declined' %}
+
+                                    <span class="status status-declined">
+                                        Declined
+                                    </span>
+
+
+                                {% elif booking.status == 'cancelled' %}
+
+                                    <span class="status status-declined">
+                                        Cancelled
+                                    </span>
+
+
+                                {% elif booking.status == 'expired' %}
+
+                                    <span class="status status-pending">
+                                        Expired
+                                    </span>
+
+
+                                {% else %}
+
+                                    <span class="status">
+                                        {{ booking.status|title }}
+                                    </span>
+
+                                {% endif %}
+
 
                             </div>
+
+                        {% endfor %}
+
+
+                    {% else %}
+
+
+                        <div class="empty-bookings">
+
+                            <div class="empty-bookings-icon">
+                                📋
+                            </div>
+
+
+                            <p>
+                                You don't have any bookings yet.
+                            </p>
+
+
+                            <p class="small-text">
+                                Find a service and make your first booking.
+                            </p>
 
                         </div>
 
 
-                        <span class="status status-confirmed">
-                            Confirmed
-                        </span>
+                    {% endif %}
 
-                    </div>
-
-
-                    <div class="booking">
-
-                        <div class="booking-info">
-
-                            <div class="booking-icon">
-                                ⚡
-                            </div>
-
-                            <div>
-
-                                <div class="booking-name">
-                                    Electrical Repair
-                                </div>
-
-                                <div class="booking-date">
-                                    September 7, 2026 · 2:00 PM
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <span class="status status-pending">
-                            Pending
-                        </span>
-
-                    </div>
-
-
-                    <div class="booking">
-
-                        <div class="booking-info">
-
-                            <div class="booking-icon">
-                                🧹
-                            </div>
-
-                            <div>
-
-                                <div class="booking-name">
-                                    Home Cleaning
-                                </div>
-
-                                <div class="booking-date">
-                                    September 9, 2026 · 11:00 AM
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <span class="status status-confirmed">
-                            Confirmed
-                        </span>
-
-                    </div>
 
                 </section>
 
@@ -1161,11 +1380,13 @@
 
                 <section class="card">
 
+
                     <div class="section-header">
 
                         <h2>
                             Providers Near You
                         </h2>
+
 
                         <a href="#" class="view-all">
                             View All
@@ -1180,15 +1401,18 @@
                             👨‍🔧
                         </div>
 
+
                         <div class="provider-info">
 
                             <div class="provider-name">
                                 Local Plumbing Expert
                             </div>
 
+
                             <div class="provider-service">
                                 Plumbing
                             </div>
+
 
                             <div class="provider-meta">
 
@@ -1211,15 +1435,18 @@
                             👨‍🔧
                         </div>
 
+
                         <div class="provider-info">
 
                             <div class="provider-name">
                                 Electrical Service Pro
                             </div>
 
+
                             <div class="provider-service">
                                 Electrical
                             </div>
+
 
                             <div class="provider-meta">
 
@@ -1242,15 +1469,18 @@
                             👩‍🔧
                         </div>
 
+
                         <div class="provider-info">
 
                             <div class="provider-name">
                                 Home Care Services
                             </div>
 
+
                             <div class="provider-service">
                                 Cleaning
                             </div>
+
 
                             <div class="provider-meta">
 
@@ -1266,7 +1496,9 @@
 
                     </div>
 
+
                 </section>
+
 
             </div>
 
@@ -1276,6 +1508,7 @@
             ========================= -->
 
             <section class="section">
+
 
                 <div class="section-header">
 
@@ -1288,6 +1521,7 @@
 
                 <div class="quick-actions">
 
+
                     <a
                         href="{% url 'service_list' %}"
                         class="quick-action"
@@ -1295,13 +1529,22 @@
                         🔍 Find a Service
                     </a>
 
-                    <a href="#" class="quick-action">
+
+                    <a
+                        href="#"
+                        class="quick-action"
+                    >
                         🚨 Request Urgent Service
                     </a>
 
-                    <a href="#" class="quick-action">
+
+                    <a
+                        href="#"
+                        class="quick-action"
+                    >
                         💳 Payment History
                     </a>
+
 
                 </div>
 
@@ -1315,6 +1558,7 @@
             <footer class="footer">
 
                 © 2026 SewaSense.
+
                 Connecting customers with trusted local services.
 
             </footer>
