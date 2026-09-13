@@ -40,9 +40,18 @@ def process_payment(request, booking_id):
     if request.method == 'POST':
         payment_method = request.POST.get('payment_method')
 
-        payment = booking.payment
+    payment = booking.payment
 
-        payment.payment_method = payment_method
-        payment.payment_status = 'successful'
-        payment.transaction_reference = f"SEWASENSE-{booking.id}"
-        payment.save()
+    payment.payment_method = payment_method
+    payment.payment_status = 'successful'
+    payment.transaction_reference = f"SEWASENSE-{booking.id}"
+    payment.save()
+
+    return render(
+        request,
+        'payments/payment_success.html',
+        {
+            'booking': booking,
+            'payment': payment,
+        }
+    )

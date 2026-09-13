@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Successful | SewaSense</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 600px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .success-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #009688;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin: 0;
+            color: #0B2E59;
+            font-size: 30px;
+        }
+
+        .message {
+            margin: 12px 0 30px;
+            color: #64748B;
+        }
+
+        .payment-details {
+            text-align: left;
+            border-top: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 15px 0;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 12px 0;
+        }
+
+        .label {
+            color: #64748B;
+        }
+
+        .value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .amount {
+            font-size: 24px;
+            color: #009688;
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 14px 28px;
+            background: #0B2E59;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #172033;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h1>Payment Successful</h1>
+
+        <p class="message">
+            Your payment has been successfully processed.
+        </p>
+
+        <div class="payment-details">
+
+            <div class="row">
+                <span class="label">Service</span>
+                <span class="value">{{ booking.service.name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Provider</span>
+                <span class="value">{{ booking.provider.full_name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Payment Method</span>
+                <span class="value">{{ payment.payment_method }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Transaction Reference</span>
+                <span class="value">{{ payment.transaction_reference }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Amount</span>
+                <span class="value amount">
+                    Rs. {{ payment.amount }}
+                </span>
+            </div>
+
+        </div>
+
+        <a href="#" class="button">
+            View Booking
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
