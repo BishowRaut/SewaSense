@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Email - SewaSense</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            font-family: Inter, Arial, sans-serif;
+            color: #172033;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 40px 35px;
+            box-shadow: 0 10px 30px rgba(11, 46, 89, 0.08);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0B2E59;
+            margin-bottom: 25px;
+        }
+
+        .icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #E6F7F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: #0B2E59;
+            font-size: 26px;
+        }
+
+        .description {
+            margin: 0 auto 25px;
+            color: #64748B;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .email {
+            font-weight: 600;
+            color: #0B2E59;
+            word-break: break-word;
+        }
+
+        .otp-input {
+            width: 100%;
+            height: 58px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            outline: none;
+            text-align: center;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: 10px;
+            color: #172033;
+            padding-left: 10px;
+            margin-bottom: 18px;
+        }
+
+        .otp-input:focus {
+            border-color: #009688;
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.12);
+        }
+
+        .verify-button {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 9px;
+            background: #009688;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .verify-button:hover {
+            background: #00796B;
+        }
+
+        .resend {
+            margin-top: 22px;
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .resend button {
+            border: none;
+            background: none;
+            padding: 0;
+            color: #009688;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .resend button:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: #FEF2F2;
+            color: #B91C1C;
+            font-size: 14px;
+        }
+
+        .success-message {
+            margin-bottom: 18px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: #ECFDF5;
+            color: #047857;
+            font-size: 14px;
+        }
+
+        .expiry {
+            margin-top: 18px;
+            color: #94A3B8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 32px 24px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="logo">
+            SewaSense
+        </div>
+
+        <div class="icon">
+            ✉️
+        </div>
+
+        <h1>Verify Your Email</h1>
+
+        <p class="description">
+            We've sent a 6-digit verification code to
+
+            {% if email %}
+                <span class="email">{{ email }}</span>
+            {% endif %}
+
+            . Enter the code below to verify your account.
+        </p>
+
+
+        <!-- Error Messages -->
+
+        {% if error %}
+            <div class="message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+
+        <!-- Success Message -->
+
+        {% if success %}
+            <div class="success-message">
+                {{ success }}
+            </div>
+        {% endif %}
+
+
+        <!-- Django Messages -->
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- OTP Verification Form -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="otp"
+                class="otp-input"
+                placeholder="000000"
+                maxlength="6"
+                minlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+            >
+
+            <button
+                type="submit"
+                class="verify-button"
+            >
+                Verify Email
+            </button>
+
+        </form>
+
+
+        <!-- Resend OTP -->
+
+        <div class="resend">
+
+            Didn't receive the code?
+
+            <form
+                method="POST"
+                action="{% url 'resend_email_otp' %}"
+                style="display: inline;"
+            >
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    Resend OTP
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <div class="expiry">
+            The verification code expires in 10 minutes.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
