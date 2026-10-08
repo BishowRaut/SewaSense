@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting to eSewa - SewaSense</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            font-family: Inter, Arial, sans-serif;
+            color: #172033;
+        }
+
+        .card {
+            width: 90%;
+            max-width: 420px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(11, 46, 89, 0.10);
+        }
+
+        .icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #0B2E59;
+        }
+
+        p {
+            color: #64748B;
+            line-height: 1.6;
+        }
+
+        .loader {
+            margin: 25px auto;
+            width: 35px;
+            height: 35px;
+            border: 4px solid #E2E8F0;
+            border-top: 4px solid #009688;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        button {
+            border: none;
+            background: #009688;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #00796B;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="icon">💳</div>
+
+    <h1>Redirecting to eSewa</h1>
+
+    <p>
+        Please wait while we securely redirect you
+        to the eSewa test payment page.
+    </p>
+
+    <div class="loader"></div>
+
+    <form id="esewa-form" method="POST" action="{{ esewa_url }}">
+
+        <input
+            type="hidden"
+            name="amount"
+            value="{{ amount }}"
+        >
+
+        <input
+            type="hidden"
+            name="tax_amount"
+            value="{{ tax_amount }}"
+        >
+
+        <input
+            type="hidden"
+            name="total_amount"
+            value="{{ total_amount }}"
+        >
+
+        <input
+            type="hidden"
+            name="transaction_uuid"
+            value="{{ transaction_uuid }}"
+        >
+
+        <input
+            type="hidden"
+            name="product_code"
+            value="{{ product_code }}"
+        >
+
+        <input
+            type="hidden"
+            name="product_service_charge"
+            value="{{ product_service_charge }}"
+        >
+
+        <input
+            type="hidden"
+            name="product_delivery_charge"
+            value="{{ product_delivery_charge }}"
+        >
+
+        <input
+            type="hidden"
+            name="success_url"
+            value="{{ success_url }}"
+        >
+
+        <input
+            type="hidden"
+            name="failure_url"
+            value="{{ failure_url }}"
+        >
+
+        <input
+            type="hidden"
+            name="signed_field_names"
+            value="{{ signed_field_names }}"
+        >
+
+        <input
+            type="hidden"
+            name="signature"
+            value="{{ signature }}"
+        >
+
+        <button type="submit">
+            Continue to eSewa
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        document.getElementById("esewa-form").submit();
+    });
+</script>
+
+</body>
+</html>

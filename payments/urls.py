@@ -15,4 +15,16 @@ urlpatterns = [
         views.process_payment,
         name='process_payment'
     ),
+
+    path(
+        'payment/<int:booking_id>/success/',
+        views.payment_success,
+        name='payment_success'
+    ),
+
+    path(
+        'payment/<int:booking_id>/failure/',
+        views.payment_failure,
+        name='payment_failure'
+    ),
 ]
