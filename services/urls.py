@@ -5,6 +5,7 @@ from .views import (
     service_detail,
     provider_list,
     booking_form,
+    provider_availability,
 )
 
 
@@ -32,6 +33,12 @@ urlpatterns = [
         '<int:service_id>/providers/<int:provider_id>/book/',
         booking_form,
         name='booking_form'
+    ),
+
+    path(
+        'provider/availability/',
+        provider_availability,
+        name='provider_availability'
     ),
 
 ]

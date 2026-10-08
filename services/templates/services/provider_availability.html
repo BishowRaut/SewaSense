@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Availability | SewaSense</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+        }
+
+        .navbar {
+            height: 70px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+        }
+
+        .logo {
+            color: #0B2E59;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #009688;
+        }
+
+        .nav-link {
+            color: #64748B;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            color: #009688;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #009688;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #00796B;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            color: #0B2E59;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748B;
+            font-size: 15px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        }
+
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 130px 1fr 1fr 120px;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .schedule-row:last-child {
+            border-bottom: none;
+        }
+
+        .day-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #172033;
+        }
+
+        .time-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .time-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 10px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #172033;
+            font-size: 14px;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: #009688;
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.10);
+        }
+
+        .availability-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #64748B;
+            cursor: pointer;
+        }
+
+        .availability-toggle input {
+            width: 17px;
+            height: 17px;
+            accent-color: #009688;
+            cursor: pointer;
+        }
+
+        .info-box {
+            margin-top: 24px;
+            padding: 15px 16px;
+            background: #F0FDFA;
+            border: 1px solid #CCFBF1;
+            border-radius: 9px;
+            color: #0F766E;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .save-button {
+            border: none;
+            background: #009688;
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .save-button:hover {
+            background: #00796B;
+        }
+
+        @media (max-width: 750px) {
+
+            .schedule-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+            }
+
+            .day-name {
+                grid-column: 1 / -1;
+            }
+
+            .availability-toggle {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .schedule-row {
+                grid-template-columns: 1fr;
+            }
+
+            .day-name {
+                grid-column: auto;
+            }
+
+            .availability-toggle {
+                grid-column: auto;
+            }
+
+            .page-header h1 {
+                font-size: 26px;
+            }
+
+            .actions {
+                justify-content: stretch;
+            }
+
+            .save-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            Sewa<span>Sense</span>
+        </a>
+
+        <a href="{% url 'provider_dashboard' %}" class="nav-link">
+            ← Provider Dashboard
+        </a>
+
+    </nav>
+
+
+    <main class="container">
+
+        <a href="{% url 'provider_dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+
+        <div class="page-header">
+
+            <h1>Manage Availability</h1>
+
+            <p>
+                Set the days and hours when customers can request your services.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for day in schedule %}
+
+                    {% with availability=day.availability %}
+
+                        <div class="schedule-row">
+
+                            <div class="day-name">
+                                {{ day.day_name }}
+                            </div>
+
+
+                            <div class="time-group">
+
+                                <label for="start_time_{{ day.day_number }}">
+                                    Start Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    id="start_time_{{ day.day_number }}"
+                                    name="start_time_{{ day.day_number }}"
+                                    class="time-input"
+                                    value="{% if availability %}{{ availability.start_time|time:'H:i' }}{% endif %}"
+                                >
+
+                            </div>
+
+
+                            <div class="time-group">
+
+                                <label for="end_time_{{ day.day_number }}">
+                                    End Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    id="end_time_{{ day.day_number }}"
+                                    name="end_time_{{ day.day_number }}"
+                                    class="time-input"
+                                    value="{% if availability %}{{ availability.end_time|time:'H:i' }}{% endif %}"
+                                >
+
+                            </div>
+
+
+                            <label class="availability-toggle">
+
+                                <input
+                                    type="checkbox"
+                                    name="is_available_{{ day.day_number }}"
+                                    {% if availability and availability.is_available %}
+                                        checked
+                                    {% endif %}
+                                >
+
+                                Available
+
+                            </label>
+
+                        </div>
+
+                    {% endwith %}
+
+                {% endfor %}
+
+
+                <div class="info-box">
+
+                    <strong>Tip:</strong>
+                    Enable a day and set its start and end time.
+                    Disable a day when you do not want to receive service requests.
+
+                </div>
+
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Save Availability
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,10 +1,11 @@
 from difflib import SequenceMatcher
 
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, render, redirect
 
-from .models import Service
+from .models import Service, ProviderAvailability
 from accounts.models import Profile
+from bookings.models import Booking
 
 
 def similarity(value1, value2):
@@ -156,11 +157,116 @@ def booking_form(request, service_id, provider_id):
         provider_services__is_active=True
     )
 
+    if request.method == 'POST':
+
+        booking_type = request.POST.get('booking_type')
+        booking_date = request.POST.get('booking_date')
+        booking_time = request.POST.get('booking_time')
+        service_address = request.POST.get('service_address')
+        notes = request.POST.get('notes', '').strip()
+
+        Booking.objects.create(
+            customer=request.user.profile,
+            provider=provider,
+            service=service,
+            booking_type=booking_type,
+            booking_date=booking_date,
+            booking_time=booking_time,
+            service_address=service_address,
+            notes=notes,
+            status='pending',
+        )
+
+        return redirect('customer_dashboard')
+
     return render(
         request,
         'bookings/booking_form.html',
         {
             'service': service,
             'provider': provider,
+        }
+    )
+
+
+@login_required
+def provider_availability(request):
+
+    # Only providers can access this page
+    if request.user.profile.role != 'provider':
+        return redirect('home')
+
+    provider = request.user.profile
+
+    if request.method == 'POST':
+
+        for day in range(7):
+
+            is_available = request.POST.get(
+                f'is_available_{day}'
+            ) == 'on'
+
+            start_time = request.POST.get(
+                f'start_time_{day}'
+            )
+
+            end_time = request.POST.get(
+                f'end_time_{day}'
+            )
+
+            # Remove availability when the provider
+            # disables that day.
+            if not is_available:
+
+                ProviderAvailability.objects.filter(
+                    provider=provider,
+                    day_of_week=day
+                ).delete()
+
+                continue
+
+            # Do not save incomplete schedules.
+            if not start_time or not end_time:
+                continue
+
+            # Create or update the day's schedule.
+            ProviderAvailability.objects.update_or_create(
+                provider=provider,
+                day_of_week=day,
+                defaults={
+                    'start_time': start_time,
+                    'end_time': end_time,
+                    'is_available': True,
+                }
+            )
+
+        return redirect('provider_availability')
+
+    # Get existing availability for this provider.
+    availability = ProviderAvailability.objects.filter(
+        provider=provider
+    ).order_by('day_of_week')
+
+    availability_by_day = {
+        item.day_of_week: item
+        for item in availability
+    }
+
+    # Prepare all seven days for the template.
+    schedule = []
+
+    for day_number, day_name in ProviderAvailability.DAY_CHOICES:
+
+        schedule.append({
+            'day_number': day_number,
+            'day_name': day_name,
+            'availability': availability_by_day.get(day_number),
+        })
+
+    return render(
+        request,
+        'services/provider_availability.html',
+        {
+            'schedule': schedule,
         }
     )
