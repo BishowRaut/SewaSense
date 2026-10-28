@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book {{ service.name }} | SewaSense</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8FAFC;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            width: 100%;
+            background: #0B2E59;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #009688;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .page-title {
+            color: #0B2E59;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748B;
+            margin-bottom: 30px;
+        }
+
+        .booking-card {
+            width: 100%;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 35px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .selection-section,
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #0B2E59;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .selection-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .selection-box {
+            min-width: 0;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .selection-label {
+            color: #64748B;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .selection-value {
+            color: #0B2E59;
+            font-size: 16px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .provider-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 6px;
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22C55E;
+        }
+
+        .status-dot.offline {
+            background: #94A3B8;
+        }
+
+        .price-section {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .price-item {
+            padding: 12px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+        }
+
+        .price-label {
+            color: #64748B;
+            font-size: 12px;
+        }
+
+        .price-value {
+            color: #0B2E59;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #172033;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #DC2626;
+        }
+
+        .form-input,
+        .form-textarea {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 12px 14px;
+            background: white;
+            color: #172033;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            border-color: #009688;
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.10);
+        }
+
+        .form-textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-help {
+            color: #64748B;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .price-message {
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .booking-type-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .booking-type-option {
+            position: relative;
+        }
+
+        .booking-type-option input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .booking-type-label {
+            display: block;
+            cursor: pointer;
+            background: white;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 18px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .booking-type-label:hover {
+            border-color: #009688;
+        }
+
+        .booking-type-option input:checked + .booking-type-label {
+            border-color: #009688;
+            background: #E6F7F5;
+        }
+
+        .booking-type-option input:focus-visible + .booking-type-label {
+            outline: 3px solid rgba(0, 150, 136, 0.25);
+        }
+
+        .type-title {
+            color: #0B2E59;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .type-description {
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .urgent-info {
+            display: none;
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .urgent-info-title {
+            color: #9A3412;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .urgent-info-text {
+            color: #7C2D12;
+            font-size: 13px;
+        }
+
+        .messages {
+            margin-bottom: 24px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #334155;
+        }
+
+        .message.error {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .message.success {
+            background: #F0FDF4;
+            border-color: #BBF7D0;
+            color: #166534;
+        }
+
+        .action-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .cancel-button {
+            color: #64748B;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 18px;
+        }
+
+        .cancel-button:hover {
+            color: #0B2E59;
+        }
+
+        .submit-button {
+            border: none;
+            background: #009688;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .submit-button:hover {
+            background: #00796B;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 16px 5%;
+            }
+
+            .container {
+                margin: 30px auto;
+                padding: 0 15px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .booking-card {
+                padding: 22px 18px;
+            }
+
+            .selection-grid,
+            .booking-type-options,
+            .price-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-area {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .cancel-button {
+                text-align: center;
+            }
+
+            .submit-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">SewaSense</div>
+
+        <a href="{% url 'service_list' %}" class="nav-link">
+            Services
+        </a>
+    </nav>
+
+    <main class="container">
+        <a href="{% url 'provider_list' service.id %}" class="back-link">
+            &larr; Back to Providers
+        </a>
+
+        <h1 class="page-title">Request a Service</h1>
+
+        <p class="page-subtitle">
+            Confirm the service details before sending your request.
+        </p>
+
+        <div class="booking-card">
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <section class="selection-section">
+                <h2 class="section-title">Selected Service</h2>
+
+                <div class="selection-grid">
+                    <div class="selection-box">
+                        <div class="selection-label">Service</div>
+                        <div class="selection-value">
+                            {{ service.name }}
+                        </div>
+                    </div>
+
+                    <div class="selection-box">
+                        <div class="selection-label">Provider</div>
+
+                        <div class="selection-value">
+                            {% if provider.full_name %}
+                                {{ provider.full_name }}
+                            {% else %}
+                                {{ provider.user.username }}
+                            {% endif %}
+                        </div>
+
+                        <div class="provider-status">
+                            {% if provider.is_online %}
+                                <span class="status-dot"></span>
+                                Online
+                            {% else %}
+                                <span class="status-dot offline"></span>
+                                Offline
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="price-section">
+                <h2 class="section-title">Provider's Price Range</h2>
+
+                <div class="price-grid">
+                    <div class="price-item">
+                        <div class="price-label">Minimum Price</div>
+                        <div class="price-value">
+                            NPR {{ provider_service.minimum_price|floatformat:2 }}
+                        </div>
+                    </div>
+
+                    <div class="price-item">
+                        <div class="price-label">Starting Price</div>
+                        <div class="price-value">
+                            NPR {{ provider_service.starting_price|floatformat:2 }}
+                        </div>
+                    </div>
+
+                    <div class="price-item">
+                        <div class="price-label">Maximum Estimated Price</div>
+                        <div class="price-value">
+                            NPR {{ provider_service.maximum_price|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+
+                <p class="form-help">
+                    Your proposed price starts at the maximum estimate.
+                    You can adjust it within the provider's permitted range.
+                    The provider must approve your offer.
+                </p>
+            </section>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <section class="form-section">
+                    <h2 class="section-title">Service Type</h2>
+
+                    <div class="booking-type-options">
+                        <div class="booking-type-option">
+                            <input
+                                type="radio"
+                                id="normal"
+                                name="booking_type"
+                                value="normal"
+                                checked
+                                required
+                            >
+
+                            <label for="normal" class="booking-type-label">
+                                <div class="type-title">Normal Service</div>
+                                <div class="type-description">
+                                    Schedule the service for your preferred date and time.
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="booking-type-option">
+                            <input
+                                type="radio"
+                                id="urgent"
+                                name="booking_type"
+                                value="urgent"
+                                required
+                            >
+
+                            <label for="urgent" class="booking-type-label">
+                                <div class="type-title">Urgent Service</div>
+                                <div class="type-description">
+                                    Request urgent service from an eligible provider.
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="urgent-info" class="urgent-info">
+                        <div class="urgent-info-title">Urgent service</div>
+                        <div class="urgent-info-text">
+                            Urgent requests require an online provider who
+                            accepts urgent bookings.
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">Your Proposed Price</h2>
+
+                    <div class="form-group">
+                        <label for="offered_price" class="form-label">
+                            Proposed Price (NPR)
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="offered_price"
+                            name="offered_price"
+                            class="form-input"
+                            min="{{ provider_service.minimum_price }}"
+                            max="{{ provider_service.maximum_price }}"
+                            value="{{ provider_service.maximum_price }}"
+                            step="0.01"
+                            inputmode="decimal"
+                            required
+                        >
+
+                        <p class="form-help">
+                            Minimum: NPR {{ provider_service.minimum_price|floatformat:2 }}
+                            | Maximum: NPR {{ provider_service.maximum_price|floatformat:2 }}
+                        </p>
+
+                        <p
+                            id="price-message"
+                            class="price-message"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">Service Schedule</h2>
+
+                    <div class="form-group">
+                        <label for="booking_date" class="form-label">
+                            Service Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="booking_date"
+                            name="booking_date"
+                            class="form-input"
+                            min="{% now 'Y-m-d' %}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="booking_time" class="form-label">
+                            Preferred Time <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="time"
+                            id="booking_time"
+                            name="booking_time"
+                            class="form-input"
+                            required
+                        >
+
+                        <p class="form-help">
+                            The provider's availability should be confirmed
+                            before the booking is accepted.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">Service Location</h2>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">
+                            Service Address <span class="required">*</span>
+                        </label>
+
+                        <textarea
+                            id="address"
+                            name="address"
+                            class="form-textarea"
+                            placeholder="Enter the complete address where service is needed"
+                            required
+                        ></textarea>
+
+                        <p class="form-help">
+                            Enter the location where the provider should
+                            deliver the service.
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes" class="form-label">
+                            Additional Notes (Optional)
+                        </label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            class="form-textarea"
+                            placeholder="Describe the problem or provide useful details"
+                        ></textarea>
+                    </div>
+                </section>
+
+                <div class="action-area">
+                    <a
+                        href="{% url 'provider_list' service.id %}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="submit-button">
+                        Send Service Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const normalOption = document.getElementById("normal");
+            const urgentOption = document.getElementById("urgent");
+            const urgentInfo = document.getElementById("urgent-info");
+
+            const priceInput = document.getElementById("offered_price");
+            const priceMessage = document.getElementById("price-message");
+            const bookingForm = document.querySelector("form");
+
+            function updateUrgentInformation() {
+                urgentInfo.style.display = urgentOption.checked
+                    ? "block"
+                    : "none";
+            }
+
+            normalOption.addEventListener(
+                "change",
+                updateUrgentInformation
+            );
+
+            urgentOption.addEventListener(
+                "change",
+                updateUrgentInformation
+            );
+
+            updateUrgentInformation();
+
+            const minPrice = Number(priceInput.min);
+            const maxPrice = Number(priceInput.max);
+
+            function validatePrice() {
+                const rawValue = priceInput.value.trim();
+                const price = Number(rawValue);
+
+                const valid =
+                    rawValue !== "" &&
+                    Number.isFinite(price) &&
+                    price >= minPrice &&
+                    price <= maxPrice;
+
+                priceInput.setCustomValidity(
+                    valid
+                        ? ""
+                        : `Enter a price between NPR ${minPrice.toFixed(2)} and NPR ${maxPrice.toFixed(2)}.`
+                );
+
+                if (rawValue === "") {
+                    priceMessage.textContent =
+                        "Please enter your proposed price.";
+                    priceMessage.style.color = "#B45309";
+                } else if (valid) {
+                    priceMessage.textContent =
+                        "Your proposed price is within the permitted range.";
+                    priceMessage.style.color = "#15803D";
+                } else {
+                    priceMessage.textContent =
+                        `Your offer must be between NPR ${minPrice.toFixed(2)} and NPR ${maxPrice.toFixed(2)}.`;
+                    priceMessage.style.color = "#DC2626";
+                }
+
+                return valid;
+            }
+
+            priceInput.addEventListener("input", validatePrice);
+            priceInput.addEventListener("change", validatePrice);
+
+            bookingForm.addEventListener("submit", function (event) {
+                if (!validatePrice()) {
+                    event.preventDefault();
+                    priceInput.reportValidity();
+                }
+            });
+
+            validatePrice();
+        });
+    </script>
+</body>
+</html>

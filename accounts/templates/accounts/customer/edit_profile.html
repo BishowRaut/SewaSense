@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#0B2E59">
     <title>Edit Profile - SewaSense</title>
 
     <style>
@@ -16,35 +15,32 @@
 
         body {
             font-family: Arial, sans-serif;
-            background-color: #F8FAFC;
+            background: #F8FAFC;
             color: #172033;
+            line-height: 1.5;
         }
 
-        /* =========================
-           NAVBAR
-        ========================= */
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
 
         .navbar {
-            height: 72px;
-
-            background-color: #FFFFFF;
-
+            min-height: 72px;
+            background: #FFFFFF;
             border-bottom: 1px solid #E2E8F0;
-
             display: flex;
             align-items: center;
             justify-content: space-between;
-
-            padding: 0 48px;
+            gap: 20px;
+            padding: 12px 48px;
         }
 
         .logo {
             text-decoration: none;
-
             font-size: 24px;
             font-weight: 700;
-
             color: #0B2E59;
+            white-space: nowrap;
         }
 
         .logo span {
@@ -53,31 +49,25 @@
 
         .nav-links {
             display: flex;
+            align-items: center;
             gap: 24px;
         }
 
         .nav-link {
             text-decoration: none;
-
             color: #64748B;
-
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .nav-link:hover {
             color: #0B2E59;
         }
 
-        /* =========================
-           CONTAINER
-        ========================= */
-
         .container {
+            width: 100%;
             max-width: 800px;
-
             margin: 48px auto;
-
             padding: 0 24px;
         }
 
@@ -87,99 +77,112 @@
 
         .page-title h1 {
             font-size: 32px;
-
-            font-weight: 600;
-
+            font-weight: 700;
             margin-bottom: 8px;
+            color: #0B2E59;
         }
 
         .page-title p {
             font-size: 15px;
-
             color: #64748B;
         }
 
-        /* =========================
-           FORM CARD
-        ========================= */
-
         .form-card {
-            background-color: #FFFFFF;
-
+            background: #FFFFFF;
             border: 1px solid #E2E8F0;
-
             border-radius: 12px;
-
             padding: 32px;
-
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         }
 
-        /* =========================
-           PROFILE PHOTO
-        ========================= */
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .message.success {
+            color: #166534;
+            background: #DCFCE7;
+            border: 1px solid #BBF7D0;
+        }
+
+        .message.error {
+            color: #991B1B;
+            background: #FEE2E2;
+            border: 1px solid #FECACA;
+        }
+
+        .message.warning {
+            color: #92400E;
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+        }
+
+        .message.info {
+            color: #1E40AF;
+            background: #DBEAFE;
+            border: 1px solid #BFDBFE;
+        }
 
         .photo-section {
             display: flex;
-
             align-items: center;
-
             gap: 20px;
-
             padding-bottom: 28px;
-
             margin-bottom: 28px;
-
             border-bottom: 1px solid #E2E8F0;
         }
 
         .profile-photo {
-            width: 80px;
-            height: 80px;
-
+            width: 84px;
+            height: 84px;
+            flex-shrink: 0;
             border-radius: 50%;
-
-            background-color: #E6F7F4;
-
+            background: #E6F7F4;
             display: flex;
             align-items: center;
             justify-content: center;
-
             overflow: hidden;
-
             font-size: 32px;
-
             color: #009688;
+            border: 2px solid #D1FAE5;
         }
 
         .profile-photo img {
             width: 100%;
             height: 100%;
-
             object-fit: cover;
+        }
+
+        .photo-info {
+            min-width: 0;
         }
 
         .photo-info h3 {
             font-size: 16px;
-
             margin-bottom: 6px;
         }
 
         .photo-info p {
             font-size: 12px;
-
             color: #64748B;
-
             margin-bottom: 10px;
         }
 
         .file-input {
+            display: block;
+            width: 100%;
+            max-width: 320px;
             font-size: 13px;
+            color: #475569;
         }
-
-        /* =========================
-           FORM
-        ========================= */
 
         .form-group {
             margin-bottom: 20px;
@@ -187,362 +190,336 @@
 
         .form-group label {
             display: block;
-
             font-size: 14px;
-
             font-weight: 600;
-
             margin-bottom: 8px;
-
             color: #172033;
         }
 
         .form-group input {
+            display: block;
             width: 100%;
-
-            height: 46px;
-
-            border: 1px solid #E2E8F0;
-
+            min-height: 46px;
+            border: 1px solid #CBD5E1;
             border-radius: 8px;
-
-            padding: 0 14px;
-
+            padding: 11px 14px;
+            font-family: inherit;
             font-size: 14px;
-
             color: #172033;
-
+            background: #FFFFFF;
             outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .form-group input:focus {
             border-color: #009688;
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.15);
+        }
 
-            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.18);
+        .form-group input::placeholder {
+            color: #94A3B8;
         }
 
         .form-row {
             display: grid;
-
-            grid-template-columns: 1fr 1fr;
-
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
         }
 
-        /* =========================
-           BUTTONS
-        ========================= */
+        .help-text {
+            display: block;
+            margin-top: 6px;
+            color: #64748B;
+            font-size: 12px;
+        }
 
         .actions {
             display: flex;
-
             justify-content: flex-end;
-
+            flex-wrap: wrap;
             gap: 12px;
-
             margin-top: 28px;
-
             padding-top: 24px;
-
             border-top: 1px solid #E2E8F0;
         }
 
         .cancel-button,
         .save-button {
-            text-decoration: none;
-
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
             padding: 11px 20px;
-
             border-radius: 8px;
-
+            font-family: inherit;
             font-size: 14px;
-
             font-weight: 600;
-
+            text-decoration: none;
             cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
         }
 
         .cancel-button {
-            background-color: #FFFFFF;
-
-            color: #64748B;
-
-            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #475569;
+            border: 1px solid #CBD5E1;
         }
 
         .cancel-button:hover {
-            background-color: #F8FAFC;
+            background: #F1F5F9;
         }
 
         .save-button {
-            border: none;
-
-            background-color: #009688;
-
+            border: 1px solid #009688;
+            background: #009688;
             color: #FFFFFF;
         }
 
         .save-button:hover {
-            background-color: #00796B;
+            background: #00796B;
+            border-color: #00796B;
         }
 
-        /* =========================
-           FOOTER
-        ========================= */
+        .save-button:focus-visible,
+        .cancel-button:focus-visible,
+        .nav-link:focus-visible {
+            outline: 3px solid rgba(0, 150, 136, 0.35);
+            outline-offset: 3px;
+        }
 
         .footer {
             margin-top: 60px;
-
             padding: 24px;
-
             text-align: center;
-
             border-top: 1px solid #E2E8F0;
-
             color: #64748B;
-
             font-size: 13px;
         }
 
-        /* =========================
-           MOBILE
-        ========================= */
-
         @media (max-width: 600px) {
-
             .navbar {
-                padding: 0 20px;
+                padding: 14px 20px;
+                min-height: 64px;
+            }
+
+            .logo {
+                font-size: 21px;
             }
 
             .nav-links {
-                gap: 12px;
+                gap: 14px;
+            }
+
+            .nav-link {
+                font-size: 13px;
             }
 
             .container {
                 margin: 32px auto;
+                padding: 0 16px;
+            }
+
+            .page-title h1 {
+                font-size: 27px;
             }
 
             .form-card {
-                padding: 24px;
+                padding: 22px 18px;
+            }
+
+            .photo-section {
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .profile-photo {
+                width: 68px;
+                height: 68px;
+                font-size: 27px;
             }
 
             .form-row {
                 grid-template-columns: 1fr;
+                gap: 0;
             }
 
             .actions {
-                flex-direction: column;
+                flex-direction: column-reverse;
             }
 
             .cancel-button,
             .save-button {
-                text-align: center;
-
                 width: 100%;
+            }
+
+            .footer {
+                margin-top: 40px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .navbar {
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .nav-links {
+                gap: 10px;
+            }
+
+            .nav-link {
+                font-size: 12px;
+            }
+
+            .photo-section {
+                flex-direction: column;
             }
         }
     </style>
-
 </head>
-
 
 <body>
 
-
-    <!-- =========================
-         NAVBAR
-    ========================= -->
-
     <nav class="navbar">
-
-        <a href="{% url 'home' %}" class="logo">
+        <a href="{% url 'customer_dashboard' %}" class="logo">
             Sewa<span>Sense</span>
         </a>
 
         <div class="nav-links">
-
-            <a href="{% url 'home' %}" class="nav-link">
-                Home
-            </a>
-
+            <a href="{% url 'home' %}" class="nav-link">Home</a>
             <a href="{% url 'customer_dashboard' %}" class="nav-link">
                 Dashboard
             </a>
-
         </div>
-
     </nav>
-
-
-    <!-- =========================
-         MAIN CONTENT
-    ========================= -->
 
     <main class="container">
 
+        <header class="page-title">
+            <h1>Edit Profile</h1>
+            <p>Update your personal information.</p>
+        </header>
 
-        <div class="page-title">
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message {{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-            <h1>
-                Edit Profile
-            </h1>
-
-            <p>
-                Update your personal information.
-            </p>
-
-        </div>
-
-
-        <!-- =========================
-             FORM CARD
-        ========================= -->
-
-        <div class="form-card">
-
+        <section class="form-card">
 
             <form method="POST" enctype="multipart/form-data">
-
                 {% csrf_token %}
-
-
-                <!-- =========================
-                     PROFILE PHOTO
-                ========================= -->
 
                 <div class="photo-section">
 
                     <div class="profile-photo">
-
                         {% if profile.profile_photo %}
-
                             <img
                                 src="{{ profile.profile_photo.url }}"
-                                alt="Profile Photo"
+                                alt="Current profile photo"
                             >
-
                         {% else %}
-
                             👤
-
                         {% endif %}
-
                     </div>
 
-
                     <div class="photo-info">
-
-                        <h3>
-                            Profile Photo
-                        </h3>
-
+                        <h3>Profile Photo</h3>
                         <p>
-                            Upload a photo to personalize your profile.
+                            Choose a clear photo to personalize your profile.
                         </p>
 
                         <input
                             type="file"
+                            id="profile_photo"
                             name="profile_photo"
                             class="file-input"
                             accept="image/*"
+                            aria-label="Upload profile photo"
                         >
 
+                        <span class="help-text">
+                            Select an image file. Upload limits should be
+                            validated by the server.
+                        </span>
                     </div>
 
                 </div>
 
-
-                <!-- =========================
-                     FULL NAME
-                ========================= -->
-
                 <div class="form-group">
-
-                    <label for="full_name">
-                        Full Name
-                    </label>
-
+                    <label for="full_name">Full Name</label>
                     <input
                         type="text"
                         id="full_name"
                         name="full_name"
-                        value="{{ profile.full_name }}"
+                        value="{{ profile.full_name|default:'' }}"
                         placeholder="Enter your full name"
+                        autocomplete="name"
                     >
-
                 </div>
 
-
-                <!-- =========================
-                     PHONE + CITY
-                ========================= -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ profile.user.email|default:'' }}"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                    >
+                </div>
 
                 <div class="form-row">
 
-
                     <div class="form-group">
-
-                        <label for="phone">
-                            Phone Number
-                        </label>
-
+                        <label for="phone">Phone Number</label>
                         <input
-                            type="text"
+                            type="tel"
                             id="phone"
                             name="phone"
-                            value="{{ profile.phone }}"
+                            value="{{ profile.phone|default:'' }}"
                             placeholder="Enter your phone number"
+                            autocomplete="tel"
                         >
-
                     </div>
 
-
                     <div class="form-group">
-
-                        <label for="city">
-                            City
-                        </label>
-
+                        <label for="city">City</label>
                         <input
                             type="text"
                             id="city"
                             name="city"
-                            value="{{ profile.city }}"
+                            value="{{ profile.city|default:'' }}"
                             placeholder="Enter your city"
+                            autocomplete="address-level2"
                         >
-
                     </div>
 
                 </div>
 
-
-                <!-- =========================
-                     ADDRESS
-                ========================= -->
-
                 <div class="form-group">
-
-                    <label for="address">
-                        Address
-                    </label>
-
+                    <label for="address">Address</label>
                     <input
                         type="text"
                         id="address"
                         name="address"
-                        value="{{ profile.address }}"
+                        value="{{ profile.address|default:'' }}"
                         placeholder="Enter your address"
+                        autocomplete="street-address"
                     >
-
                 </div>
 
-
-                <!-- =========================
-                     ACTIONS
-                ========================= -->
-
                 <div class="actions">
-
                     <a
                         href="{% url 'customer_profile' %}"
                         class="cancel-button"
@@ -550,36 +527,20 @@
                         Cancel
                     </a>
 
-
-                    <button
-                        type="submit"
-                        class="save-button"
-                    >
+                    <button type="submit" class="save-button">
                         Save Changes
                     </button>
-
                 </div>
-
 
             </form>
 
-        </div>
+        </section>
 
     </main>
 
-
-    <!-- =========================
-         FOOTER
-    ========================= -->
-
     <footer class="footer">
-
-        © 2026 SewaSense.
-        Connecting customers with trusted local services.
-
+        &copy; 2026 SewaSense. Connecting customers with trusted local services.
     </footer>
 
-
 </body>
-
 </html>

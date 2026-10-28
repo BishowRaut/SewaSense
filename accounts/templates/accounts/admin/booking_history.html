@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking History | SewaSense</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #F8FAFC;
+            color: #172033;
+            font-family: Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 18px 5%;
+            background: #0B2E59;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .brand span {
+            color: #26B5A5;
+        }
+
+        .nav-link {
+            color: white;
+            padding: 9px 13px;
+            border: 1px solid #53708F;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #0B2E59;
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #64748B;
+            line-height: 1.6;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .summary-label {
+            color: #64748B;
+            margin-bottom: 8px;
+        }
+
+        .summary-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0B2E59;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 22px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .panel-header h2 {
+            margin: 0 0 7px;
+            color: #0B2E59;
+            font-size: 19px;
+        }
+
+        .panel-header p {
+            margin: 0;
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .filters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 18px 22px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .filters input,
+        .filters select {
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid #E2E8F0;
+            border-radius: 7px;
+            background: white;
+            color: #172033;
+            font: inherit;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 15px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .button-primary {
+            border: 1px solid #009688;
+            background: #009688;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #0B2E59;
+        }
+
+        .button-clear {
+            border: 1px solid #E2E8F0;
+            color: #172033;
+            background: white;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #E2E8F0;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            background: #F8FAFC;
+            color: #64748B;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .booking-id {
+            color: #009688;
+            font-weight: bold;
+        }
+
+        .person-name {
+            color: #0B2E59;
+            font-weight: bold;
+        }
+
+        .small-text {
+            margin-top: 5px;
+            color: #64748B;
+            font-size: 12px;
+        }
+
+        .date {
+            white-space: nowrap;
+            color: #172033;
+        }
+
+        .price {
+            color: #0B766E;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #F1F5F9;
+            color: #475569;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status.pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status.accepted,
+        .status.confirmed {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .status.completed {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status.in_progress {
+            background: #CCFBF1;
+            color: #115E59;
+        }
+
+        .status.cancelled,
+        .status.declined,
+        .status.rejected,
+        .status.failed {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            color: #64748B;
+            text-align: center;
+        }
+
+        .table-footer {
+            padding: 16px 22px;
+            border-top: 1px solid #E2E8F0;
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748B;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 20px 12px;
+            }
+
+            .filters input,
+            .filters select,
+            .filters .button {
+                width: 100%;
+            }
+
+            .search-input {
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'admin_dashboard' %}" class="brand">
+            Sewa<span>Sense</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard' %}" class="nav-link">
+            &larr; Admin Dashboard
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <header class="page-header">
+            <div>
+                <h1>Booking History</h1>
+                <p class="subtitle">
+                    Review booking records by person, service date and status.
+                </p>
+            </div>
+        </header>
+
+        <section class="summary-card">
+            <div class="summary-label">All Bookings</div>
+            <div class="summary-number">
+                {{ total_bookings|default:0 }}
+            </div>
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>Booking Records</h2>
+                <p>
+                    Service date is when the booking is scheduled.
+                    Created date is when the booking was recorded.
+                </p>
+            </div>
+
+            <form method="GET"
+                  action="{% url 'admin_booking_history' %}"
+                  class="filters">
+
+                <input
+                    type="search"
+                    name="q"
+                    class="search-input"
+                    placeholder="Search booking ID, person or service"
+                    value="{{ query }}"
+                >
+
+                <select name="status">
+                    <option value="">All statuses</option>
+
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label>
+                    <span class="small-text">Service from</span><br>
+                    <input type="date" name="start_date"
+                           value="{{ start_date }}">
+                </label>
+
+                <label>
+                    <span class="small-text">Service to</span><br>
+                    <input type="date" name="end_date"
+                           value="{{ end_date }}">
+                </label>
+
+                <button type="submit" class="button button-primary">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'admin_booking_history' %}"
+                   class="button button-clear">
+                    Clear
+                </a>
+
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Customer</th>
+                            <th>Provider</th>
+                            <th>Service</th>
+                            <th>Service Date</th>
+                            <th>Created Date</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <span class="booking-id">
+                                        #{{ booking.id }}
+                                    </span>
+                                    <div class="small-text">
+                                        {{ booking.booking_type|title }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="person-name">
+                                        {% if booking.customer.full_name %}
+                                            {{ booking.customer.full_name }}
+                                        {% elif booking.customer.user.get_full_name %}
+                                            {{ booking.customer.user.get_full_name }}
+                                        {% else %}
+                                            {{ booking.customer.user.username }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="small-text">
+                                        @{{ booking.customer.user.username }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="person-name">
+                                        {% if booking.provider.full_name %}
+                                            {{ booking.provider.full_name }}
+                                        {% elif booking.provider.user.get_full_name %}
+                                            {{ booking.provider.user.get_full_name }}
+                                        {% else %}
+                                            {{ booking.provider.user.username }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="small-text">
+                                        @{{ booking.provider.user.username }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ booking.service }}
+                                    <div class="small-text">
+                                        {{ booking.booking_time|time:"g:i A" }}
+                                    </div>
+                                </td>
+
+                                <td class="date">
+                                    {{ booking.booking_date|date:"M d, Y" }}
+                                </td>
+
+                                <td class="date">
+                                    {{ booking.created_at|date:"M d, Y" }}
+                                    <div class="small-text">
+                                        {{ booking.created_at|date:"g:i A" }}
+                                    </div>
+                                </td>
+
+                                <td class="price">
+                                    {% if booking.final_price != None %}
+                                        NPR {{ booking.final_price|floatformat:2 }}
+                                    {% else %}
+                                        Not set
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="status {{ booking.status|lower }}">
+                                        {{ booking.get_status_display|default:booking.status }}
+                                    </span>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    No booking records match your filters.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                Showing {{ bookings|length }} booking{{ bookings|length|pluralize }}.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        SewaSense &mdash; Trust first. Action second. Simplicity always.
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Providers | SewaSense</title>
+
+    <style>
+        :root {
+            --navy: #0B2E59;
+            --teal: #009688;
+            --light-teal: #26B5A5;
+            --background: #F8FAFC;
+            --white: #FFFFFF;
+            --text: #172033;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --success: #16A34A;
+            --danger: #DC2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+        }
+
+        .navbar {
+            background: var(--navy);
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            color: var(--white);
+            font-size: 23px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: var(--light-teal);
+        }
+
+        .nav-link {
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,.4);
+            padding: 10px 14px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: var(--navy);
+            font-size: 29px;
+            margin: 0 0 8px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 27px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 23px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            color: var(--navy);
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            color: var(--navy);
+            font-size: 20px;
+            margin: 0 0 7px;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-input,
+        .status-select {
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 12px;
+            font-size: 14px;
+            background: var(--white);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .status-select {
+            min-width: 145px;
+        }
+
+        .button {
+            min-height: 42px;
+            padding: 10px 15px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button-primary {
+            background: var(--teal);
+            color: var(--white);
+            border: 1px solid var(--teal);
+        }
+
+        .button-primary:hover {
+            background: var(--navy);
+        }
+
+        .button-secondary {
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: var(--background);
+            color: var(--muted);
+            padding: 15px 18px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 17px 18px;
+            border-top: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .provider-name {
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .provider-info {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .active {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .view-link {
+            display: inline-block;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--navy);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .view-link:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 20px;
+            color: var(--muted);
+            white-space: normal;
+        }
+
+        .table-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .footer {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 22px 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input,
+            .status-select {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .filters .button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'admin_dashboard' %}" class="brand">
+            Sewa<span>Sense</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard' %}" class="nav-link">
+            &larr; Admin Dashboard
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <header class="page-header">
+            <h1>Manage Providers</h1>
+            <p>
+                View registered service providers and find their account
+                information.
+            </p>
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Providers</div>
+                <div class="stat-number">
+                    {{ total_providers|default:0 }}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Active Accounts</div>
+                <div class="stat-number">
+                    {{ active_providers|default:0 }}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Inactive Accounts</div>
+                <div class="stat-number">
+                    {{ inactive_providers|default:0 }}
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>Service Provider Accounts</h2>
+                <p>Search and review registered providers.</p>
+            </div>
+
+            <form method="GET"
+                  action="{% url 'admin_providers' %}"
+                  class="filters">
+
+                <input
+                    type="search"
+                    name="q"
+                    class="search-input"
+                    placeholder="Search name, username, email or phone..."
+                    value="{{ query|default:'' }}"
+                    aria-label="Search providers"
+                >
+
+                <select name="status" class="status-select"
+                        aria-label="Filter account status">
+
+                    <option value="">All statuses</option>
+
+                    <option value="active"
+                        {% if selected_status == "active" %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="inactive"
+                        {% if selected_status == "inactive" %}selected{% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
+
+                <button type="submit" class="button button-primary">
+                    Search
+                </button>
+
+                {% if query or selected_status %}
+                    <a href="{% url 'admin_providers' %}"
+                       class="button button-secondary">
+                        Clear
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Phone</th>
+                            <th>Account Status</th>
+                            <th>Date Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for provider in providers %}
+                            <tr>
+                                <td>
+                                    <div class="provider-name">
+                                        {% if provider.profile.full_name %}
+                                            {{ provider.profile.full_name }}
+                                        {% else %}
+                                            {{ provider.username }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="provider-info">
+                                        @{{ provider.username }}
+                                    </div>
+
+                                    <div class="provider-info">
+                                        {{ provider.email|default:"No email provided" }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ provider.profile.phone|default:"Not provided" }}
+                                </td>
+
+                                <td>
+                                    {% if provider.is_active %}
+                                        <span class="badge active">Active</span>
+                                    {% else %}
+                                        <span class="badge inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ provider.date_joined|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'admin_user_detail' provider.id %}"
+                                        class="view-link"
+                                    >
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No service providers found.
+                                    Try changing your search or filter.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                Showing {{ providers|length }}
+                provider{{ providers|length|pluralize }} in the current results.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        &copy; {% now "Y" %} SewaSense. All rights reserved.
+    </footer>
+
+</body>
+</html>

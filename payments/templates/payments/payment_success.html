@@ -1,167 +1,635 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
 
     <title>Payment Successful | SewaSense</title>
 
     <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --navy: #102e59;
+            --text: #172033;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --background: #f4f7fb;
+            --white: #ffffff;
+            --success-bg: #d1fae5;
+            --success-text: #047857;
+        }
+
         * {
             box-sizing: border-box;
         }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #F8FAFC;
-            color: #172033;
+        html {
+            scroll-behavior: smooth;
         }
 
-        .container {
+        body {
+            margin: 0;
             min-height: 100vh;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 18px max(22px, calc((100% - 1120px) / 2));
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--navy);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            border-radius: 11px;
+            background: var(--primary);
+            color: white;
+            font-size: 21px;
+        }
+
+        .secure-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .secure-icon {
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        /* Main content */
+
+        .main-content {
+            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 45px 18px;
         }
 
-        .card {
+        .success-card {
             width: 100%;
-            max-width: 600px;
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 16px;
-            padding: 40px;
+            max-width: 620px;
+            overflow: hidden;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(15, 23, 42, 0.065);
+        }
+
+        .card-content {
+            padding: 38px 42px 34px;
+        }
+
+        /* Success message */
+
+        .success-header {
             text-align: center;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
         }
 
         .success-icon {
-            width: 70px;
-            height: 70px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            background: #009688;
-            color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
-            font-weight: bold;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 21px;
+            border-radius: 50%;
+            background: var(--success-bg);
+            color: var(--success-text);
+            font-size: 43px;
+            font-weight: 700;
+            box-shadow: 0 0 0 8px #f0fdf4;
         }
 
-        h1 {
+        .success-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 11px;
+            border-radius: 30px;
+            background: #ecfdf5;
+            color: var(--success-text);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .success-header h1 {
             margin: 0;
-            color: #0B2E59;
-            font-size: 30px;
+            color: var(--navy);
+            font-size: clamp(26px, 5vw, 33px);
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            line-height: 1.3;
         }
 
-        .message {
-            margin: 12px 0 30px;
-            color: #64748B;
+        .success-message {
+            max-width: 400px;
+            margin: 12px auto 28px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* Amount summary */
+
+        .amount-panel {
+            padding: 21px;
+            margin-bottom: 26px;
+            border: 1px solid #ccfbf1;
+            border-radius: 15px;
+            background: #f0fdfa;
+            text-align: center;
+        }
+
+        .amount-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #476b69;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .amount-value {
+            display: block;
+            color: var(--primary-dark);
+            font-size: clamp(30px, 5vw, 38px);
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .amount-caption {
+            display: block;
+            margin-top: 7px;
+            color: var(--success-text);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Payment details */
+
+        .section-heading {
+            margin: 0 0 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 800;
         }
 
         .payment-details {
-            text-align: left;
-            border-top: 1px solid #E2E8F0;
-            border-bottom: 1px solid #E2E8F0;
-            padding: 15px 0;
+            padding: 5px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
         }
 
-        .row {
+        .detail-row {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             gap: 20px;
-            padding: 12px 0;
+            padding: 14px 0;
         }
 
-        .label {
-            color: #64748B;
+        .detail-label {
+            flex-shrink: 0;
+            color: var(--muted);
+            font-size: 13px;
         }
 
-        .value {
-            font-weight: 600;
+        .detail-value {
+            min-width: 0;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
             text-align: right;
+            overflow-wrap: anywhere;
         }
 
-        .amount {
-            font-size: 24px;
-            color: #009688;
-            font-weight: bold;
+        .transaction-reference {
+            max-width: 62%;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+        }
+
+        .payment-method {
+            text-transform: capitalize;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 30px;
+            background: #d1fae5;
+            color: #047857;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Action buttons */
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-top: 27px;
         }
 
         .button {
-            display: inline-block;
-            margin-top: 30px;
-            padding: 14px 28px;
-            background: #0B2E59;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 13px 18px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            transition:
+                background 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
         }
 
         .button:hover {
-            background: #172033;
+            transform: translateY(-1px);
+        }
+
+        .button-primary {
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        .button-primary:hover {
+            background: #173e70;
+            color: var(--white);
+        }
+
+        .button-secondary {
+            background: var(--white);
+            color: var(--primary-dark);
+            border-color: #99f6e4;
+        }
+
+        .button-secondary:hover {
+            background: #f0fdfa;
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .help-text {
+            margin: 21px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        /* Footer */
+
+        .footer {
+            padding: 19px 15px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .footer strong {
+            color: var(--primary-dark);
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 15px 17px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .secure-label {
+                font-size: 10px;
+            }
+
+            .main-content {
+                align-items: flex-start;
+                padding: 27px 13px;
+            }
+
+            .success-card {
+                border-radius: 17px;
+            }
+
+            .card-content {
+                padding: 28px 20px 24px;
+            }
+
+            .success-icon {
+                width: 69px;
+                height: 69px;
+                font-size: 37px;
+            }
+
+            .amount-panel {
+                padding: 18px 12px;
+            }
+
+            .detail-row {
+                gap: 12px;
+                padding: 13px 0;
+            }
+
+            .detail-label,
+            .detail-value {
+                font-size: 12px;
+            }
+
+            .transaction-reference {
+                max-width: 58%;
+                font-size: 11px;
+            }
+
+            .help-text {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .secure-label {
+                display: none;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+
+            .transaction-reference {
+                max-width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
 <body>
+    <div class="page-wrapper">
 
-<div class="container">
+        <!-- Header -->
+        <header class="topbar">
+            <a
+                href="{% url 'customer_dashboard' %}"
+                class="brand"
+                aria-label="SewaSense customer dashboard"
+            >
+                <span class="brand-icon" aria-hidden="true">S</span>
+                <span>SewaSense</span>
+            </a>
 
-    <div class="card">
-
-        <div class="success-icon">
-            ✓
-        </div>
-
-        <h1>Payment Successful</h1>
-
-        <p class="message">
-            Your payment has been successfully processed.
-        </p>
-
-        <div class="payment-details">
-
-            <div class="row">
-                <span class="label">Service</span>
-                <span class="value">{{ booking.service.name }}</span>
+            <div class="secure-label">
+                <span class="secure-icon" aria-hidden="true">✓</span>
+                Payment confirmation
             </div>
+        </header>
 
-            <div class="row">
-                <span class="label">Provider</span>
-                <span class="value">{{ booking.provider.full_name }}</span>
-            </div>
+        <!-- Main -->
+        <main class="main-content">
+            <section class="success-card" aria-labelledby="successTitle">
 
-            <div class="row">
-                <span class="label">Payment Method</span>
-                <span class="value">{{ payment.payment_method }}</span>
-            </div>
+                <div class="card-content">
 
-            <div class="row">
-                <span class="label">Transaction Reference</span>
-                <span class="value">{{ payment.transaction_reference }}</span>
-            </div>
+                    <!-- Success header -->
+                    <div class="success-header">
+                        <div class="success-icon" aria-hidden="true">
+                            ✓
+                        </div>
 
-            <div class="row">
-                <span class="label">Amount</span>
-                <span class="value amount">
-                    Rs. {{ payment.amount }}
-                </span>
-            </div>
+                        <span class="success-label">
+                            Payment confirmed
+                        </span>
 
-        </div>
+                        <h1 id="successTitle">
+                            Payment Successful!
+                        </h1>
 
-        <a href="#" class="button">
-            View Booking
-        </a>
+                        <p class="success-message">
+                            Your payment has been confirmed.
+                            Thank you for using SewaSense.
+                        </p>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="amount-panel">
+                        <span class="amount-label">
+                            Total amount paid
+                        </span>
+
+                        <strong class="amount-value">
+                            NPR {{ payment.amount|floatformat:2 }}
+                        </strong>
+
+                        <span class="amount-caption">
+                            ✓ Payment recorded
+                        </span>
+                    </div>
+
+                    <!-- Details -->
+                    <h2 class="section-heading">
+                        Payment details
+                    </h2>
+
+                    <div class="payment-details">
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Service
+                            </span>
+
+                            <span class="detail-value">
+                                {{ booking.service.name|default:"Service booking" }}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Service provider
+                            </span>
+
+                            <span class="detail-value">
+                                {% if booking.provider.full_name %}
+                                    {{ booking.provider.full_name }}
+                                {% elif booking.provider.user.username %}
+                                    {{ booking.provider.user.username }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Booking ID
+                            </span>
+
+                            <span class="detail-value">
+                                #{{ booking.id }}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Payment method
+                            </span>
+
+                            <span class="detail-value payment-method">
+                                {{ payment.get_payment_method_display|default:payment.payment_method }}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Transaction reference
+                            </span>
+
+                            <span class="detail-value transaction-reference">
+                                {{ payment.transaction_reference|default:"Not available" }}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                Payment status
+                            </span>
+
+                            <span class="detail-value">
+                                <span class="status-pill">
+                                    <span class="status-dot"></span>
+                                    {{ payment.get_payment_status_display|default:payment.payment_status }}
+                                </span>
+                            </span>
+                        </div>
+
+                        {% if payment.payment_date %}
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    Payment date
+                                </span>
+
+                                <span class="detail-value">
+                                    {{ payment.payment_date|date:"M d, Y, g:i A" }}
+                                </span>
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions">
+
+                        <a
+                            href="{% url 'customer_booking_details' booking.id %}"
+                            class="button button-primary"
+                        >
+                            View Booking
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                        <a
+                            href="{% url 'customer_dashboard' %}"
+                            class="button button-secondary"
+                        >
+                            <span aria-hidden="true">←</span>
+                            Back to Dashboard
+                        </a>
+
+                    </div>
+
+                    <p class="help-text">
+                        Keep your transaction reference for future reference.
+                        If you have any questions about this payment,
+                        please contact SewaSense support.
+                    </p>
+
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            © {% now "Y" %} <strong>SewaSense</strong>.
+            Your trusted service booking platform.
+        </footer>
 
     </div>
-
-</div>
-
 </body>
 </html>

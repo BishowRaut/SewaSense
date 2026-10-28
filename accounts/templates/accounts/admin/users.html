@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | SewaSense</title>
+
+    <style>
+        :root {
+            --navy: #0B2E59;
+            --teal: #009688;
+            --light-teal: #26B5A5;
+            --background: #F8FAFC;
+            --white: #FFFFFF;
+            --text: #172033;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --success: #16A34A;
+            --danger: #DC2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            background: var(--navy);
+            color: var(--white);
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .brand span {
+            color: var(--light-teal);
+        }
+
+        .navbar a.dashboard-link {
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 10px 14px;
+            border-radius: 7px;
+        }
+
+        .navbar a.dashboard-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 29px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 23px;
+            box-shadow: 0 3px 12px rgba(11, 46, 89, 0.04);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            color: var(--navy);
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-description {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 23px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            margin: 0 0 7px;
+            color: var(--navy);
+            font-size: 20px;
+        }
+
+        .panel-header p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .filters {
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-input,
+        .filter-select {
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 12px;
+            background: var(--white);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-select {
+            min-width: 145px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            outline: 2px solid rgba(0, 150, 136, 0.2);
+            border-color: var(--teal);
+        }
+
+        .button {
+            min-height: 42px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .button-primary {
+            border: 1px solid var(--teal);
+            background: var(--teal);
+            color: var(--white);
+        }
+
+        .button-primary:hover {
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .button-secondary {
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--text);
+        }
+
+        .button-secondary:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .users-table th {
+            padding: 15px 18px;
+            background: var(--background);
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .users-table td {
+            padding: 17px 18px;
+            border-top: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .users-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .user-email {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .role-customer {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .role-provider {
+            background: #CCFBF1;
+            color: #0F766E;
+        }
+
+        .role-staff {
+            background: #EDE9FE;
+            color: #6D28D9;
+        }
+
+        .role-unknown {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .status-active {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .view-link {
+            display: inline-block;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .view-link:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .empty-state {
+            padding: 40px 20px !important;
+            text-align: center;
+            color: var(--muted);
+            white-space: normal;
+        }
+
+        .table-footer {
+            padding: 17px 22px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 22px 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .filters {
+                padding: 14px;
+            }
+
+            .search-input,
+            .filter-select {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .filters .button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="{% url 'admin_dashboard' %}" class="brand">
+            Sewa<span>Sense</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard' %}" class="dashboard-link">
+            &larr; Admin Dashboard
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <!-- Page heading -->
+        <header class="page-header">
+            <div>
+                <h1>Manage Users</h1>
+                <p>
+                    View registered accounts and find customer and
+                    service provider information.
+                </p>
+            </div>
+        </header>
+
+        <!-- User statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-number">
+                    {{ total_users|default:0 }}
+                </div>
+                <div class="stat-description">
+                    All registered accounts
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Customers</div>
+                <div class="stat-number">
+                    {{ total_customers|default:0 }}
+                </div>
+                <div class="stat-description">
+                    Registered service customers
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Service Providers</div>
+                <div class="stat-number">
+                    {{ total_providers|default:0 }}
+                </div>
+                <div class="stat-description">
+                    Registered service providers
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Users table -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>All Registered Users</h2>
+                <p>Search accounts and view individual user details.</p>
+            </div>
+
+            <!-- Search and filters -->
+            <form method="GET"
+                  action="{% url 'admin_users' %}"
+                  class="filters">
+
+                <input
+                    type="search"
+                    name="q"
+                    class="search-input"
+                    placeholder="Search name, username, email or phone..."
+                    value="{{ query|default:'' }}"
+                    aria-label="Search users"
+                >
+
+                <select
+                    name="role"
+                    class="filter-select"
+                    aria-label="Filter by role"
+                >
+                    <option value="">All roles</option>
+
+                    <option value="customer"
+                        {% if selected_role == "customer" %}selected{% endif %}>
+                        Customer
+                    </option>
+
+                    <option value="provider"
+                        {% if selected_role == "provider" %}selected{% endif %}>
+                        Provider
+                    </option>
+
+                    <option value="staff"
+                        {% if selected_role == "staff" %}selected{% endif %}>
+                        Staff
+                    </option>
+                </select>
+
+                <select
+                    name="status"
+                    class="filter-select"
+                    aria-label="Filter by status"
+                >
+                    <option value="">All statuses</option>
+
+                    <option value="active"
+                        {% if selected_status == "active" %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="inactive"
+                        {% if selected_status == "inactive" %}selected{% endif %}>
+                        Inactive
+                    </option>
+                </select>
+
+                <button type="submit" class="button button-primary">
+                    Search
+                </button>
+
+                {% if query or selected_role or selected_status %}
+                    <a href="{% url 'admin_users' %}"
+                       class="button button-secondary">
+                        Clear
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <!-- Table -->
+            <div class="table-wrapper">
+                <table class="users-table">
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Account Status</th>
+                            <th>Date Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>
+                                    <div class="user-name">
+                                        {% if user.profile.full_name %}
+                                            {{ user.profile.full_name }}
+                                        {% else %}
+                                            {{ user.get_full_name|default:user.username }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="user-email">
+                                        @{{ user.username }}
+                                    </div>
+
+                                    <div class="user-email">
+                                        {{ user.email|default:"No email provided" }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if user.is_staff %}
+                                        <span class="badge role-staff">
+                                            Staff
+                                        </span>
+                                    {% elif user.profile.role == "customer" %}
+                                        <span class="badge role-customer">
+                                            Customer
+                                        </span>
+                                    {% elif user.profile.role == "provider" %}
+                                        <span class="badge role-provider">
+                                            Provider
+                                        </span>
+                                    {% else %}
+                                        <span class="badge role-unknown">
+                                            Unknown
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge status-active">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge status-inactive">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ user.date_joined|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'admin_user_detail' user.id %}"
+                                        class="view-link"
+                                    >
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No users found. Try changing your search
+                                    or filters.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="table-footer">
+                Showing {{ users|length }}
+                user{{ users|length|pluralize }} in the current results.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        &copy; {% now "Y" %} SewaSense. All rights reserved.
+    </footer>
+
+</body>
+</html>

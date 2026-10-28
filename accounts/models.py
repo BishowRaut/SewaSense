@@ -74,3 +74,28 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+
+class EmailVerification(models.Model):
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    otp_hash = models.CharField(
+        max_length=128
+    )
+
+    expires_at = models.DateTimeField()
+
+    attempts = models.PositiveIntegerField(
+        default=0
+    )
+
+    created_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    def __str__(self):
+        return f"Email verification - {self.user.username}"

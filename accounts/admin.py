@@ -11,11 +11,16 @@ class ProfileAdmin(admin.ModelAdmin):
         'full_name',
         'phone',
         'city',
+        'is_online',
+        'urgent_service_enabled',
+        'created_at',
     )
 
     list_filter = (
         'role',
         'city',
+        'is_online',
+        'urgent_service_enabled',
     )
 
     search_fields = (
@@ -23,6 +28,10 @@ class ProfileAdmin(admin.ModelAdmin):
         'user__email',
         'full_name',
         'phone',
+    )
+
+    ordering = (
+        '-created_at',
     )
 
     def username(self, obj):

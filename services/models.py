@@ -81,6 +81,31 @@ class ProviderService(models.Model):
         related_name='provider_services'
     )
 
+    # Provider's pricing range for this service
+    minimum_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Minimum price the provider will accept."
+    )
+
+    starting_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Typical starting price shown to customers."
+    )
+
+    maximum_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Maximum estimated price for this service."
+    )
+
     is_active = models.BooleanField(
         default=True
     )
@@ -99,6 +124,7 @@ class ProviderService(models.Model):
 
     def __str__(self):
         return f"{self.provider.full_name} - {self.service.name}"
+
 
 
 class ProviderAvailability(models.Model):

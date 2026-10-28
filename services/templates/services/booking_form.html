@@ -1,0 +1,194 @@
+
+{% extends "base.html" %}
+
+{% block title %}Book a Service | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .booking-page {
+        max-width: 850px;
+        margin: 40px auto;
+        padding: 0 20px;
+        color: #102b4e;
+    }
+
+    .booking-card {
+        background: #fff;
+        border: 1px solid #dce5ef;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 25px rgba(15, 42, 75, 0.06);
+    }
+
+    .booking-subtitle {
+        color: #64748b;
+        margin-bottom: 26px;
+        line-height: 1.6;
+    }
+
+    .booking-form label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .booking-form input,
+    .booking-form select,
+    .booking-form textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        margin-bottom: 20px;
+        background: #fff;
+    }
+
+    .booking-form input:focus,
+    .booking-form select:focus,
+    .booking-form textarea:focus {
+        outline: 2px solid #b7ece5;
+        border-color: #009688;
+    }
+
+    .booking-service {
+        background: #f0fdfa;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 24px;
+    }
+
+    .booking-button {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 8px;
+        background: #009688;
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .booking-button:hover {
+        background: #007f73;
+    }
+
+    .booking-back {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #008f83;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .booking-message {
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        background: #fff7ed;
+        color: #9a3412;
+    }
+
+    @media (max-width: 600px) {
+        .booking-card {
+            padding: 22px 18px;
+        }
+    }
+</style>
+
+<div class="booking-page">
+    <a class="booking-back"
+       href="{% url 'provider_list' service.id %}">
+        &larr; Back to providers
+    </a>
+
+    <div class="booking-card">
+        <h1>Book a Service</h1>
+
+        <p class="booking-subtitle">
+            Submit your booking request to your selected service provider.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="booking-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="booking-service">
+            <strong>Service:</strong> {{ service.name }}<br>
+
+            <strong>Provider:</strong>
+            {% if provider.full_name %}
+                {{ provider.full_name }}
+            {% else %}
+                {{ provider.user.username }}
+            {% endif %}
+
+            <br>
+
+            <strong>Starting price:</strong>
+            NPR {{ service.starting_price|floatformat:2 }}
+        </div>
+
+        <form method="post"
+              class="booking-form"
+              action="{% url 'booking_form' service.id provider.id %}">
+
+            {% csrf_token %}
+
+            <label for="booking_type">Booking type</label>
+            <select id="booking_type" name="booking_type" required>
+                <option value="normal">Normal service</option>
+
+                {% if provider.is_online and provider.urgent_service_enabled %}
+                    <option value="urgent">Urgent service</option>
+                {% endif %}
+            </select>
+
+            <label for="booking_date">Preferred date</label>
+            <input
+                type="date"
+                id="booking_date"
+                name="booking_date"
+                min="{% now 'Y-m-d' %}"
+                required
+            >
+
+            <label for="booking_time">Preferred time</label>
+            <input
+                type="time"
+                id="booking_time"
+                name="booking_time"
+                required
+            >
+
+            <label for="address">Service address</label>
+            <textarea
+                id="address"
+                name="address"
+                rows="3"
+                placeholder="Enter the complete address where the service is needed"
+                required
+            ></textarea>
+
+            <label for="notes">Additional details (optional)</label>
+            <textarea
+                id="notes"
+                name="notes"
+                rows="3"
+                placeholder="Describe the problem or any special instructions"
+            ></textarea>
+
+            <button type="submit" class="booking-button">
+                Submit Booking Request
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

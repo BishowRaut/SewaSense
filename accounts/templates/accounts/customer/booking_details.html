@@ -1,0 +1,204 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Booking Details | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .booking-page {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .booking-card {
+        padding: 28px;
+        background: #ffffff;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .booking-card h1 {
+        margin-bottom: 8px;
+        color: #0B2E59;
+        font-size: 28px;
+    }
+
+    .subtitle {
+        margin-bottom: 24px;
+        color: #64748B;
+    }
+
+    .booking-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #CCFBF1;
+        color: #115E59;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 28px;
+    }
+
+    .detail-item {
+        padding: 16px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #64748B;
+        font-size: 13px;
+    }
+
+    .detail-value {
+        color: #172033;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #009688;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .booking-page {
+            margin: 24px auto;
+            padding: 0 14px;
+        }
+
+        .booking-card {
+            padding: 20px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .booking-card h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<main class="booking-page">
+    <a href="{% url 'customer_dashboard' %}" class="back-link">
+        &larr; Back to Dashboard
+    </a>
+
+    <section class="booking-card">
+        <h1>Booking Details</h1>
+        <p class="subtitle">
+            Review your service request and appointment information.
+        </p>
+
+        <span class="booking-status">
+            {{ booking.get_status_display }}
+        </span>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">Booking ID</span>
+                <span class="detail-value">#{{ booking.id }}</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Service</span>
+                <span class="detail-value">{{ booking.service.name }}</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Provider</span>
+                <span class="detail-value">
+                    {% if booking.provider.full_name %}
+                        {{ booking.provider.full_name }}
+                    {% else %}
+                        {{ booking.provider.user.username }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Booking Type</span>
+                <span class="detail-value">
+                    {{ booking.get_booking_type_display }}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Appointment Date</span>
+                <span class="detail-value">
+                    {{ booking.booking_date|date:"M d, Y" }}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Appointment Time</span>
+                <span class="detail-value">
+                    {{ booking.booking_time|time:"g:i A" }}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Service Address</span>
+                <span class="detail-value">
+                    {{ booking.service_address }}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Final Price</span>
+                <span class="detail-value">
+                    {% if booking.final_price %}
+                        NPR {{ booking.final_price }}
+                    {% else %}
+                        Not finalized yet
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Provider Phone</span>
+                <span class="detail-value">
+                    {% if booking.provider.phone %}
+                        {{ booking.provider.phone }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Additional Notes</span>
+                <span class="detail-value">
+                    {% if booking.notes %}
+                        {{ booking.notes|linebreaksbr }}
+                    {% else %}
+                        No additional notes
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

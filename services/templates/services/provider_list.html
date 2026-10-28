@@ -1,15 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Providers - {{ service.name }} | SewaSense</title>
 
     <style>
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -22,8 +20,6 @@
             color: #172033;
             line-height: 1.6;
         }
-
-        /* Navigation */
 
         .navbar {
             background: #0B2E59;
@@ -48,8 +44,6 @@
         .nav-link:hover {
             text-decoration: underline;
         }
-
-        /* Main container */
 
         .container {
             max-width: 1100px;
@@ -77,30 +71,100 @@
 
         .subtitle {
             color: #64748B;
-            margin-bottom: 35px;
+            margin-bottom: 25px;
+        }
+
+        /* Search and filters */
+        .search-panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            min-width: 0;
+            padding: 11px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #172033;
+        }
+
+        .search-button {
+            border: none;
+            background: #009688;
+            color: white;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 14px;
+        }
+
+        .search-button:hover {
+            background: #00796B;
+        }
+
+        .service-modes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .mode-link {
+            display: inline-block;
+            text-decoration: none;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .mode-link.active {
+            background: #E6F7F5;
+            border-color: #009688;
+            color: #00796B;
+            font-weight: 700;
         }
 
         /* Provider grid */
-
         .provider-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 24px;
         }
-
-        /* Provider card */
 
         .provider-card {
             background: white;
             border: 1px solid #E2E8F0;
             border-radius: 14px;
             padding: 25px;
-
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-
-            transition:
-                transform 0.2s ease,
-                box-shadow 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: 0;
         }
 
         .provider-card:hover {
@@ -108,52 +172,79 @@
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         }
 
-        /* Provider icon */
+        .provider-photo,
+        .provider-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            margin-bottom: 16px;
+        }
+
+        .provider-photo {
+            object-fit: cover;
+            border: 2px solid #E2E8F0;
+        }
 
         .provider-icon {
-            width: 60px;
-            height: 60px;
-
-            border-radius: 50%;
-
             background: #E6F7F5;
             color: #009688;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
-            font-size: 24px;
+            font-size: 27px;
             font-weight: bold;
-
-            margin-bottom: 18px;
         }
-
-        /* Provider name */
 
         .provider-name {
             color: #0B2E59;
-            font-size: 22px;
+            font-size: 21px;
             margin-bottom: 6px;
+            overflow-wrap: anywhere;
         }
-
-        /* Provider location */
 
         .provider-location {
             color: #64748B;
             font-size: 14px;
-            margin-bottom: 18px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
         }
 
-        /* Status */
+        .provider-phone {
+            margin-bottom: 12px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .provider-phone a {
+            color: #00796B;
+            text-decoration: none;
+        }
+
+        .provider-phone a:hover {
+            text-decoration: underline;
+        }
+
+        .rating {
+            color: #B77900;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .rating-muted {
+            color: #64748B;
+        }
+
+        .provider-price {
+            color: #0B2E59;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
 
         .status {
             display: flex;
             align-items: center;
             gap: 8px;
-
             margin-bottom: 10px;
-
             font-size: 14px;
             font-weight: 600;
         }
@@ -161,17 +252,14 @@
         .status-dot {
             width: 9px;
             height: 9px;
-
             border-radius: 50%;
-
             background: #22C55E;
+            flex-shrink: 0;
         }
 
         .offline .status-dot {
             background: #94A3B8;
         }
-
-        /* Urgent status */
 
         .urgent {
             color: #009688;
@@ -185,25 +273,28 @@
             margin-bottom: 20px;
         }
 
-        /* Button */
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
 
-        .choose-button {
+        .choose-button,
+        .profile-button {
             display: block;
             width: 100%;
-
             text-align: center;
+            padding: 11px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
 
+        .choose-button {
             background: #009688;
             color: white;
-
-            padding: 11px 18px;
-
-            border-radius: 8px;
-
-            text-decoration: none;
-
-            font-weight: 600;
-
             transition: background 0.2s ease;
         }
 
@@ -211,33 +302,36 @@
             background: #00796B;
         }
 
-        /* Empty */
+        .profile-button {
+            border: 1px solid #009688;
+            color: #00796B;
+            background: white;
+        }
+
+        .profile-button:hover {
+            background: #E6F7F5;
+        }
 
         .empty-message {
             background: white;
-
             border: 1px solid #E2E8F0;
             border-radius: 12px;
-
             padding: 40px;
-
             text-align: center;
-
             color: #64748B;
         }
 
-        /* Responsive */
-
-        @media (max-width: 800px) {
-
-            .provider-grid {
-                grid-template-columns: repeat(2, 1fr);
+        @media (max-width: 900px) {
+            .search-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
+            .provider-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 550px) {
-
             .navbar {
                 padding: 16px 5%;
             }
@@ -250,216 +344,244 @@
                 font-size: 27px;
             }
 
+            .search-grid,
             .provider-grid {
                 grid-template-columns: 1fr;
             }
 
+            .provider-card {
+                padding: 20px;
+            }
         }
-
     </style>
-
 </head>
 
-
 <body>
-
-
     <!-- Navigation -->
-
     <nav class="navbar">
+        <div class="logo">SewaSense</div>
 
-        <div class="logo">
-            SewaSense
-        </div>
-
-        <a
-            href="{% url 'service_list' %}"
-            class="nav-link"
-        >
+        <a href="{% url 'service_list' %}" class="nav-link">
             Services
         </a>
-
     </nav>
 
-
     <!-- Main Content -->
-
     <main class="container">
 
-
-        <!-- Back to Service -->
-
-        <a
-            href="{% url 'service_detail' service.id %}"
-            class="back-link"
-        >
+        <a href="{% url 'service_detail' service.id %}" class="back-link">
             ← Back to {{ service.name }}
         </a>
 
-
-        <!-- Page Heading -->
-
-        <h1 class="page-title">
-            Available Providers
-        </h1>
-
+        <h1 class="page-title">Available Providers</h1>
 
         <p class="subtitle">
-            Providers offering {{ service.name }}
+            Compare professionals offering {{ service.name }}.
+            Choose the provider that suits you.
         </p>
 
+        <!-- Search and filters -->
+        <section class="search-panel">
+            <form method="get">
+                <div class="search-grid">
 
-        {% if providers %}
-
-
-            <div class="provider-grid">
-
-
-                {% for provider in providers %}
-
-
-                    <!-- Provider Card -->
-
-                    <div class="provider-card">
-
-
-                        <!-- Provider Initial -->
-
-                        <div class="provider-icon">
-
-                            {{ provider.user.username|first|upper }}
-
-                        </div>
-
-
-                        <!-- Provider Name -->
-
-                        <h2 class="provider-name">
-
-                            {% if provider.full_name %}
-
-                                {{ provider.full_name }}
-
-                            {% else %}
-
-                                {{ provider.user.username }}
-
-                            {% endif %}
-
-                        </h2>
-
-
-                        <!-- Provider Location -->
-
-                        {% if provider.city %}
-
-                            <p class="provider-location">
-
-                                📍 {{ provider.city }}
-
-                            </p>
-
-                        {% else %}
-
-                            <p class="provider-location">
-
-                                Location not provided
-
-                            </p>
-
-                        {% endif %}
-
-
-                        <!-- Online / Offline Status -->
-
-                        {% if provider.is_online %}
-
-                            <div class="status">
-
-                                <span class="status-dot"></span>
-
-                                Online
-
-                            </div>
-
-                        {% else %}
-
-                            <div class="status offline">
-
-                                <span class="status-dot"></span>
-
-                                Offline
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <!-- Urgent Service Status -->
-
-                        {% if provider.urgent_service_enabled %}
-
-                            <p class="urgent">
-
-                                ✓ Urgent service available
-
-                            </p>
-
-                        {% else %}
-
-                            <p class="not-urgent">
-
-                                Urgent service unavailable
-
-                            </p>
-
-                        {% endif %}
-
-
-                        <!-- Choose Provider -->
-
-                        <a
-                            href="{% url 'booking_form' service.id provider.id %}"
-                            class="choose-button"
+                    <div class="filter-group">
+                        <label for="q">Provider or location</label>
+                        <input
+                            type="search"
+                            id="q"
+                            name="q"
+                            placeholder="Name, username or location"
+                            value="{{ query }}"
                         >
-
-                            Choose Provider
-
-                        </a>
-
-
                     </div>
 
+                    <div class="filter-group">
+                        <label for="city">City</label>
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="e.g. Kathmandu"
+                            value="{{ city }}"
+                        >
+                    </div>
 
+                    <div class="filter-group">
+                        <label for="rating">Minimum rating</label>
+                        <select id="rating" name="rating">
+                            <option value="">All ratings</option>
+                            <option value="3" {% if minimum_rating == "3" %}selected{% endif %}>3+ stars</option>
+                            <option value="4" {% if minimum_rating == "4" %}selected{% endif %}>4+ stars</option>
+                            <option value="4.5" {% if minimum_rating == "4.5" %}selected{% endif %}>4.5+ stars</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="sort">Sort by</label>
+                        <select id="sort" name="sort">
+                            <option value="recommended" {% if sort == "recommended" %}selected{% endif %}>Name</option>
+                            <option value="rating" {% if sort == "rating" %}selected{% endif %}>Highest rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                {% if urgent %}
+                    <input type="hidden" name="type" value="urgent">
+                {% endif %}
+
+                <button type="submit" class="search-button">
+                    Search Providers
+                </button>
+            </form>
+
+            <div class="service-modes">
+                <a
+                    href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if city %}city={{ city|urlencode }}&{% endif %}{% if minimum_rating %}rating={{ minimum_rating|urlencode }}&{% endif %}sort={{ sort|urlencode }}"
+                    class="mode-link {% if not urgent %}active{% endif %}"
+                >
+                    Normal Service
+                </a>
+
+                <a
+                    href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if city %}city={{ city|urlencode }}&{% endif %}{% if minimum_rating %}rating={{ minimum_rating|urlencode }}&{% endif %}sort={{ sort|urlencode }}&type=urgent"
+                    class="mode-link {% if urgent %}active{% endif %}"
+                >
+                    Urgent Service
+                </a>
+            </div>
+        </section>
+
+        {% if providers %}
+            <div class="provider-grid">
+
+                {% for provider in providers %}
+                    <article class="provider-card">
+
+                        <!-- Provider photo or fallback initial -->
+                        {% if provider.profile_photo %}
+                            <img
+                                src="{{ provider.profile_photo.url }}"
+                                alt="{{ provider.full_name|default:provider.user.username }}"
+                                class="provider-photo"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="provider-icon">
+                                {% if provider.full_name %}
+                                    {{ provider.full_name|first|upper }}
+                                {% else %}
+                                    {{ provider.user.username|first|upper }}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Provider name -->
+                        <h2 class="provider-name">
+                            {% if provider.full_name %}
+                                {{ provider.full_name }}
+                            {% else %}
+                                {{ provider.user.username }}
+                            {% endif %}
+                        </h2>
+
+                        <!-- Location -->
+                        <p class="provider-location">
+                            📍
+                            {% if provider.city %}
+                                {{ provider.city }}
+                            {% elif provider.address %}
+                                {{ provider.address }}
+                            {% else %}
+                                Location not provided
+                            {% endif %}
+                        </p>
+
+                        <!-- Rating from actual reviews -->
+                        <div class="rating">
+                            {% if provider.average_rating %}
+                                ★ {{ provider.average_rating|floatformat:1 }}/5
+                                <span class="rating-muted">
+                                    ({{ provider.review_count }} review{{ provider.review_count|pluralize }})
+                                </span>
+                            {% else %}
+                                <span class="rating-muted">No reviews yet</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Service price -->
+                        <p class="provider-price">
+                            From NPR {{ service.starting_price|floatformat:2 }}
+                        </p>
+
+                        <!-- Phone number -->
+                        <p class="provider-phone">
+                            <strong>Phone:</strong>
+                            {% if provider.phone %}
+                                <a href="tel:{{ provider.phone }}">
+                                    {{ provider.phone }}
+                                </a>
+                            {% else %}
+                                <span class="rating-muted">Not provided</span>
+                            {% endif %}
+                        </p>
+
+                        <!-- Online / Offline status -->
+                        {% if provider.is_online %}
+                            <div class="status">
+                                <span class="status-dot"></span>
+                                Online
+                            </div>
+                        {% else %}
+                            <div class="status offline">
+                                <span class="status-dot"></span>
+                                Offline
+                            </div>
+                        {% endif %}
+
+                        <!-- Urgent-service eligibility -->
+                        {% if provider.urgent_service_enabled %}
+                            <p class="urgent">
+                                ✓ Urgent service enabled
+                            </p>
+                        {% else %}
+                            <p class="not-urgent">
+                                Urgent service unavailable
+                            </p>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="card-actions">
+                            <a
+                                href="{% url 'booking_form' service.id provider.id %}{% if urgent %}?type=urgent{% endif %}"
+                                class="choose-button"
+                            >
+                                {% if urgent %}
+                                    Request Urgent Service
+                                {% else %}
+                                    Choose Provider
+                                {% endif %}
+                            </a>
+                        </div>
+
+                    </article>
                 {% endfor %}
 
-
             </div>
-
 
         {% else %}
-
-
-            <!-- No Providers -->
-
             <div class="empty-message">
-
+                <h2>No providers found</h2>
                 <p>
-
-                    No providers are currently available for
+                    No providers match your current search for
                     {{ service.name }}.
-
                 </p>
-
+                <p style="margin-top: 10px;">
+                    Try another name, city, or rating filter.
+                </p>
             </div>
-
-
         {% endif %}
 
-
     </main>
-
-
 </body>
-
 </html>

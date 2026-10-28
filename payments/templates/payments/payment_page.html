@@ -18,8 +18,8 @@
         }
 
         .container {
-            max-width: 700px;
-            margin: 50px auto;
+            max-width: 780px;
+            margin: 30px auto;
             padding: 20px;
         }
 
@@ -34,6 +34,7 @@
         h1 {
             color: #0B2E59;
             margin-top: 0;
+            font-size: 32px;
         }
 
         .booking-info {
@@ -43,12 +44,20 @@
         .row {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
             padding: 12px 0;
             border-bottom: 1px solid #E2E8F0;
         }
 
         .label {
             color: #64748B;
+            flex-shrink: 0;
+        }
+
+        .value {
+            text-align: right;
+            overflow-wrap: anywhere;
         }
 
         .price {
@@ -56,6 +65,16 @@
             font-weight: bold;
             color: #009688;
             margin: 25px 0;
+        }
+
+        .notice {
+            padding: 14px;
+            margin: 20px 0;
+            border-radius: 8px;
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            color: #9A3412;
+            line-height: 1.5;
         }
 
         .payment-methods {
@@ -69,10 +88,17 @@
             padding: 15px;
             margin: 10px 0;
             cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
         }
 
         .method:hover {
             border-color: #009688;
+            background: #F0FDFA;
+        }
+
+        .method input {
+            margin-right: 8px;
+            accent-color: #009688;
         }
 
         .pay-button {
@@ -91,13 +117,50 @@
         .pay-button:hover {
             background: #00796B;
         }
+
+        .pay-button:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0B2E59;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .row {
+                gap: 12px;
+            }
+
+            .price {
+                font-size: 22px;
+            }
+        }
     </style>
 </head>
 
 <body>
-
 <div class="container">
-
     <div class="card">
 
         <h1>Complete Payment</h1>
@@ -106,64 +169,109 @@
 
             <div class="row">
                 <span class="label">Service</span>
-                <span>{{ booking.service.name }}</span>
+                <span class="value">
+                    {{ booking.service.name|default:"Service" }}
+                </span>
             </div>
 
             <div class="row">
                 <span class="label">Provider</span>
-                <span>{{ booking.provider.full_name }}</span>
+                <span class="value">
+                    {{ booking.provider.full_name|default:booking.provider.user.username|default:"Not available" }}
+                </span>
             </div>
 
             <div class="row">
                 <span class="label">Date</span>
-                <span>{{ booking.booking_date }}</span>
+                <span class="value">
+                    {{ booking.booking_date|date:"M d, Y" }}
+                </span>
             </div>
 
             <div class="row">
                 <span class="label">Time</span>
-                <span>{{ booking.booking_time }}</span>
+                <span class="value">
+                    {{ booking.booking_time|time:"g:i A" }}
+                </span>
             </div>
 
             <div class="row">
                 <span class="label">Address</span>
-                <span>{{ booking.service_address }}</span>
+                <span class="value">
+                    {{ booking.service_address|default:"Not provided" }}
+                </span>
+            </div>
+
+            <div class="row">
+                <span class="label">Booking Status</span>
+                <span class="value">
+                    {{ booking.get_status_display }}
+                </span>
             </div>
 
         </div>
 
-        <div class="price">
-            Total: Rs. {{ booking.final_price }}
-        </div>
+        {% if booking.final_price != None and booking.final_price > 0 %}
 
-     <form method="POST" action="{% url 'process_payment' booking.id %}">
+            <div class="price">
+                Total: Rs. {{ booking.final_price|floatformat:2 }}
+            </div>
 
-    {% csrf_token %}
+            <form method="POST"
+                  action="{% url 'process_payment' booking.id %}">
 
-    <div class="payment-methods">
+                {% csrf_token %}
 
-        <h3>Select Payment Method</h3>
+                <div class="payment-methods">
+                    <h3>Select Payment Method</h3>
 
-        <label class="method">
-            <input type="radio" name="payment_method" value="esewa" required>
-            eSewa
-        </label>
+                    <label class="method">
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="esewa"
+                            required
+                        >
+                        eSewa
+                    </label>
 
-        <label class="method">
-            <input type="radio" name="payment_method" value="cash">
-            Cash
-        </label>
+                    <label class="method">
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="cash"
+                            required
+                        >
+                        Cash
+                    </label>
+                </div>
+
+                <button type="submit" class="pay-button">
+                    Continue Payment
+                </button>
+            </form>
+
+        {% else %}
+
+            <div class="notice">
+                <strong>Payment unavailable</strong><br>
+                The final service price has not been set or is invalid.
+                Please contact the service provider or administrator
+                to confirm the agreed price before proceeding.
+            </div>
+
+            <button type="button" class="pay-button" disabled>
+                Payment Unavailable
+            </button>
+
+        {% endif %}
+
+        <a class="back-link"
+           href="{% url 'customer_dashboard' %}">
+            &larr; Back to Dashboard
+        </a>
 
     </div>
-
-    <button type="submit" class="pay-button">
-        Continue Payment
-    </button>
-
-</form>
-
-    </div>
-
 </div>
-
 </body>
 </html>

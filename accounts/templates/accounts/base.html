@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SewaSense{% endblock %}</title>
+
+    <style>
+
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        /* =========================
+           BODY
+        ========================= */
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #F8FAFC;
+            color: #172033;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 72px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 48px;
+        }
+
+
+        .logo {
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0B2E59;
+        }
+
+
+        .logo span {
+            color: #009688;
+        }
+
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+
+        .nav-link {
+            text-decoration: none;
+            color: #64748B;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+
+        .nav-link:hover {
+            color: #0B2E59;
+        }
+
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            min-height: calc(100vh - 72px - 70px);
+        }
+
+
+        /* =========================
+           COMMON CONTAINER
+        ========================= */
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .footer {
+            padding: 24px;
+
+            text-align: center;
+
+            border-top: 1px solid #E2E8F0;
+
+            background-color: #FFFFFF;
+
+            color: #64748B;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           COMMON BUTTON
+        ========================= */
+
+        .primary-button {
+            display: inline-block;
+
+            padding: 11px 20px;
+
+            border-radius: 8px;
+
+            border: none;
+
+            background-color: #009688;
+            color: #FFFFFF;
+
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+
+        .primary-button:hover {
+            background-color: #00796B;
+        }
+
+
+        .secondary-button {
+            display: inline-block;
+
+            padding: 11px 20px;
+
+            border-radius: 8px;
+
+            border: 1px solid #E2E8F0;
+
+            background-color: #FFFFFF;
+            color: #64748B;
+
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+
+        .secondary-button:hover {
+            background-color: #F8FAFC;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .main-content {
+                min-height: calc(100vh - 72px - 70px);
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================= -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            Sewa<span>Sense</span>
+        </a>
+
+
+        <div class="nav-links">
+
+            <a
+                href="{% url 'home' %}"
+                class="nav-link"
+            >
+                Home
+            </a>
+
+
+            {% if user.is_authenticated %}
+
+                {% if user.is_staff %}
+
+                    <a
+                        href="{% url 'admin_dashboard' %}"
+                        class="nav-link"
+                    >
+                        Dashboard
+                    </a>
+
+                {% elif user.profile.role == 'customer' %}
+
+                    <a
+                        href="{% url 'customer_dashboard' %}"
+                        class="nav-link"
+                    >
+                        Dashboard
+                    </a>
+
+                {% elif user.profile.role == 'provider' %}
+
+                    <a
+                        href="{% url 'provider_dashboard' %}"
+                        class="nav-link"
+                    >
+                        Dashboard
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <a
+                    href="{% url 'login' %}"
+                    class="nav-link"
+                >
+                    Login
+                </a>
+
+                <a
+                    href="{% url 'register' %}"
+                    class="nav-link"
+                >
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         PAGE CONTENT
+    ========================= -->
+
+    <main class="main-content">
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+
+    <footer class="footer">
+
+        © 2026 SewaSense.
+
+        Connecting customers with trusted local services.
+
+    </footer>
+
+
+</body>
+
+</html>

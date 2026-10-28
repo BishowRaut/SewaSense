@@ -1,5 +1,5 @@
 from django.urls import path
-
+from . import views
 from .views import (
     service_list,
     service_detail,
@@ -34,6 +34,11 @@ urlpatterns = [
         booking_form,
         name='booking_form'
     ),
+    path(
+    "customer/bookings/",
+    views.customer_my_bookings,
+    name="customer_my_bookings",
+),
 
     path(
         'provider/availability/',

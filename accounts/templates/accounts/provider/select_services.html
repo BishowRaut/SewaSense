@@ -1,0 +1,105 @@
+
+{% extends "accounts/base.html" %}
+{% regroup services by category as category_groups %}
+
+{% block title %}Select Your Services | SewaSense{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 40px auto; padding: 24px;">
+    <h1>Select Your Services</h1>
+    <p>Choose the services you want to provide through SewaSense.</p>
+
+    <div id="save-status" role="status" aria-live="polite">
+        Your selections are saved automatically.
+    </div>
+
+    {% for group in category_groups %}
+        <section style="margin: 24px 0;">
+            <h2>{{ group.grouper.name }}</h2>
+
+            {% for service in group.list %}
+                <label style="display: flex; gap: 10px; padding: 10px 0;">
+                    <input
+                        type="checkbox"
+                        class="service-checkbox"
+                        data-service-id="{{ service.id }}"
+                        {% if service.id in selected_service_ids %}checked{% endif %}
+                    >
+
+                    <span>
+                        <strong>{{ service.name }}</strong>
+                        {% if service.description %}
+                            <br>
+                            <small>{{ service.description }}</small>
+                        {% endif %}
+                    </span>
+                </label>
+            {% empty %}
+                <p>No services available in this category.</p>
+            {% endfor %}
+        </section>
+    {% empty %}
+        <p>No services are available yet.</p>
+    {% endfor %}
+
+    <p style="margin-top: 20px;">
+        <a href="{% url 'provider_dashboard' %}">Back to Dashboard</a>
+    </p>
+</div>
+
+<form id="csrf-form" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const checkboxes = document.querySelectorAll(".service-checkbox");
+    const status = document.getElementById("save-status");
+    const csrfInput = document.querySelector(
+        '#csrf-form input[name="csrfmiddlewaretoken"]'
+    );
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", async function () {
+            const previousState = !checkbox.checked;
+            checkbox.disabled = true;
+            status.textContent = "Saving...";
+
+            try {
+                const response = await fetch(
+                    "{% url 'provider_select_services' %}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfInput.value
+                        },
+                        body: JSON.stringify({
+                            service_id: checkbox.dataset.serviceId,
+                            selected: checkbox.checked
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "Unable to save your selection."
+                    );
+                }
+
+                status.textContent = checkbox.checked
+                    ? "Service saved successfully."
+                    : "Service removed successfully.";
+            } catch (error) {
+                checkbox.checked = previousState;
+                status.textContent = error.message;
+            } finally {
+                checkbox.disabled = false;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

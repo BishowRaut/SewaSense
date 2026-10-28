@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     "payments",
     "reviews",
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -121,14 +123,37 @@ LOGIN_URL = '/login/'
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
+
 STATIC_URL = 'static/'
 
+# eSewa Payment Configuration
+ESEWA_PAYMENT_URL = os.environ.get(
+    'ESEWA_PAYMENT_URL',
+    'https://rc-epay.esewa.com.np/api/epay/main/v2/form'
+)
+
+ESEWA_PRODUCT_CODE = os.environ.get(
+    'ESEWA_PRODUCT_CODE',
+    'EPAYTEST'
+)
+
+ESEWA_SECRET_KEY = os.environ.get(
+    'ESEWA_SECRET_KEY',
+    '8gBm/:&EnhH.1/q'
+)
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp.gmail.com',
+            'port': 587,
+            'username': 'sewasense@gmail.com',
+            'password': 'dfqf dkmf mrbn gdct',
+            'use_tls': True,
+        },
     },
 }
