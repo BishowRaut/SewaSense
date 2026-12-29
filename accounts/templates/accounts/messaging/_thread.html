@@ -1,0 +1,325 @@
+<style>
+    .message-thread {
+        display: flex; flex-direction: column; min-height: 480px; overflow: hidden;
+        border: 1px solid #E2E8F0; border-radius: 13px; background: #fff;
+        box-shadow: 0 4px 16px rgba(11,46,89,.05);
+    }
+    .thread-heading { padding: 18px 20px; border-bottom: 1px solid #E2E8F0; }
+    .thread-heading h2 { margin: 0; color: #0B2E59; font-size: 17px; }
+    .thread-heading p { margin: 5px 0 0; color: #64748B; font-size: 11px; }
+    .thread-refresh-status { padding: 8px 20px 0; color: #64748B; font-size: 10px; }
+    .thread-notice {
+        display: none; margin: 8px 20px 0; padding: 9px 12px;
+        border: 1px solid #99F6E4; border-radius: 8px;
+        background: #F0FDFA; color: #0F766E; font-size: 11px;
+    }
+    .thread-notice.visible { display: block; }
+    .thread-messages {
+        display: flex; flex: 1; flex-direction: column; gap: 11px;
+        min-height: 250px; max-height: 58vh; overflow-y: auto; padding: 18px 20px;
+        background: #F8FAFC;
+    }
+    .thread-message {
+        align-self: flex-start; width: fit-content; max-width: min(78%, 620px);
+        padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 11px 11px 11px 3px;
+        background: #fff; overflow-wrap: anywhere;
+    }
+    .thread-message.own {
+        align-self: flex-end; border-color: #99F6E4; border-radius: 11px 11px 3px 11px;
+        background: #F0FDFA;
+    }
+    .thread-message-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 5px; }
+    .thread-message-header strong { color: #0B2E59; font-size: 10px; }
+    .thread-message-header time, .thread-message-status { color: #64748B; font-size: 9px; }
+    .thread-message-body { margin: 0; color: #334155; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+    .thread-message-status { display: block; margin-top: 5px; text-align: right; }
+    .thread-empty { margin: auto; padding: 22px; color: #64748B; text-align: center; font-size: 12px; }
+    .thread-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px 18px; border-top: 1px solid #E2E8F0; }
+    .thread-form textarea {
+        width: 100%; min-height: 44px; max-height: 130px; resize: vertical; padding: 11px 12px;
+        border: 1px solid #CBD5E1; border-radius: 8px; color: #172033; font: inherit; font-size: 12px;
+    }
+    .thread-form textarea:focus { outline: 2px solid #99F6E4; border-color: #0D9488; }
+    .thread-send {
+        align-self: end; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px;
+        background: #0D9488; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .thread-send:hover { background: #0F766E; }
+    .thread-send:disabled { cursor: wait; opacity: .65; }
+    .thread-feedback { grid-column: 1 / -1; min-height: 15px; color: #64748B; font-size: 11px; }
+    .thread-feedback.error { color: #B91C1C; }
+    .thread-feedback.success { color: #0F766E; }
+    @media (max-width: 560px) {
+        .message-thread { min-height: 420px; }
+        .thread-heading { padding: 15px; }
+        .thread-messages { padding: 14px 12px; }
+        .thread-message { max-width: 88%; }
+        .thread-form { grid-template-columns: 1fr; padding: 12px; }
+        .thread-send { width: 100%; }
+    }
+</style>
+
+{% with latest_message=conversation_messages|last %}
+<section
+    class="message-thread"
+    id="messageThread"
+    data-endpoint="{{ messages_url }}"
+    data-booking-id="{{ conversation_booking.id }}"
+    data-profile-id="{{ profile.id }}"
+    data-last-id="{{ latest_message.id|default:'0' }}"
+    aria-label="Conversation messages"
+>
+    <header class="thread-heading">
+        <h2>{{ counterparty.full_name|default:counterparty.user.username }}</h2>
+        <p>{{ conversation_booking.service.name }} · Booking #{{ conversation_booking.id }} · {{ conversation_booking.booking_date|date:"M j, Y" }}</p>
+    </header>
+    <div class="thread-refresh-status" id="threadRefreshStatus" role="status" aria-live="polite">
+        Loading latest messages...
+    </div>
+    <div class="thread-notice" id="threadNotice" role="status" aria-live="polite"></div>
+    <div class="thread-messages" id="threadMessages" aria-live="polite" aria-relevant="additions">
+        {% for message in conversation_messages %}
+            <article
+                class="thread-message{% if message.sender_id == profile.id %} own{% endif %}"
+                data-message-id="{{ message.id }}"
+            >
+                <header class="thread-message-header">
+                    <strong>
+                        {% if message.sender_id == profile.id %}
+                            You
+                        {% else %}
+                            {{ message.sender.full_name|default:message.sender.user.username }}
+                        {% endif %}
+                    </strong>
+                    <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"M j, Y · g:i A" }}</time>
+                </header>
+                <p class="thread-message-body">{{ message.message }}</p>
+                {% if message.sender_id == profile.id %}
+                    <span class="thread-message-status">
+                        {% if message.is_read %}Read{% else %}Sent{% endif %}
+                    </span>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="thread-empty" id="threadEmptyState">
+                No messages yet. Send a message to start this conversation.
+            </div>
+        {% endfor %}
+    </div>
+    <form class="thread-form" id="messageForm" method="post" action="{{ messages_url }}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="send">
+        <input type="hidden" name="booking_id" value="{{ conversation_booking.id }}">
+        <label class="sr-only" for="messageInput">Write a message</label>
+        <textarea
+            id="messageInput"
+            name="message"
+            maxlength="2000"
+            rows="2"
+            placeholder="Write a message..."
+            required
+        ></textarea>
+        <button class="thread-send" id="messageSendButton" type="submit">Send</button>
+        <div class="thread-feedback" id="threadFeedback" role="status" aria-live="polite"></div>
+    </form>
+</section>
+{% endwith %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const thread = document.getElementById("messageThread");
+    if (!thread) {
+        return;
+    }
+
+    const list = document.getElementById("threadMessages");
+    const form = document.getElementById("messageForm");
+    const input = document.getElementById("messageInput");
+    const sendButton = document.getElementById("messageSendButton");
+    const feedback = document.getElementById("threadFeedback");
+    const refreshStatus = document.getElementById("threadRefreshStatus");
+    const notice = document.getElementById("threadNotice");
+    const profileId = Number(thread.dataset.profileId);
+    const endpoint = thread.dataset.endpoint;
+    const bookingId = thread.dataset.bookingId;
+    let lastMessageId = Number(thread.dataset.lastId || "0");
+    let pollRunning = false;
+    let acknowledgedInitialRead = false;
+
+    async function readResponse(response) {
+        try {
+            return await response.json();
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function scrollToLatest(smooth) {
+        list.scrollTo({
+            top: list.scrollHeight,
+            behavior: smooth ? "smooth" : "auto"
+        });
+    }
+
+    function setFeedback(text, type) {
+        feedback.textContent = text;
+        feedback.className = "thread-feedback" + (type ? " " + type : "");
+    }
+
+    function showNotice(text) {
+        notice.textContent = text;
+        notice.classList.add("visible");
+        window.setTimeout(function () {
+            notice.classList.remove("visible");
+        }, 5000);
+    }
+
+    function appendMessage(message, notify) {
+        const emptyState = document.getElementById("threadEmptyState");
+        if (emptyState) {
+            emptyState.remove();
+        }
+        const ownMessage = Number(message.sender_id) === profileId;
+        const article = document.createElement("article");
+        article.className = "thread-message" + (ownMessage ? " own" : "");
+        article.dataset.messageId = String(message.id);
+
+        const header = document.createElement("header");
+        header.className = "thread-message-header";
+        const sender = document.createElement("strong");
+        sender.textContent = ownMessage ? "You" : message.sender_name;
+        const time = document.createElement("time");
+        time.dateTime = message.created_at;
+        time.textContent = new Date(message.created_at).toLocaleString();
+        header.append(sender, time);
+
+        const body = document.createElement("p");
+        body.className = "thread-message-body";
+        body.textContent = message.message;
+        article.append(header, body);
+
+        if (ownMessage) {
+            const readStatus = document.createElement("span");
+            readStatus.className = "thread-message-status";
+            readStatus.textContent = message.is_read ? "Read" : "Sent";
+            article.appendChild(readStatus);
+        }
+        list.appendChild(article);
+        lastMessageId = Math.max(lastMessageId, Number(message.id));
+        scrollToLatest(true);
+
+        if (notify && !ownMessage) {
+            showNotice("New message from " + message.sender_name + ".");
+        }
+    }
+
+    function updateReadReceipts(readThroughId) {
+        document.querySelectorAll(".thread-message.own").forEach(function (item) {
+            if (Number(item.dataset.messageId) <= Number(readThroughId)) {
+                const status = item.querySelector(".thread-message-status");
+                if (status) {
+                    status.textContent = "Read";
+                }
+            }
+        });
+    }
+
+    async function acknowledgeConversationRead() {
+        const csrfToken = form.querySelector(
+            'input[name="csrfmiddlewaretoken"]'
+        ).value;
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                "X-CSRFToken": csrfToken
+            },
+            body: new URLSearchParams({
+                action: "mark_read",
+                booking_id: bookingId
+            }),
+            credentials: "same-origin"
+        });
+        const payload = await readResponse(response);
+        if (!response.ok) {
+            throw new Error(payload.error || "Could not mark messages as read.");
+        }
+    }
+
+    async function pollMessages() {
+        if (pollRunning) {
+            return;
+        }
+        pollRunning = true;
+        const url = new URL(endpoint, window.location.href);
+        url.searchParams.set("booking_id", bookingId);
+        url.searchParams.set("format", "json");
+        url.searchParams.set("after_id", String(lastMessageId));
+        refreshStatus.textContent = "Checking for new messages...";
+        try {
+            const response = await fetch(url, {
+                headers: { "Accept": "application/json" },
+                credentials: "same-origin"
+            });
+            const payload = await readResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.error || "Could not refresh messages.");
+            }
+            payload.messages.forEach(function (message) {
+                appendMessage(message, true);
+            });
+            updateReadReceipts(payload.read_through_id);
+            const hasIncomingMessages = payload.messages.some(function (message) {
+                return Number(message.sender_id) !== profileId;
+            });
+            if (!acknowledgedInitialRead || hasIncomingMessages) {
+                await acknowledgeConversationRead();
+                acknowledgedInitialRead = true;
+            }
+            refreshStatus.textContent = "Messages are up to date.";
+        } catch (error) {
+            refreshStatus.textContent = error.message || "Couldn't refresh messages. Retrying...";
+        } finally {
+            pollRunning = false;
+        }
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!input.value.trim()) {
+            setFeedback("Enter a message before sending.", "error");
+            input.focus();
+            return;
+        }
+        sendButton.disabled = true;
+        setFeedback("Sending message...");
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+                },
+                body: new URLSearchParams(new FormData(form)),
+                credentials: "same-origin"
+            });
+            const payload = await readResponse(response);
+            if (!response.ok) {
+                throw new Error(payload.error || "Your message could not be sent.");
+            }
+            appendMessage(payload.message, false);
+            input.value = "";
+            setFeedback("Message sent.", "success");
+        } catch (error) {
+            setFeedback(error.message || "Your message could not be sent. Try again.", "error");
+        } finally {
+            sendButton.disabled = false;
+        }
+    });
+
+    scrollToLatest(false);
+    pollMessages();
+    window.setInterval(pollMessages, 5000);
+});
+</script>

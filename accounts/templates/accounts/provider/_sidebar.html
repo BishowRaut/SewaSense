@@ -1,0 +1,87 @@
+<aside class="sidebar" id="providerSidebar">
+    <div class="sidebar-logo">
+        <a href="{% url 'accounts:provider:dashboard' %}">Sewa<span>Sense</span></a>
+        <p>Provider workspace</p>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-image">
+            {% if request.user.profile.profile_photo %}
+                <img src="{{ request.user.profile.profile_photo.url }}" alt="">
+            {% else %}
+                {{ request.user.profile.full_name|default:request.user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <strong>{{ request.user.profile.full_name|default:request.user.username }}</strong>
+            <small>Service Provider</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Provider navigation">
+        <p class="nav-heading">WORKSPACE</p>
+        <a
+            class="nav-link{% if active_nav == 'dashboard' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'dashboard' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:dashboard' %}"
+        ><span class="nav-icon" aria-hidden="true">▦</span><span>Dashboard</span></a>
+        <a
+            class="nav-link{% if active_nav == 'services' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'services' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:services' %}"
+        ><span class="nav-icon" aria-hidden="true">⌂</span><span>My Services</span></a>
+        <a
+            class="nav-link{% if active_nav == 'bookings' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'bookings' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:bookings' %}"
+        ><span class="nav-icon" aria-hidden="true">▤</span><span>My Bookings</span></a>
+        <a
+            class="nav-link{% if active_nav == 'availability' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'availability' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:availability' %}"
+        ><span class="nav-icon" aria-hidden="true">▣</span><span>Availability</span></a>
+        <a
+            class="nav-link{% if active_nav == 'messages' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'messages' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:messages' %}"
+        ><span class="nav-icon" aria-hidden="true">✉</span><span>Messages</span></a>
+        <a
+            class="nav-link{% if active_nav == 'earnings' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'earnings' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:earnings' %}"
+        ><span class="nav-icon" aria-hidden="true">◈</span><span>Earnings</span></a>
+        <a
+            class="nav-link{% if active_nav == 'reviews' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'reviews' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:reviews' %}"
+        ><span class="nav-icon" aria-hidden="true">☆</span><span>Reviews</span></a>
+        <a
+            class="nav-link{% if active_nav == 'profile' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'profile' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:profile' %}"
+        ><span class="nav-icon" aria-hidden="true">◉</span><span>My Profile</span></a>
+        <a
+            class="nav-link{% if active_nav == 'settings' %} active{% endif %}"
+            data-provider-nav
+            {% if active_nav == 'settings' %}aria-current="page"{% endif %}
+            href="{% url 'accounts:provider:settings' %}"
+        ><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+        <a class="nav-link" href="{% url 'accounts:public:logout' %}">
+            <span class="nav-icon" aria-hidden="true">↪</span><span>Logout</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <p>© {% now "Y" %} SewaSense</p>
+        <small>Service Provider Portal</small>
+    </div>
+</aside>

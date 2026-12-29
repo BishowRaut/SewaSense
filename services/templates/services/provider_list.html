@@ -361,7 +361,7 @@
     <nav class="navbar">
         <div class="logo">SewaSense</div>
 
-        <a href="{% url 'service_list' %}" class="nav-link">
+        <a href="{% url 'services:list' %}" class="nav-link">
             Services
         </a>
     </nav>
@@ -369,7 +369,7 @@
     <!-- Main Content -->
     <main class="container">
 
-        <a href="{% url 'service_detail' service.id %}" class="back-link">
+        <a href="{% url 'services:detail' service.id %}" class="back-link">
             ← Back to {{ service.name }}
         </a>
 
@@ -553,7 +553,7 @@
                         <!-- Actions -->
                         <div class="card-actions">
                             <a
-                                href="{% url 'booking_form' service.id provider.id %}{% if urgent %}?type=urgent{% endif %}"
+                                href="{% url 'services:booking_form' service.id provider.id %}{% if urgent %}?type=urgent{% endif %}"
                                 class="choose-button"
                             >
                                 {% if urgent %}

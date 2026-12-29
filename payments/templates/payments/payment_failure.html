@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Failed - SewaSense</title>
+    <title>
+        {% if payment and payment.payment_status == "pending" %}
+            Payment Pending - SewaSense
+        {% elif payment and payment.payment_status == "failed" %}
+            Payment Failed - SewaSense
+        {% else %}
+            Payment Not Confirmed - SewaSense
+        {% endif %}
+    </title>
 
     <style>
         body {
@@ -64,15 +72,25 @@
 
     <div class="icon">❌</div>
 
-    <h1>Payment Failed</h1>
-
-    <p>
-        Your payment could not be completed.
-        Please try again.
-    </p>
+    {% if payment and payment.payment_status == "pending" %}
+        <h1>Payment Pending</h1>
+        <p>
+            {{ payment_message|default:"eSewa has not confirmed this payment yet. It remains pending." }}
+        </p>
+    {% elif payment and payment.payment_status == "failed" %}
+        <h1>Payment Failed</h1>
+        <p>
+            {{ payment_message|default:"eSewa confirmed that this payment failed or was cancelled." }}
+        </p>
+    {% else %}
+        <h1>Payment Not Confirmed</h1>
+        <p>
+            {{ payment_message|default:"We could not confirm this payment. Its status has not been changed." }}
+        </p>
+    {% endif %}
 
     <a
-        href="{% url 'payment_page' booking.id %}"
+        href="{% url 'payments:payment_page' booking.id %}"
         class="button"
     >
         Try Again

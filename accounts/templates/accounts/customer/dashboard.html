@@ -731,56 +731,46 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-<a href="{% url 'customer_dashboard' %}" class="logo">
+<a href="{% url 'accounts:customer:dashboard' %}" class="logo">
         Sewa<span>Sense</span>
         </a>
 
         <div class="sidebar-menu">
             <div class="menu-title">Menu</div>
 
-            <a href="{% url 'customer_dashboard' %}" class="menu-item active">
+            <a href="{% url 'accounts:customer:dashboard' %}" class="menu-item active">
                 <span class="menu-icon">🏠</span>
                 Dashboard
             </a>
 
-            <a href="{% url 'customer_profile' %}" class="menu-item">
+            <a href="{% url 'accounts:customer:profile' %}" class="menu-item">
                 <span class="menu-icon">👤</span>
                 My Profile
             </a>
 
-            <a href="{% url 'customer_my_bookings' %}" class="menu-item">
+            <a href="{% url 'accounts:customer:bookings' %}" class="menu-item">
                 <span class="menu-icon">📋</span>
                 My Bookings
             </a>
 
-            <a href="#" class="menu-item">
-                <span class="menu-icon">💬</span>
-                Messages
-            </a>
-
-            <a href="#" class="menu-item">
+            <a href="{% url 'accounts:customer:reviews:my_reviews' %}" class="menu-item">
                 <span class="menu-icon">⭐</span>
                 My Reviews
             </a>
 
-            <a href="#" class="menu-item">
-                <span class="menu-icon">❤️</span>
-                Saved Providers
-            </a>
-
-            <a href="#" class="menu-item">
+            <a href="{% url 'accounts:customer:bookings' %}" class="menu-item">
                 <span class="menu-icon">💳</span>
                 Payments
             </a>
 
-            <a href="#" class="menu-item">
+            <a href="{% url 'accounts:customer:edit_profile' %}" class="menu-item">
                 <span class="menu-icon">⚙️</span>
                 Settings
             </a>
         </div>
 
         <div class="sidebar-bottom">
-            <a href="{% url 'logout' %}" class="menu-item">
+            <a href="{% url 'accounts:public:logout' %}" class="menu-item">
                 <span class="menu-icon">🚪</span>
                 Logout
             </a>
@@ -813,7 +803,7 @@
 
                 <form class="search-form"
                       method="GET"
-                      action="{% url 'service_list' %}">
+                      action="{% url 'services:list' %}">
 
                     <input
                         type="text"
@@ -833,34 +823,34 @@
             <section class="section">
                 <div class="section-header">
                     <h2>Popular Services</h2>
-                    <a href="{% url 'service_list' %}" class="view-all">
+                    <a href="{% url 'services:list' %}" class="view-all">
                         View All
                     </a>
                 </div>
 
                 <div class="categories">
-                    <a href="{% url 'service_list' %}?q=plumbing"
+                    <a href="{% url 'services:list' %}?q=plumbing"
                        class="category-card">
                         <div class="category-icon">🔧</div>
                         <h3>Plumbing</h3>
                         <p>Plumbing services</p>
                     </a>
 
-                    <a href="{% url 'service_list' %}?q=electrical"
+                    <a href="{% url 'services:list' %}?q=electrical"
                        class="category-card">
                         <div class="category-icon">⚡</div>
                         <h3>Electrical</h3>
                         <p>Electrical services</p>
                     </a>
 
-                    <a href="{% url 'service_list' %}?q=cleaning"
+                    <a href="{% url 'services:list' %}?q=cleaning"
                        class="category-card">
                         <div class="category-icon">🧹</div>
                         <h3>Cleaning</h3>
                         <p>Home cleaning</p>
                     </a>
 
-                    <a href="{% url 'service_list' %}?q=repair"
+                    <a href="{% url 'services:list' %}?q=repair"
                        class="category-card">
                         <div class="category-icon">🛠️</div>
                         <h3>Repair &amp; Maintenance</h3>
@@ -877,7 +867,7 @@
                     <div class="section-header">
                         <h2>Recent Bookings</h2>
 
-                        <a href="{% url 'customer_my_bookings' %}"
+                        <a href="{% url 'accounts:customer:bookings' %}"
                            class="view-all">
                             View All
                         </a>
@@ -935,7 +925,7 @@
 
                                 {% elif booking.status == 'accepted' %}
 
-                                    <a href="{% url 'customer_booking_details' booking.id %}"
+                                    <a href="{% url 'accounts:customer:booking_details' booking.id %}"
                                        class="pay-button">
                                         View Details
                                     </a>
@@ -946,7 +936,7 @@
 
                                 {% elif booking.status == 'confirmed' %}
 
-                                    <a href="{% url 'customer_booking_details' booking.id %}"
+                                    <a href="{% url 'accounts:customer:booking_details' booking.id %}"
                                        class="pay-button">
                                         View Details
                                     </a>
@@ -957,7 +947,7 @@
 
                                 {% elif booking.status == 'in_progress' %}
 
-                                    <a href="{% url 'customer_booking_details' booking.id %}"
+                                    <a href="{% url 'accounts:customer:booking_details' booking.id %}"
                                        class="pay-button">
                                         View Details
                                     </a>
@@ -982,7 +972,7 @@
 
                                         {% elif booking.payment.payment_status == 'failed' %}
 
-                                            <a href="{% url 'payment_page' booking.id %}"
+                                            <a href="{% url 'payments:payment_page' booking.id %}"
                                                class="pay-button">
                                                 Retry Payment
                                             </a>
@@ -995,7 +985,7 @@
 
                                         {% else %}
 
-                                            <a href="{% url 'payment_page' booking.id %}"
+                                            <a href="{% url 'payments:payment_page' booking.id %}"
                                                class="pay-button">
                                                 Pay Now
                                             </a>
@@ -1061,7 +1051,7 @@
                     <div class="section-header">
                         <h2>Providers Near You</h2>
 
-                        <a href="{% url 'service_list' %}" class="view-all">
+                        <a href="{% url 'services:list' %}" class="view-all">
                             View All
                         </a>
                     </div>
@@ -1147,15 +1137,15 @@
                 </div>
 
                 <div class="quick-actions">
-                    <a href="{% url 'service_list' %}" class="quick-action">
+                    <a href="{% url 'services:list' %}" class="quick-action">
                         🔍 Find a Service
                     </a>
 
-                    <a href="{% url 'service_list' %}" class="quick-action">
+                    <a href="{% url 'services:list' %}" class="quick-action">
                         🚨 Request Urgent Service
                     </a>
 
-                    <a href="{% url 'customer_my_bookings' %}" class="quick-action">
+                    <a href="{% url 'accounts:customer:bookings' %}" class="quick-action">
                         💳 Payment History
                     </a>
                 </div>

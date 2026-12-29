@@ -1,0 +1,75 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}My Reviews | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .reviews-page { max-width: 1050px; margin: 0 auto; padding: 36px 24px; }
+    .reviews-page h1, .reviews-page h2 { color: #0B2E59; }
+    .review-section { margin-top: 28px; }
+    .review-card, .empty-state {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(11, 46, 89, .06); padding: 22px;
+        margin-top: 14px;
+    }
+    .review-card h3 { color: #0B2E59; margin: 0 0 8px; }
+    .review-meta { color: #64748B; font-size: 14px; margin-bottom: 12px; }
+    .rating { color: #00796B; font-weight: 700; }
+    .review-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .review-button {
+        display: inline-block; border-radius: 8px; padding: 10px 15px;
+        background: #009688; color: #fff; font-weight: 600;
+        text-decoration: none;
+    }
+    .review-button:hover { background: #00796B; }
+    .empty-state { color: #64748B; }
+    @media (max-width: 600px) { .reviews-page { padding: 24px 16px; } }
+</style>
+
+<main class="reviews-page">
+    <h1>My Reviews</h1>
+    <p>Review completed services and manage feedback you have already shared.</p>
+
+    <section class="review-section">
+        <h2>Completed bookings</h2>
+        {% for booking in completed_bookings %}
+            <article class="review-card">
+                <h3>{{ booking.service.name }}</h3>
+                <p class="review-meta">
+                    Provider: {{ booking.provider.full_name|default:booking.provider.user.username }}
+                    &middot; {{ booking.booking_date|date:"M d, Y" }}
+                </p>
+                <div class="review-actions">
+                    {% if booking.id in reviewed_booking_ids %}
+                        <a class="review-button" href="{% url 'accounts:customer:reviews:booking_review' booking.id %}">
+                            Edit review
+                        </a>
+                    {% else %}
+                        <a class="review-button" href="{% url 'accounts:customer:reviews:booking_review' booking.id %}">
+                            Leave a review
+                        </a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">Completed bookings will appear here when they are ready for a review.</div>
+        {% endfor %}
+    </section>
+
+    <section class="review-section">
+        <h2>Reviews you have shared</h2>
+        {% for review in reviews %}
+            <article class="review-card">
+                <h3>{{ review.booking.service.name }}</h3>
+                <p class="review-meta">
+                    Provider: {{ review.provider.full_name|default:review.provider.user.username }}
+                    &middot; <span class="rating">{{ review.rating }}/5</span>
+                </p>
+                {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+            </article>
+        {% empty %}
+            <div class="empty-state">You have not submitted any reviews yet.</div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

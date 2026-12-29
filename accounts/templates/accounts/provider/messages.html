@@ -1,0 +1,28 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Messages | SewaSense{% endblock %}
+
+{% block content %}
+<section class="workspace-panel messages-workspace">
+    {% if conversation_booking %}
+        <a class="messages-back-link" href="{{ messages_url }}">← All conversations</a>
+        {% include "accounts/messaging/_thread.html" %}
+    {% else %}
+        <header class="messages-heading">
+            <h2>Messages</h2>
+            <p>Conversations about your provider bookings. New messages refresh periodically.</p>
+        </header>
+        {% include "accounts/messaging/_conversation_list.html" %}
+    {% endif %}
+</section>
+<style>
+    .messages-workspace { max-width: 1050px; }
+    .messages-heading { margin-bottom: 18px; }
+    .messages-heading h2 { margin: 0 0 6px; color: #0B2E59; font-size: 20px; }
+    .messages-heading p { margin: 0; color: #64748B; font-size: 12px; }
+    .messages-back-link {
+        display: inline-block; margin-bottom: 13px; color: #0F766E;
+        font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+</style>
+{% endblock %}

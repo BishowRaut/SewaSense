@@ -1,0 +1,140 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Booking #{{ booking.id }} | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .provider-booking-details { max-width: 1050px; margin: 0 auto; }
+    .details-header {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 16px; margin-bottom: 18px;
+    }
+    .details-header h2 { margin: 0 0 5px; color: #0B2E59; font-size: 23px; }
+    .details-header p { margin: 0; color: #64748B; font-size: 13px; }
+    .history-link {
+        flex-shrink: 0; padding: 10px 13px; border: 1px solid #CBD5E1;
+        border-radius: 8px; background: #fff; color: #0F766E;
+        font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .details-card {
+        padding: 22px; border: 1px solid #E2E8F0; border-radius: 12px;
+        background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.05);
+    }
+    .booking-status {
+        display: inline-block; padding: 5px 9px; border-radius: 20px;
+        background: #EFF6FF; color: #1D4ED8; font-size: 9px;
+        font-weight: 800; text-transform: uppercase;
+    }
+    .booking-status.status-pending { background: #FFF7ED; color: #C2410C; }
+    .booking-status.status-completed { background: #F0FDF4; color: #15803D; }
+    .booking-status.status-cancelled,
+    .booking-status.status-declined,
+    .booking-status.status-expired { background: #FEF2F2; color: #B91C1C; }
+    .details-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 12px; margin-top: 20px;
+    }
+    .detail-item {
+        min-width: 0; padding: 14px; border: 1px solid #E2E8F0;
+        border-radius: 8px; background: #F8FAFC;
+    }
+    .detail-item small { display: block; margin-bottom: 6px; color: #64748B; font-size: 11px; }
+    .detail-item strong { color: #172033; font-size: 13px; overflow-wrap: anywhere; }
+    .detail-notes { grid-column: 1 / -1; }
+    .detail-actions {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; margin-top: 20px;
+    }
+    .detail-actions a {
+        color: #0F766E; font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .detail-actions a:hover { text-decoration: underline; }
+    .booking-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .booking-action {
+        min-height: 35px; padding: 8px 12px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #0B2E59;
+        font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .booking-action.primary { border-color: #0D9488; background: #0D9488; color: #fff; }
+    .booking-action.danger { border-color: #FECACA; color: #B91C1C; }
+    @media (max-width: 600px) {
+        .details-header { flex-direction: column; }
+        .details-card { padding: 16px; }
+        .details-grid { grid-template-columns: 1fr; }
+        .detail-notes { grid-column: auto; }
+        .detail-actions { align-items: flex-start; flex-direction: column; }
+    }
+</style>
+
+<main class="provider-booking-details">
+    <header class="details-header">
+        <div>
+            <h2>Booking #{{ booking.id }}</h2>
+            <p>{{ booking.service.name }} · {{ booking.booking_date|date:"M j, Y" }} at {{ booking.booking_time|time:"g:i A" }}</p>
+        </div>
+        <a class="history-link" href="{% url 'accounts:provider:bookings' %}">Back to My Bookings</a>
+    </header>
+
+    <section class="details-card" aria-label="Booking information">
+        <div class="booking-status status-{{ booking.status }}">
+            {% if booking.status == "declined" %}Rejected{% else %}{{ booking.get_status_display }}{% endif %}
+        </div>
+        <div class="details-grid">
+            <div class="detail-item">
+                <small>Customer</small>
+                <strong>{{ booking.customer.full_name|default:booking.customer.user.username }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Service</small>
+                <strong>{{ booking.service.name }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Appointment</small>
+                <strong>{{ booking.booking_date|date:"M j, Y" }} · {{ booking.booking_time|time:"g:i A" }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Duration</small>
+                <strong>{% if booking.service_duration_minutes %}{{ booking.service_duration_minutes }} minutes{% else %}Not recorded{% endif %}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Amount</small>
+                <strong>
+                    {% if booking.final_price %}
+                        Rs. {{ booking.final_price|floatformat:2 }}
+                    {% elif booking.pending_offer_amount %}
+                        Rs. {{ booking.pending_offer_amount|floatformat:2 }} (customer offer)
+                    {% else %}
+                        Not finalized
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="detail-item">
+                <small>Payment status</small>
+                <strong>
+                    {% if booking.payment %}
+                        {{ booking.payment.get_payment_status_display }}
+                    {% else %}
+                        Not initiated
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="detail-item">
+                <small>Booking type</small>
+                <strong>{{ booking.get_booking_type_display }}</strong>
+            </div>
+            <div class="detail-item">
+                <small>Service address</small>
+                <strong>{{ booking.service_address }}</strong>
+            </div>
+            <div class="detail-item detail-notes">
+                <small>Customer notes</small>
+                <strong>{{ booking.notes|default:"No additional notes provided."|linebreaksbr }}</strong>
+            </div>
+        </div>
+        <footer class="detail-actions">
+            <a href="{% url 'accounts:provider:messages' %}?booking_id={{ booking.id }}">Open customer conversation</a>
+            {% include "accounts/provider/_booking_actions.html" with booking=booking %}
+        </footer>
+    </section>
+</main>
+{% endblock %}

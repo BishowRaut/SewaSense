@@ -1,0 +1,35 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Messages | SewaSense{% endblock %}
+
+{% block content %}
+<main class="customer-messages-page">
+    {% if conversation_booking %}
+        <a class="messages-back-link" href="{{ messages_url }}">← All conversations</a>
+        {% include "accounts/messaging/_thread.html" %}
+    {% else %}
+        <header class="messages-heading">
+            <h1>Messages</h1>
+            <p>Conversations with providers about your bookings.</p>
+        </header>
+        {% include "accounts/messaging/_conversation_list.html" %}
+    {% endif %}
+</main>
+<style>
+    .customer-messages-page { max-width: 1000px; margin: 30px auto; padding: 0 22px; }
+    .customer-messages-page .messages-heading { margin-bottom: 18px; }
+    .customer-messages-page .messages-heading h1 { margin: 0 0 6px; color: #0B2E59; font-size: 23px; }
+    .customer-messages-page .messages-heading p { margin: 0; color: #64748B; font-size: 13px; }
+    .customer-messages-page .messages-back-link {
+        display: inline-block; margin-bottom: 13px; color: #0F766E;
+        font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .customer-messages-page .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 600px) {
+        .customer-messages-page { margin: 20px auto; padding: 0 14px; }
+    }
+</style>
+{% endblock %}

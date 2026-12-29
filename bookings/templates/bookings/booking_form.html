@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,30 +8,45 @@
     <title>Book {{ service.name }} | SewaSense</title>
 
     <style>
+        :root {
+            --primary: #0B2E59;
+            --primary-light: #EAF1F8;
+            --teal: #009688;
+            --teal-dark: #00796B;
+            --background: #F5F7FA;
+            --surface: #FFFFFF;
+            --text: #172033;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --success: #15803D;
+            --danger: #DC2626;
+            --radius: 14px;
+            --shadow: 0 8px 28px rgba(15, 35, 60, 0.06);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-        html,
         body {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: hidden;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
         }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #F8FAFC;
-            color: #172033;
-            line-height: 1.6;
+        button, input, textarea {
+            font: inherit;
         }
 
         .navbar {
             width: 100%;
-            background: #0B2E59;
-            padding: 18px 8%;
+            min-height: 72px;
+            padding: 0 7%;
+            background: var(--primary);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -38,104 +54,147 @@
 
         .logo {
             color: white;
-            font-size: 24px;
-            font-weight: bold;
+            font-size: 25px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+        }
+
+        .logo span {
+            color: #5EEAD4;
         }
 
         .nav-link {
             color: white;
             text-decoration: none;
-            font-size: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 9px 15px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
         }
 
         .nav-link:hover {
-            text-decoration: underline;
+            background: rgba(255,255,255,0.12);
         }
 
         .container {
             width: 100%;
-            max-width: 850px;
-            margin: 50px auto;
-            padding: 0 20px;
+            max-width: 900px;
+            margin: 42px auto;
+            padding: 0 22px;
         }
 
         .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #009688;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            color: var(--teal-dark);
             text-decoration: none;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 650;
         }
 
         .back-link:hover {
             text-decoration: underline;
         }
 
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
         .page-title {
-            color: #0B2E59;
-            font-size: 32px;
+            color: var(--primary);
+            font-size: clamp(27px, 4vw, 34px);
+            line-height: 1.25;
+            letter-spacing: -1px;
             margin-bottom: 8px;
         }
 
         .page-subtitle {
-            color: #64748B;
-            margin-bottom: 30px;
+            color: var(--muted);
+            font-size: 15px;
         }
 
         .booking-card {
             width: 100%;
-            background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 14px;
-            padding: 35px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: var(--shadow);
         }
 
         .selection-section,
         .form-section {
-            margin-bottom: 30px;
+            margin-bottom: 32px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-number {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 750;
         }
 
         .section-title {
-            color: #0B2E59;
-            font-size: 20px;
-            margin-bottom: 18px;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
         }
 
         .selection-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
+            gap: 15px;
         }
 
         .selection-box {
             min-width: 0;
+            padding: 19px;
             background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
 
         .selection-label {
-            color: #64748B;
-            font-size: 13px;
-            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 650;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
         }
 
         .selection-value {
-            color: #0B2E59;
+            color: var(--primary);
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             overflow-wrap: anywhere;
         }
 
         .provider-status {
             display: flex;
             align-items: center;
-            gap: 7px;
-            margin-top: 6px;
-            color: #64748B;
-            font-size: 13px;
+            gap: 8px;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 12px;
         }
 
         .status-dot {
@@ -151,51 +210,55 @@
 
         .price-section {
             background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 34px;
         }
 
         .price-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
+            margin-top: 18px;
         }
 
         .price-item {
-            padding: 12px;
+            min-width: 0;
+            padding: 15px 12px;
             background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
         }
 
         .price-label {
-            color: #64748B;
-            font-size: 12px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 650;
+            margin-bottom: 7px;
         }
 
         .price-value {
-            color: #0B2E59;
+            color: var(--primary);
             font-size: 17px;
-            font-weight: bold;
+            font-weight: 750;
             overflow-wrap: anywhere;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 21px;
         }
 
         .form-label {
             display: block;
-            color: #172033;
-            font-size: 14px;
-            font-weight: 600;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
             margin-bottom: 8px;
         }
 
         .required {
-            color: #DC2626;
+            color: var(--danger);
         }
 
         .form-input,
@@ -203,43 +266,49 @@
             display: block;
             width: 100%;
             min-width: 0;
+            padding: 13px 15px;
             border: 1px solid #CBD5E1;
-            border-radius: 8px;
-            padding: 12px 14px;
+            border-radius: 9px;
             background: white;
-            color: #172033;
-            font-family: Arial, sans-serif;
-            font-size: 15px;
+            color: var(--text);
+            font-size: 14px;
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
+        .form-input:hover,
+        .form-textarea:hover {
+            border-color: #94A3B8;
+        }
+
         .form-input:focus,
         .form-textarea:focus {
-            border-color: #009688;
-            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.10);
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(0,150,136,0.12);
         }
 
         .form-textarea {
-            min-height: 110px;
+            min-height: 105px;
             resize: vertical;
         }
 
         .form-help {
-            color: #64748B;
+            color: var(--muted);
             font-size: 12px;
-            margin-top: 6px;
+            margin-top: 7px;
+            line-height: 1.6;
         }
 
         .price-message {
-            font-size: 13px;
-            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 9px;
         }
 
         .booking-type-options {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
+            gap: 14px;
         }
 
         .booking-type-option {
@@ -255,37 +324,39 @@
 
         .booking-type-label {
             display: block;
+            height: 100%;
             cursor: pointer;
             background: white;
-            border: 1px solid #CBD5E1;
-            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             padding: 18px;
             transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .booking-type-label:hover {
-            border-color: #009688;
+            border-color: var(--teal);
         }
 
         .booking-type-option input:checked + .booking-type-label {
-            border-color: #009688;
-            background: #E6F7F5;
+            border: 1.5px solid var(--teal);
+            background: #F0FDFA;
         }
 
         .booking-type-option input:focus-visible + .booking-type-label {
-            outline: 3px solid rgba(0, 150, 136, 0.25);
+            outline: 3px solid rgba(0,150,136,0.2);
         }
 
         .type-title {
-            color: #0B2E59;
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 4px;
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 750;
+            margin-bottom: 5px;
         }
 
         .type-description {
-            color: #64748B;
-            font-size: 13px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
         }
 
         .urgent-info {
@@ -294,19 +365,19 @@
             border: 1px solid #FED7AA;
             border-radius: 10px;
             padding: 15px;
-            margin-top: 15px;
+            margin-top: 14px;
         }
 
         .urgent-info-title {
             color: #9A3412;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 750;
             margin-bottom: 4px;
         }
 
         .urgent-info-text {
             color: #7C2D12;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .messages {
@@ -314,10 +385,10 @@
         }
 
         .message {
-            padding: 12px 15px;
+            padding: 13px 16px;
             margin-bottom: 10px;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: 9px;
+            font-size: 13px;
             background: #F1F5F9;
             border: 1px solid #CBD5E1;
             color: #334155;
@@ -340,35 +411,45 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            padding-top: 10px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
         }
 
         .cancel-button {
-            color: #64748B;
+            color: var(--muted);
             text-decoration: none;
-            font-weight: 600;
-            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 650;
+            padding: 12px 16px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
         }
 
         .cancel-button:hover {
-            color: #0B2E59;
+            color: var(--primary);
+            background: #F1F5F9;
         }
 
         .submit-button {
             border: none;
-            background: #009688;
+            background: var(--teal);
             color: white;
-            padding: 13px 25px;
-            border-radius: 8px;
-            font-family: Arial, sans-serif;
-            font-size: 15px;
-            font-weight: 600;
+            padding: 13px 24px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 750;
             cursor: pointer;
-            transition: background 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,150,136,0.15);
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
         .submit-button:hover {
-            background: #00796B;
+            background: var(--teal-dark);
+            transform: translateY(-1px);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
         }
 
         .submit-button:disabled {
@@ -376,33 +457,55 @@
             cursor: not-allowed;
         }
 
+        :focus-visible {
+            outline: 3px solid rgba(0,150,136,0.3);
+            outline-offset: 2px;
+        }
+
         @media (max-width: 650px) {
             .navbar {
-                padding: 16px 5%;
+                min-height: 64px;
+                padding: 0 5%;
+            }
+
+            .logo {
+                font-size: 22px;
             }
 
             .container {
-                margin: 30px auto;
+                margin: 27px auto;
                 padding: 0 15px;
             }
 
-            .page-title {
-                font-size: 28px;
-            }
-
             .booking-card {
-                padding: 22px 18px;
+                padding: 22px 17px;
+                border-radius: 14px;
             }
 
             .selection-grid,
-            .booking-type-options,
+            .booking-type-options {
+                grid-template-columns: 1fr;
+            }
+
             .price-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .price-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .price-label {
+                margin-bottom: 0;
             }
 
             .action-area {
                 flex-direction: column-reverse;
                 align-items: stretch;
+                gap: 9px;
             }
 
             .cancel-button {
@@ -413,30 +516,44 @@
                 width: 100%;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="logo">SewaSense</div>
 
-        <a href="{% url 'service_list' %}" class="nav-link">
-            Services
+    <nav class="navbar">
+        <div class="logo">Sewa<span>Sense</span></div>
+
+        <a href="{% url 'services:list' %}" class="nav-link">
+            Browse Services
         </a>
     </nav>
 
     <main class="container">
-        <a href="{% url 'provider_list' service.id %}" class="back-link">
+
+        <a href="{% url 'services:providers' service.id %}" class="back-link">
             &larr; Back to Providers
         </a>
 
-        <h1 class="page-title">Request a Service</h1>
-
-        <p class="page-subtitle">
-            Confirm the service details before sending your request.
-        </p>
+        <div class="page-heading">
+            <h1 class="page-title">Request a Service</h1>
+            <p class="page-subtitle">
+                Review your service details and submit your booking request.
+            </p>
+        </div>
 
         <div class="booking-card">
+
             {% if messages %}
                 <div class="messages" aria-live="polite">
                     {% for message in messages %}
@@ -448,18 +565,23 @@
             {% endif %}
 
             <section class="selection-section">
-                <h2 class="section-title">Selected Service</h2>
+
+                <div class="section-heading">
+                    <span class="section-number">01</span>
+                    <h2 class="section-title">Service Details</h2>
+                </div>
 
                 <div class="selection-grid">
+
                     <div class="selection-box">
-                        <div class="selection-label">Service</div>
+                        <div class="selection-label">Selected Service</div>
                         <div class="selection-value">
                             {{ service.name }}
                         </div>
                     </div>
 
                     <div class="selection-box">
-                        <div class="selection-label">Provider</div>
+                        <div class="selection-label">Service Provider</div>
 
                         <div class="selection-value">
                             {% if provider.full_name %}
@@ -479,13 +601,19 @@
                             {% endif %}
                         </div>
                     </div>
+
                 </div>
             </section>
 
             <section class="price-section">
-                <h2 class="section-title">Provider's Price Range</h2>
+
+                <div class="section-heading">
+                    <span class="section-number">02</span>
+                    <h2 class="section-title">Provider's Price Range</h2>
+                </div>
 
                 <div class="price-grid">
+
                     <div class="price-item">
                         <div class="price-label">Minimum Price</div>
                         <div class="price-value">
@@ -501,28 +629,35 @@
                     </div>
 
                     <div class="price-item">
-                        <div class="price-label">Maximum Estimated Price</div>
+                        <div class="price-label">Maximum Estimated</div>
                         <div class="price-value">
                             NPR {{ provider_service.maximum_price|floatformat:2 }}
                         </div>
                     </div>
+
                 </div>
 
                 <p class="form-help">
-                    Your proposed price starts at the maximum estimate.
-                    You can adjust it within the provider's permitted range.
+                    You can propose a price within the provider's permitted range.
                     The provider must approve your offer.
                 </p>
+
             </section>
 
             <form method="post">
                 {% csrf_token %}
 
                 <section class="form-section">
-                    <h2 class="section-title">Service Type</h2>
+
+                    <div class="section-heading">
+                        <span class="section-number">03</span>
+                        <h2 class="section-title">Choose Service Type</h2>
+                    </div>
 
                     <div class="booking-type-options">
+
                         <div class="booking-type-option">
+
                             <input
                                 type="radio"
                                 id="normal"
@@ -538,9 +673,11 @@
                                     Schedule the service for your preferred date and time.
                                 </div>
                             </label>
+
                         </div>
 
                         <div class="booking-type-option">
+
                             <input
                                 type="radio"
                                 id="urgent"
@@ -555,7 +692,9 @@
                                     Request urgent service from an eligible provider.
                                 </div>
                             </label>
+
                         </div>
+
                     </div>
 
                     <div id="urgent-info" class="urgent-info">
@@ -565,12 +704,18 @@
                             accepts urgent bookings.
                         </div>
                     </div>
+
                 </section>
 
                 <section class="form-section">
-                    <h2 class="section-title">Your Proposed Price</h2>
+
+                    <div class="section-heading">
+                        <span class="section-number">04</span>
+                        <h2 class="section-title">Your Proposed Price</h2>
+                    </div>
 
                     <div class="form-group">
+
                         <label for="offered_price" class="form-label">
                             Proposed Price (NPR)
                             <span class="required">*</span>
@@ -599,13 +744,20 @@
                             class="price-message"
                             aria-live="polite"
                         ></p>
+
                     </div>
+
                 </section>
 
                 <section class="form-section">
-                    <h2 class="section-title">Service Schedule</h2>
+
+                    <div class="section-heading">
+                        <span class="section-number">05</span>
+                        <h2 class="section-title">Service Schedule</h2>
+                    </div>
 
                     <div class="form-group">
+
                         <label for="booking_date" class="form-label">
                             Service Date <span class="required">*</span>
                         </label>
@@ -618,9 +770,11 @@
                             min="{% now 'Y-m-d' %}"
                             required
                         >
+
                     </div>
 
                     <div class="form-group">
+
                         <label for="booking_time" class="form-label">
                             Preferred Time <span class="required">*</span>
                         </label>
@@ -637,13 +791,20 @@
                             The provider's availability should be confirmed
                             before the booking is accepted.
                         </p>
+
                     </div>
+
                 </section>
 
                 <section class="form-section">
-                    <h2 class="section-title">Service Location</h2>
+
+                    <div class="section-heading">
+                        <span class="section-number">06</span>
+                        <h2 class="section-title">Service Location</h2>
+                    </div>
 
                     <div class="form-group">
+
                         <label for="address" class="form-label">
                             Service Address <span class="required">*</span>
                         </label>
@@ -660,9 +821,11 @@
                             Enter the location where the provider should
                             deliver the service.
                         </p>
+
                     </div>
 
                     <div class="form-group">
+
                         <label for="notes" class="form-label">
                             Additional Notes (Optional)
                         </label>
@@ -673,57 +836,61 @@
                             class="form-textarea"
                             placeholder="Describe the problem or provide useful details"
                         ></textarea>
+
                     </div>
+
                 </section>
 
                 <div class="action-area">
+
                     <a
-                        href="{% url 'provider_list' service.id %}"
+                        href="{% url 'services:providers' service.id %}"
                         class="cancel-button"
                     >
                         Cancel
                     </a>
 
                     <button type="submit" class="submit-button">
-                        Send Service Request
+                        Send Service Request &rarr;
                     </button>
+
                 </div>
+
             </form>
+
         </div>
+
     </main>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+
             const normalOption = document.getElementById("normal");
             const urgentOption = document.getElementById("urgent");
             const urgentInfo = document.getElementById("urgent-info");
 
             const priceInput = document.getElementById("offered_price");
             const priceMessage = document.getElementById("price-message");
-            const bookingForm = document.querySelector("form");
+            const bookingForm = document.querySelector(".booking-card form");
 
+            // Show additional information for urgent bookings.
             function updateUrgentInformation() {
                 urgentInfo.style.display = urgentOption.checked
                     ? "block"
                     : "none";
             }
 
-            normalOption.addEventListener(
-                "change",
-                updateUrgentInformation
-            );
-
-            urgentOption.addEventListener(
-                "change",
-                updateUrgentInformation
-            );
+            normalOption.addEventListener("change", updateUrgentInformation);
+            urgentOption.addEventListener("change", updateUrgentInformation);
 
             updateUrgentInformation();
 
+            // Validate the proposed price.
             const minPrice = Number(priceInput.min);
             const maxPrice = Number(priceInput.max);
 
             function validatePrice() {
+
                 const rawValue = priceInput.value.trim();
                 const price = Number(rawValue);
 
@@ -740,17 +907,26 @@
                 );
 
                 if (rawValue === "") {
+
                     priceMessage.textContent =
                         "Please enter your proposed price.";
+
                     priceMessage.style.color = "#B45309";
+
                 } else if (valid) {
+
                     priceMessage.textContent =
                         "Your proposed price is within the permitted range.";
+
                     priceMessage.style.color = "#15803D";
+
                 } else {
+
                     priceMessage.textContent =
                         `Your offer must be between NPR ${minPrice.toFixed(2)} and NPR ${maxPrice.toFixed(2)}.`;
+
                     priceMessage.style.color = "#DC2626";
+
                 }
 
                 return valid;
@@ -760,14 +936,18 @@
             priceInput.addEventListener("change", validatePrice);
 
             bookingForm.addEventListener("submit", function (event) {
+
                 if (!validatePrice()) {
                     event.preventDefault();
                     priceInput.reportValidity();
                 }
+
             });
 
             validatePrice();
+
         });
     </script>
+
 </body>
 </html>

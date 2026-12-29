@@ -1,0 +1,210 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}My Bookings | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .bookings-workspace { max-width: 1250px; margin: 0 auto; }
+    .bookings-heading {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 16px; margin-bottom: 18px;
+    }
+    .bookings-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 23px; }
+    .bookings-heading p { margin: 0; color: #64748B; font-size: 13px; }
+    .history-link, .booking-link {
+        color: #0F766E; font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .history-link {
+        flex-shrink: 0; padding: 10px 13px; border: 1px solid #CBD5E1;
+        border-radius: 8px; background: #fff;
+    }
+    .history-link.active { border-color: #0D9488; background: #F0FDFA; }
+    .booking-filters {
+        display: flex; gap: 7px; margin-bottom: 16px; padding: 12px;
+        overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 11px;
+        background: #fff;
+    }
+    .booking-filter {
+        display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+        padding: 8px 10px; border-radius: 7px; color: #475569;
+        font-size: 11px; font-weight: 700; text-decoration: none;
+    }
+    .booking-filter:hover { background: #F1F5F9; }
+    .booking-filter.active { background: #0B2E59; color: #fff; }
+    .booking-filter-count {
+        min-width: 18px; padding: 2px 5px; border-radius: 20px;
+        background: rgba(100,116,139,.12); font-size: 9px; text-align: center;
+    }
+    .booking-filter.active .booking-filter-count { background: rgba(255,255,255,.2); }
+    .booking-list { display: grid; gap: 12px; }
+    .booking-record {
+        padding: 18px; border: 1px solid #E2E8F0; border-radius: 12px;
+        background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.045);
+    }
+    .booking-record-heading, .booking-facts, .booking-record-actions {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .booking-record-heading h3 { margin: 0; color: #0B2E59; font-size: 14px; }
+    .booking-customer-name { margin: 5px 0 0; color: #64748B; font-size: 12px; }
+    .booking-status {
+        padding: 5px 9px; border-radius: 20px; background: #EFF6FF;
+        color: #1D4ED8; font-size: 9px; font-weight: 800; text-transform: uppercase;
+        white-space: nowrap;
+    }
+    .booking-status.status-pending { background: #FFF7ED; color: #C2410C; }
+    .booking-status.status-completed { background: #F0FDF4; color: #15803D; }
+    .booking-status.status-cancelled,
+    .booking-status.status-declined,
+    .booking-status.status-expired { background: #FEF2F2; color: #B91C1C; }
+    .booking-facts {
+        justify-content: flex-start; flex-wrap: wrap; gap: 12px 24px;
+        margin: 15px 0; padding: 13px 0; border-top: 1px solid #F1F5F9;
+        border-bottom: 1px solid #F1F5F9;
+    }
+    .booking-fact { min-width: 110px; }
+    .booking-fact small { display: block; margin-bottom: 4px; color: #64748B; font-size: 10px; }
+    .booking-fact strong { color: #172033; font-size: 12px; }
+    .booking-record-actions { flex-wrap: wrap; justify-content: flex-start; }
+    .booking-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .booking-action {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 34px; padding: 8px 11px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #0B2E59;
+        font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .booking-action:hover { border-color: #0D9488; background: #F0FDFA; }
+    .booking-action.primary { border-color: #0D9488; background: #0D9488; color: #fff; }
+    .booking-action.danger { border-color: #FECACA; color: #B91C1C; }
+    .booking-action.danger:hover { background: #FEF2F2; }
+    .booking-empty {
+        padding: 42px 20px; border: 1px dashed #CBD5E1; border-radius: 12px;
+        background: #fff; color: #64748B; text-align: center;
+    }
+    .booking-empty h3 { margin: 0 0 6px; color: #0B2E59; font-size: 15px; }
+    .booking-empty p { margin: 0; font-size: 12px; }
+    .booking-pagination {
+        display: flex; justify-content: center; gap: 8px; margin: 18px 0;
+    }
+    .booking-pagination a, .booking-pagination span {
+        padding: 8px 11px; border: 1px solid #E2E8F0; border-radius: 7px;
+        background: #fff; color: #0B2E59; font-size: 11px; text-decoration: none;
+    }
+    @media (max-width: 620px) {
+        .bookings-heading { flex-direction: column; }
+        .booking-record-heading { align-items: flex-start; }
+        .booking-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .booking-record-actions { align-items: flex-start; }
+        .booking-actions { width: 100%; }
+    }
+</style>
+
+<main class="bookings-workspace">
+    <header class="bookings-heading">
+        <div>
+            <h2>{% if is_history %}Booking History{% else %}My Bookings{% endif %}</h2>
+            <p>
+                {% if is_history %}
+                    Completed, cancelled, rejected, and expired bookings.
+                {% else %}
+                    Review and manage your customer bookings.
+                {% endif %}
+                {{ booking_count }} booking{{ booking_count|pluralize }}
+            </p>
+        </div>
+        <a
+            class="history-link{% if is_history %} active{% endif %}"
+            href="{% url 'accounts:provider:bookings' %}?status=history"
+            {% if is_history %}aria-current="page"{% endif %}
+        >View booking history <span>({{ history_count }})</span></a>
+    </header>
+
+    <nav class="booking-filters" aria-label="Filter bookings by status">
+        <a
+            class="booking-filter{% if not selected_status and not is_history %} active{% endif %}"
+            href="{% url 'accounts:provider:bookings' %}"
+            {% if not selected_status and not is_history %}aria-current="page"{% endif %}
+        >All <span class="booking-filter-count">{{ total_booking_count }}</span></a>
+        {% for filter in status_filters %}
+            <a
+                class="booking-filter{% if selected_status == filter.value %} active{% endif %}"
+                href="{% url 'accounts:provider:bookings' %}?status={{ filter.value }}"
+                {% if selected_status == filter.value %}aria-current="page"{% endif %}
+            >{{ filter.label }} <span class="booking-filter-count">{{ filter.count }}</span></a>
+        {% endfor %}
+    </nav>
+
+    <div class="booking-list" id="booking-history">
+        {% for booking in bookings %}
+            <article class="booking-record">
+                <header class="booking-record-heading">
+                    <div>
+                        <h3>Booking #{{ booking.id }} · {{ booking.service.name }}</h3>
+                        <p class="booking-customer-name">
+                            Customer: {{ booking.customer.full_name|default:booking.customer.user.username }}
+                        </p>
+                    </div>
+                    <span class="booking-status status-{{ booking.status }}">
+                        {% if booking.status == "declined" %}Rejected{% else %}{{ booking.get_status_display }}{% endif %}
+                    </span>
+                </header>
+
+                <div class="booking-facts">
+                    <div class="booking-fact">
+                        <small>Date and time</small>
+                        <strong>{{ booking.booking_date|date:"M j, Y" }} · {{ booking.booking_time|time:"g:i A" }}</strong>
+                    </div>
+                    <div class="booking-fact">
+                        <small>Duration</small>
+                        <strong>{% if booking.service_duration_minutes %}{{ booking.service_duration_minutes }} min{% else %}Not recorded{% endif %}</strong>
+                    </div>
+                    <div class="booking-fact">
+                        <small>Amount</small>
+                        <strong>
+                            {% if booking.final_price %}
+                                Rs. {{ booking.final_price|floatformat:2 }}
+                            {% elif booking.pending_offer_amount %}
+                                Rs. {{ booking.pending_offer_amount|floatformat:2 }} (offered)
+                            {% else %}
+                                Not finalized
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div class="booking-fact">
+                        <small>Payment</small>
+                        <strong>
+                            {% if booking.payment %}
+                                {{ booking.payment.get_payment_status_display }}
+                            {% else %}
+                                Not initiated
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                <footer class="booking-record-actions">
+                    <a class="booking-action" href="{% url 'accounts:provider:booking_details' booking.id %}">View details</a>
+                    <a class="booking-action" href="{% url 'accounts:provider:messages' %}?booking_id={{ booking.id }}">Open conversation</a>
+                    {% include "accounts/provider/_booking_actions.html" with booking=booking %}
+                </footer>
+            </article>
+        {% empty %}
+            <div class="booking-empty">
+                <h3>{% if is_history %}No booking history{% elif selected_status %}No {{ selected_status|cut:"_" }} bookings{% else %}No bookings yet{% endif %}</h3>
+                <p>Bookings for your provider account will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="booking-pagination" aria-label="Booking pages">
+            {% if page_obj.has_previous %}
+                <a href="{{ filter_query }}{% if filter_query %}&amp;{% else %}?{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="{{ filter_query }}{% if filter_query %}&amp;{% else %}?{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</main>
+{% endblock %}

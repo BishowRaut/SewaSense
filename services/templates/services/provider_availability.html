@@ -1,378 +1,301 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "accounts/provider/base.html" %}
+{% block title %}Availability | SewaSense{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block extra_head %}
+<style>
+    .availability-workspace { max-width: 1180px; margin: 0 auto; }
+    .availability-heading { margin: 0 0 18px; }
+    .availability-heading h2 { margin: 0 0 6px; color: #0B2E59; font-size: 22px; }
+    .availability-heading p { margin: 0; color: #64748B; font-size: 13px; }
+    .availability-card {
+        margin-bottom: 18px; padding: 22px; border: 1px solid #E2E8F0;
+        border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.05);
+    }
+    .availability-card h3 { margin: 0 0 6px; color: #0B2E59; font-size: 15px; }
+    .section-help { margin: 0 0 18px; color: #64748B; font-size: 12px; line-height: 1.5; }
+    .schedule-tools {
+        display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px;
+        margin-bottom: 14px; padding: 13px; border: 1px solid #CCFBF1;
+        border-radius: 9px; background: #F0FDFA;
+    }
+    .schedule-tools label, .blocked-date-form label {
+        display: grid; gap: 5px; color: #475569; font-size: 10px; font-weight: 700;
+    }
+    .schedule-tools select, .blocked-date-form input {
+        min-height: 36px; padding: 7px 9px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #172033;
+    }
+    .tool-button, .save-button, .block-button, .remove-block-button {
+        min-height: 36px; padding: 8px 12px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #0B2E59;
+        font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tool-button:hover, .remove-block-button:hover { border-color: #0D9488; background: #F0FDFA; }
+    .copy-status { flex-basis: 100%; min-height: 14px; color: #0F766E; font-size: 11px; }
+    .schedule-row {
+        display: grid; grid-template-columns: 125px repeat(4, minmax(95px, 1fr)) auto;
+        align-items: end; gap: 12px; padding: 15px 0;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    .schedule-row:last-of-type { border-bottom: 0; }
+    .day-name { display: grid; gap: 10px; align-self: center; color: #172033; font-size: 13px; font-weight: 700; }
+    .time-group { min-width: 0; }
+    .time-group label { display: block; margin-bottom: 5px; color: #64748B; font-size: 10px; }
+    .time-input {
+        width: 100%; min-height: 38px; padding: 7px 8px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #172033;
+    }
+    .time-input:focus { outline: 2px solid #99F6E4; border-color: #0D9488; }
+    .availability-toggle { display: flex; align-items: center; gap: 7px; color: #475569; font-size: 11px; white-space: nowrap; }
+    .availability-toggle input { width: 16px; height: 16px; accent-color: #0D9488; }
+    .availability-tip {
+        margin-top: 14px; padding: 12px 14px; border: 1px solid #CCFBF1;
+        border-radius: 8px; background: #F0FDFA; color: #0F766E;
+        font-size: 11px; line-height: 1.55;
+    }
+    .availability-actions { display: flex; justify-content: flex-end; margin-top: 17px; }
+    .save-button, .block-button { border-color: #0D9488; background: #0D9488; color: #fff; }
+    .save-button:hover, .block-button:hover { background: #0F766E; }
+    .blocked-date-form {
+        display: grid; grid-template-columns: minmax(170px, 240px) minmax(180px, 1fr) auto;
+        align-items: end; gap: 12px; margin-bottom: 15px;
+    }
+    .blocked-date-form input { width: 100%; }
+    .blocked-date-list { display: grid; gap: 8px; }
+    .blocked-date-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 12px; border: 1px solid #E2E8F0; border-radius: 8px; background: #F8FAFC;
+    }
+    .blocked-date-item strong { display: block; color: #172033; font-size: 12px; }
+    .blocked-date-item small { display: block; margin-top: 4px; color: #64748B; font-size: 10px; }
+    .remove-block-button { color: #B91C1C; }
+    .availability-empty { padding: 18px; border: 1px dashed #CBD5E1; border-radius: 8px; color: #64748B; font-size: 12px; text-align: center; }
+    .error-box { margin-bottom: 14px; padding: 13px 15px; border: 1px solid #FECACA; border-radius: 8px; background: #FEF2F2; color: #991B1B; font-size: 12px; }
+    .error-box ul { margin: 0; padding-left: 18px; }
+    @media (max-width: 900px) {
+        .schedule-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+        .day-name, .availability-toggle { grid-column: 1 / -1; }
+        .day-name { display: flex; justify-content: space-between; align-items: center; }
+    }
+    @media (max-width: 560px) {
+        .availability-card { padding: 16px; }
+        .schedule-row { grid-template-columns: 1fr; }
+        .day-name, .availability-toggle { grid-column: auto; }
+        .day-name { align-items: flex-start; flex-direction: column; }
+        .blocked-date-form { grid-template-columns: 1fr; }
+        .blocked-date-form button { width: 100%; }
+        .availability-actions .save-button { width: 100%; }
+        .blocked-date-item { align-items: flex-start; }
+    }
+</style>
+{% endblock %}
 
-    <title>Availability | SewaSense</title>
+{% block content %}
+<main class="availability-workspace">
+    <header class="availability-heading">
+        <h2>Weekly Working Hours</h2>
+        <p>Choose the days and hours customers can book. Service duration and preparation time are included when slots are generated.</p>
+    </header>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    {% if errors %}
+        <div class="error-box" role="alert">
+            <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #F8FAFC;
-            color: #172033;
-        }
+    <section class="availability-card" aria-labelledby="weekly-hours-title">
+        <h3 id="weekly-hours-title">Weekly schedule</h3>
+        <p class="section-help">Set opening and closing times and, if needed, one break period per day. Schedule copies are applied in this form; save to persist them.</p>
 
-        .navbar {
-            height: 70px;
-            background: #FFFFFF;
-            border-bottom: 1px solid #E2E8F0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 8%;
-        }
-
-        .logo {
-            color: #0B2E59;
-            font-size: 24px;
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .logo span {
-            color: #009688;
-        }
-
-        .nav-link {
-            color: #64748B;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .nav-link:hover {
-            color: #009688;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 45px auto;
-            padding: 0 20px;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #009688;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .back-link:hover {
-            color: #00796B;
-        }
-
-        .page-header {
-            margin-bottom: 28px;
-        }
-
-        .page-header h1 {
-            color: #0B2E59;
-            font-size: 30px;
-            margin-bottom: 8px;
-        }
-
-        .page-header p {
-            color: #64748B;
-            font-size: 15px;
-        }
-
-        .card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 14px;
-            padding: 28px;
-            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
-        }
-
-        .schedule-row {
-            display: grid;
-            grid-template-columns: 130px 1fr 1fr 120px;
-            align-items: center;
-            gap: 16px;
-            padding: 18px 0;
-            border-bottom: 1px solid #E2E8F0;
-        }
-
-        .schedule-row:last-child {
-            border-bottom: none;
-        }
-
-        .day-name {
-            font-size: 15px;
-            font-weight: 600;
-            color: #172033;
-        }
-
-        .time-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 12px;
-            color: #64748B;
-        }
-
-        .time-input {
-            width: 100%;
-            height: 42px;
-            padding: 0 10px;
-            border: 1px solid #CBD5E1;
-            border-radius: 7px;
-            background: #FFFFFF;
-            color: #172033;
-            font-size: 14px;
-        }
-
-        .time-input:focus {
-            outline: none;
-            border-color: #009688;
-            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.10);
-        }
-
-        .availability-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: #64748B;
-            cursor: pointer;
-        }
-
-        .availability-toggle input {
-            width: 17px;
-            height: 17px;
-            accent-color: #009688;
-            cursor: pointer;
-        }
-
-        .info-box {
-            margin-top: 24px;
-            padding: 15px 16px;
-            background: #F0FDFA;
-            border: 1px solid #CCFBF1;
-            border-radius: 9px;
-            color: #0F766E;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 25px;
-        }
-
-        .save-button {
-            border: none;
-            background: #009688;
-            color: #FFFFFF;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .save-button:hover {
-            background: #00796B;
-        }
-
-        @media (max-width: 750px) {
-
-            .schedule-row {
-                grid-template-columns: 1fr 1fr;
-                gap: 14px;
-            }
-
-            .day-name {
-                grid-column: 1 / -1;
-            }
-
-            .availability-toggle {
-                grid-column: 1 / -1;
-            }
-        }
-
-        @media (max-width: 500px) {
-
-            .navbar {
-                padding: 0 20px;
-            }
-
-            .container {
-                margin: 30px auto;
-            }
-
-            .card {
-                padding: 20px;
-            }
-
-            .schedule-row {
-                grid-template-columns: 1fr;
-            }
-
-            .day-name {
-                grid-column: auto;
-            }
-
-            .availability-toggle {
-                grid-column: auto;
-            }
-
-            .page-header h1 {
-                font-size: 26px;
-            }
-
-            .actions {
-                justify-content: stretch;
-            }
-
-            .save-button {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <nav class="navbar">
-
-        <a href="{% url 'home' %}" class="logo">
-            Sewa<span>Sense</span>
-        </a>
-
-        <a href="{% url 'provider_dashboard' %}" class="nav-link">
-            ← Provider Dashboard
-        </a>
-
-    </nav>
-
-
-    <main class="container">
-
-        <a href="{% url 'provider_dashboard' %}" class="back-link">
-            ← Back to Dashboard
-        </a>
-
-
-        <div class="page-header">
-
-            <h1>Manage Availability</h1>
-
-            <p>
-                Set the days and hours when customers can request your services.
-            </p>
-
+        <div class="schedule-tools" aria-label="Copy schedule tools">
+            <label for="scheduleSourceDay">
+                Copy schedule from
+                <select id="scheduleSourceDay">
+                    {% for day_number, day_name in days %}
+                        <option value="{{ day_number }}">{{ day_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="scheduleTargetDay">
+                Copy to day
+                <select id="scheduleTargetDay">
+                    {% for day_number, day_name in days %}
+                        <option value="{{ day_number }}">{{ day_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="tool-button" id="copyScheduleButton" type="button">Copy schedule</button>
+            <button class="tool-button" id="applyWeekdaysButton" type="button">Apply to weekdays</button>
+            <span class="copy-status" id="copyScheduleStatus" role="status" aria-live="polite"></span>
         </div>
 
-
-        <div class="card">
-
-            <form method="POST">
-
-                {% csrf_token %}
-
-                {% for day in schedule %}
-
-                    {% with availability=day.availability %}
-
-                        <div class="schedule-row">
-
-                            <div class="day-name">
-                                {{ day.day_name }}
-                            </div>
-
-
-                            <div class="time-group">
-
-                                <label for="start_time_{{ day.day_number }}">
-                                    Start Time
-                                </label>
-
-                                <input
-                                    type="time"
-                                    id="start_time_{{ day.day_number }}"
-                                    name="start_time_{{ day.day_number }}"
-                                    class="time-input"
-                                    value="{% if availability %}{{ availability.start_time|time:'H:i' }}{% endif %}"
-                                >
-
-                            </div>
-
-
-                            <div class="time-group">
-
-                                <label for="end_time_{{ day.day_number }}">
-                                    End Time
-                                </label>
-
-                                <input
-                                    type="time"
-                                    id="end_time_{{ day.day_number }}"
-                                    name="end_time_{{ day.day_number }}"
-                                    class="time-input"
-                                    value="{% if availability %}{{ availability.end_time|time:'H:i' }}{% endif %}"
-                                >
-
-                            </div>
-
-
-                            <label class="availability-toggle">
-
-                                <input
-                                    type="checkbox"
-                                    name="is_available_{{ day.day_number }}"
-                                    {% if availability and availability.is_available %}
-                                        checked
-                                    {% endif %}
-                                >
-
-                                Available
-
-                            </label>
-
-                        </div>
-
-                    {% endwith %}
-
-                {% endfor %}
-
-
-                <div class="info-box">
-
-                    <strong>Tip:</strong>
-                    Enable a day and set its start and end time.
-                    Disable a day when you do not want to receive service requests.
-
+        <form method="post" id="weeklyAvailabilityForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_weekly">
+            {% for day in schedule %}
+                <div class="schedule-row" data-day-number="{{ day.day_number }}">
+                    <div class="day-name">
+                        <span>{{ day.day_name }}</span>
+                        <label class="availability-toggle">
+                            <input
+                                type="checkbox"
+                                name="is_available_{{ day.day_number }}"
+                                {% if day.is_available %}checked{% endif %}
+                            >
+                            Available
+                        </label>
+                    </div>
+                    <div class="time-group">
+                        <label for="start_time_{{ day.day_number }}">Start time</label>
+                        <input
+                            class="time-input"
+                            type="time"
+                            step="60"
+                            id="start_time_{{ day.day_number }}"
+                            name="start_time_{{ day.day_number }}"
+                            value="{{ day.start_time }}"
+                        >
+                    </div>
+                    <div class="time-group">
+                        <label for="end_time_{{ day.day_number }}">Closing time</label>
+                        <input
+                            class="time-input"
+                            type="time"
+                            step="60"
+                            id="end_time_{{ day.day_number }}"
+                            name="end_time_{{ day.day_number }}"
+                            value="{{ day.end_time }}"
+                        >
+                    </div>
+                    <div class="time-group">
+                        <label for="break_start_time_{{ day.day_number }}">Break starts (optional)</label>
+                        <input
+                            class="time-input"
+                            type="time"
+                            step="60"
+                            id="break_start_time_{{ day.day_number }}"
+                            name="break_start_time_{{ day.day_number }}"
+                            value="{{ day.break_start_time }}"
+                        >
+                    </div>
+                    <div class="time-group">
+                        <label for="break_end_time_{{ day.day_number }}">Break ends (optional)</label>
+                        <input
+                            class="time-input"
+                            type="time"
+                            step="60"
+                            id="break_end_time_{{ day.day_number }}"
+                            name="break_end_time_{{ day.day_number }}"
+                            value="{{ day.break_end_time }}"
+                        >
+                    </div>
                 </div>
+            {% endfor %}
+            <div class="availability-tip">
+                Breaks are excluded from bookable slots. A booking, including its service duration and preparation buffer, must fit entirely within working hours and cannot overlap a break or another booking.
+            </div>
+            <div class="availability-actions">
+                <button class="save-button" type="submit">Save weekly schedule</button>
+            </div>
+        </form>
+    </section>
 
+    <section class="availability-card" aria-labelledby="blocked-dates-title">
+        <h3 id="blocked-dates-title">Holidays and unavailable dates</h3>
+        <p class="section-help">Block a specific date for a holiday or temporary unavailability. Existing bookings are not changed.</p>
+        <form method="post" class="blocked-date-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_block">
+            <label for="blocked_date">
+                Date
+                <input
+                    id="blocked_date"
+                    name="blocked_date"
+                    type="date"
+                    min="{{ today }}"
+                    value="{{ blocked_date_value }}"
+                    required
+                >
+            </label>
+            <label for="blocked_reason">
+                Reason (optional)
+                <input
+                    id="blocked_reason"
+                    name="reason"
+                    type="text"
+                    maxlength="120"
+                    value="{{ blocked_reason_value }}"
+                    placeholder="Holiday, leave, or other reason"
+                >
+            </label>
+            <button class="block-button" type="submit">Block date</button>
+        </form>
 
-                <div class="actions">
-
-                    <button
-                        type="submit"
-                        class="save-button"
+        <div class="blocked-date-list">
+            {% for blocked_date in blocked_dates %}
+                <article class="blocked-date-item">
+                    <div>
+                        <strong>{{ blocked_date.date|date:"l, M j, Y" }}</strong>
+                        <small>{{ blocked_date.reason|default:"Unavailable for new bookings" }}</small>
+                    </div>
+                    <form
+                        method="post"
+                        onsubmit="return confirm('Remove this date block? Weekly hours will apply again.');"
                     >
-                        Save Availability
-                    </button>
-
-                </div>
-
-            </form>
-
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove_block">
+                        <input type="hidden" name="blocked_date_id" value="{{ blocked_date.id }}">
+                        <button class="remove-block-button" type="submit">Remove block</button>
+                    </form>
+                </article>
+            {% empty %}
+                <div class="availability-empty">No holidays or unavailable dates are scheduled.</div>
+            {% endfor %}
         </div>
+    </section>
+</main>
+{% endblock %}
 
-    </main>
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sourceSelect = document.getElementById("scheduleSourceDay");
+    const targetSelect = document.getElementById("scheduleTargetDay");
+    const status = document.getElementById("copyScheduleStatus");
 
-</body>
+    function copyDay(sourceDay, targetDay) {
+        if (sourceDay === targetDay) {
+            return;
+        }
+        ["start_time", "end_time", "break_start_time", "break_end_time"].forEach(function (field) {
+            const source = document.querySelector(
+                '[name="' + field + "_" + sourceDay + '"]'
+            );
+            const target = document.querySelector(
+                '[name="' + field + "_" + targetDay + '"]'
+            );
+            target.value = source.value;
+        });
+        document.querySelector(
+            '[name="is_available_' + targetDay + '"]'
+        ).checked = document.querySelector(
+            '[name="is_available_' + sourceDay + '"]'
+        ).checked;
+    }
 
-</html>
+    document.getElementById("copyScheduleButton").addEventListener("click", function () {
+        copyDay(sourceSelect.value, targetSelect.value);
+        status.textContent = sourceSelect.value === targetSelect.value
+            ? "Choose two different days to copy a schedule."
+            : "Schedule copied. Save the weekly schedule to apply the change.";
+    });
+
+    document.getElementById("applyWeekdaysButton").addEventListener("click", function () {
+        for (let day = 0; day < 5; day += 1) {
+            copyDay(sourceSelect.value, String(day));
+        }
+        status.textContent = "Schedule applied to Monday through Friday. Save the weekly schedule to apply the change.";
+    });
+});
+</script>
+{% endblock %}

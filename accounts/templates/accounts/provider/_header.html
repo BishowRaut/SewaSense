@@ -1,0 +1,67 @@
+<header class="topbar">
+    <div class="topbar-left">
+        <button
+            class="sidebar-toggle"
+            id="providerSidebarToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-controls="providerSidebar"
+            aria-expanded="false"
+        >☰</button>
+        <a class="header-brand" href="{% url 'accounts:provider:dashboard' %}">
+            Sewa<span>Sense</span>
+        </a>
+        <div class="topbar-title">
+            <h1>{{ page_title|default:"Provider Dashboard" }}</h1>
+            {% if header_subtitle %}<p>{{ header_subtitle }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        {% if show_search %}
+            <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <span class="sr-only">Search bookings</span>
+                <input
+                    type="search"
+                    id="globalSearch"
+                    placeholder="Search bookings..."
+                    aria-label="Search bookings"
+                >
+            </label>
+        {% endif %}
+        <a
+            class="topbar-icon"
+            href="{% url 'accounts:provider:notifications' %}"
+            aria-label="Notifications"
+            title="Notifications"
+        >&#128276;</a>
+        <a
+            class="topbar-icon"
+            href="{% url 'accounts:provider:messages' %}"
+            aria-label="Messages"
+            title="Messages"
+        >✉</a>
+        <details class="topbar-profile-menu">
+            <summary class="topbar-profile">
+                <span class="topbar-avatar">
+                    {% if request.user.profile.profile_photo %}
+                        <img src="{{ request.user.profile.profile_photo.url }}" alt="">
+                    {% else %}
+                        {{ request.user.profile.full_name|default:request.user.username|first|upper }}
+                    {% endif %}
+                </span>
+                <span>
+                    <strong>{{ request.user.profile.full_name|default:request.user.username }}</strong>
+                    <small>Provider account</small>
+                </span>
+                <span aria-hidden="true">⌄</span>
+            </summary>
+            <div class="profile-dropdown">
+                <a href="{% url 'accounts:provider:profile' %}">My Profile</a>
+                <a href="{% url 'accounts:provider:settings' %}">Settings</a>
+                <a href="{% url 'accounts:public:logout' %}">Logout</a>
+            </div>
+        </details>
+    </div>
+</header>

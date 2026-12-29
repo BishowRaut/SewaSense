@@ -102,7 +102,7 @@
 </style>
 
 <main class="booking-page">
-    <a href="{% url 'customer_dashboard' %}" class="back-link">
+    <a href="{% url 'accounts:customer:dashboard' %}" class="back-link">
         &larr; Back to Dashboard
     </a>
 
@@ -115,6 +115,23 @@
         <span class="booking-status">
             {{ booking.get_status_display }}
         </span>
+
+        <p>
+            <a
+                class="primary-button"
+                href="{% url 'accounts:customer:messages' %}?booking_id={{ booking.id }}"
+            >
+                Message provider
+            </a>
+        </p>
+
+        {% if booking.status == "completed" %}
+            <p>
+                <a class="primary-button" href="{% url 'accounts:customer:reviews:booking_review' booking.id %}">
+                    Review provider
+                </a>
+            </p>
+        {% endif %}
 
         <div class="details-grid">
             <div class="detail-item">

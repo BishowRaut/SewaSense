@@ -212,7 +212,7 @@
 
     <nav class="navbar">
 
-        <a href="{% url 'home' %}" class="logo">
+        <a href="{% url 'accounts:public:home' %}" class="logo">
             Sewa<span>Sense</span>
         </a>
 
@@ -220,7 +220,7 @@
         <div class="nav-links">
 
             <a
-                href="{% url 'home' %}"
+                href="{% url 'accounts:public:home' %}"
                 class="nav-link"
             >
                 Home
@@ -232,7 +232,7 @@
                 {% if user.is_staff %}
 
                     <a
-                        href="{% url 'admin_dashboard' %}"
+                        href="{% url 'accounts:admin_dashboard:dashboard' %}"
                         class="nav-link"
                     >
                         Dashboard
@@ -241,16 +241,23 @@
                 {% elif user.profile.role == 'customer' %}
 
                     <a
-                        href="{% url 'customer_dashboard' %}"
+                        href="{% url 'accounts:customer:dashboard' %}"
                         class="nav-link"
                     >
                         Dashboard
                     </a>
 
+                    <a
+                        href="{% url 'accounts:customer:messages' %}"
+                        class="nav-link"
+                    >
+                        Messages
+                    </a>
+
                 {% elif user.profile.role == 'provider' %}
 
                     <a
-                        href="{% url 'provider_dashboard' %}"
+                        href="{% url 'accounts:provider:dashboard' %}"
                         class="nav-link"
                     >
                         Dashboard
@@ -261,14 +268,14 @@
             {% else %}
 
                 <a
-                    href="{% url 'login' %}"
+                    href="{% url 'accounts:public:login' %}"
                     class="nav-link"
                 >
                     Login
                 </a>
 
                 <a
-                    href="{% url 'register' %}"
+                    href="{% url 'accounts:public:register' %}"
                     class="nav-link"
                 >
                     Register

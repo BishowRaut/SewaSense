@@ -21,19 +21,19 @@ class Booking(models.Model):
 
     customer = models.ForeignKey(
         'accounts.Profile',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='customer_bookings'
     )
 
     provider = models.ForeignKey(
         'accounts.Profile',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='provider_bookings'
     )
 
     service = models.ForeignKey(
         'services.Service',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='bookings'
     )
 
@@ -160,6 +160,8 @@ class Message(models.Model):
 
     message = models.TextField()
 
+    is_read = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -172,7 +174,10 @@ class Notification(models.Model):
         ('booking', 'Booking'),
         ('urgent', 'Urgent Service'),
         ('payment', 'Payment'),
+        ('review', 'Review'),
+        ('account', 'Account'),
         ('offer', 'Price Offer'),
+        ('message', 'Message'),
         ('status', 'Booking Status'),
         ('system', 'System'),
     ]
@@ -224,7 +229,7 @@ class Payment(models.Model):
 
     booking = models.OneToOneField(
         Booking,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='payment'
     )
 

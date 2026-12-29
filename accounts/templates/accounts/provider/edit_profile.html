@@ -1,0 +1,246 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Edit Provider Profile | SewaSense{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+    .edit-profile { max-width: 900px; margin: 0 auto; }
+    .edit-profile-heading { margin-bottom: 16px; }
+    .edit-profile-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 21px; }
+    .edit-profile-heading p { margin: 0; color: #64748B; font-size: 12px; }
+    .profile-form {
+        padding: 22px; background: #fff; border: 1px solid #E2E8F0;
+        border-radius: 13px; box-shadow: 0 4px 14px rgba(11,46,89,.05);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .form-field { display: grid; align-content: start; gap: 6px; }
+    .form-field.full-width { grid-column: 1 / -1; }
+    .form-field label { color: #334155; font-size: 11px; font-weight: 700; }
+    .form-field input, .form-field textarea {
+        width: 100%; min-height: 39px; padding: 9px 10px;
+        border: 1px solid #CBD5E1; border-radius: 7px; color: #172033;
+        font: inherit; font-size: 12px;
+    }
+    .form-field textarea { min-height: 90px; resize: vertical; }
+    .form-help { color: #64748B; font-size: 10px; line-height: 1.45; }
+    .field-errors, .form-errors { color: #B91C1C; font-size: 10px; }
+    .field-errors ul, .form-errors ul { margin: 4px 0 0; padding-left: 17px; }
+    .profile-current-email { padding: 11px 12px; border: 1px solid #E2E8F0; border-radius: 8px; background: #F8FAFC; color: #475569; font-size: 12px; }
+    .map-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0; }
+    .map-tools button { min-height: 35px; padding: 7px 11px; border: 1px solid #0D9488; border-radius: 7px; background: #fff; color: #0F766E; font-size: 10px; font-weight: 700; cursor: pointer; }
+    #providerLocationMap { width: 100%; height: 310px; border: 1px solid #CBD5E1; border-radius: 9px; }
+    #providerLocationStatus { min-height: 16px; margin-top: 7px; color: #64748B; font-size: 10px; }
+    .availability-options { display: flex; flex-wrap: wrap; gap: 17px; margin-top: 16px; }
+    .availability-options label { display: flex; align-items: center; gap: 7px; color: #334155; font-size: 11px; }
+    .availability-options input { accent-color: #0D9488; }
+    .profile-actions { display: flex; gap: 9px; margin-top: 18px; }
+    @media (max-width: 620px) {
+        .profile-form { padding: 16px; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-field.full-width { grid-column: auto; }
+        #providerLocationMap { height: 260px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="edit-profile">
+    <header class="edit-profile-heading">
+        <h2>Edit provider profile</h2>
+        <p>Update your public business information, contact details, service location, and availability.</p>
+    </header>
+
+    <form class="profile-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                {{ form.full_name }}
+                {{ form.full_name.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.business_name.id_for_label }}">Business/provider name</label>
+                {{ form.business_name }}
+                {{ form.business_name.errors }}
+            </div>
+            <div class="form-field">
+                <label>Email</label>
+                <div class="profile-current-email">{{ request.user.email|default:"No email set" }} · <a href="{% url 'accounts:provider:settings' %}">Change securely in Settings</a></div>
+            </div>
+            <div class="form-field">
+                <label for="{{ form.phone.id_for_label }}">Phone number</label>
+                {{ form.phone }}
+                <span class="form-help">Optional; if provided, use 10 digits.</span>
+                {{ form.phone.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.experience_years.id_for_label }}">Years of experience</label>
+                {{ form.experience_years }}
+                {{ form.experience_years.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.profile_photo.id_for_label }}">Profile image</label>
+                {{ form.profile_photo }}
+                {{ form.profile_photo.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.city.id_for_label }}">City</label>
+                {{ form.city }}
+                {{ form.city.errors }}
+            </div>
+            <div class="form-field full-width">
+                <label for="{{ form.professional_description.id_for_label }}">Professional description</label>
+                {{ form.professional_description }}
+                {{ form.professional_description.errors }}
+            </div>
+            <div class="form-field full-width">
+                <label for="{{ form.skills.id_for_label }}">Skills</label>
+                {{ form.skills }}
+                <span class="form-help">List your skills separated by commas or new lines.</span>
+                {{ form.skills.errors }}
+            </div>
+            <div class="form-field full-width">
+                <label for="{{ form.address.id_for_label }}">Business/service address</label>
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+            <div class="form-field full-width">
+                <label>Service location</label>
+                <span class="form-help">Choose a point on the map or use your current location. Confirming a point saves its coordinates with your profile.</span>
+                <div class="map-tools">
+                    <button id="providerLocateButton" type="button">Use my current location</button>
+                    <button id="providerClearLocationButton" type="button">Clear map coordinates</button>
+                </div>
+                <div
+                    id="providerLocationMap"
+                    data-reverse-url="{{ location_reverse_url }}"
+                    data-latitude="{{ profile.latitude|default:'' }}"
+                    data-longitude="{{ profile.longitude|default:'' }}"
+                    aria-label="Select provider service location"
+                ></div>
+                {{ form.latitude }}
+                {{ form.longitude }}
+                <div id="providerLocationStatus" role="status" aria-live="polite"></div>
+                {{ form.latitude.errors }}
+                {{ form.longitude.errors }}
+            </div>
+        </div>
+        <div class="availability-options">
+            <label>{{ form.is_online }} Available for new bookings</label>
+            <label>{{ form.urgent_service_enabled }} Offer urgent services</label>
+        </div>
+        <div class="profile-actions">
+            <button class="primary-button" type="submit">Save profile</button>
+            <a class="secondary-button" href="{% url 'accounts:provider:profile' %}">Cancel</a>
+        </div>
+    </form>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const mapElement = document.getElementById("providerLocationMap");
+    const latitudeInput = document.getElementById("id_latitude");
+    const longitudeInput = document.getElementById("id_longitude");
+    const addressInput = document.getElementById("id_address");
+    const status = document.getElementById("providerLocationStatus");
+    if (!mapElement || !latitudeInput || !longitudeInput || typeof L === "undefined") {
+        if (status) {
+            status.textContent = "The map could not be loaded. You can still enter the address.";
+        }
+        return;
+    }
+
+    const savedLatitude = Number(mapElement.dataset.latitude);
+    const savedLongitude = Number(mapElement.dataset.longitude);
+    const hasSavedPoint = Number.isFinite(savedLatitude)
+        && Number.isFinite(savedLongitude)
+        && mapElement.dataset.latitude !== ""
+        && mapElement.dataset.longitude !== "";
+    const initialPoint = hasSavedPoint ? [savedLatitude, savedLongitude] : [27.7172, 85.3240];
+    const map = L.map(mapElement).setView(initialPoint, hasSavedPoint ? 15 : 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    let marker = hasSavedPoint ? L.marker(initialPoint).addTo(map) : null;
+    const reverseUrl = mapElement.dataset.reverseUrl;
+
+    async function setPoint(latitude, longitude, reverseLookup) {
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+            || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+            status.textContent = "Select valid map coordinates.";
+            return;
+        }
+        latitudeInput.value = latitude.toFixed(6);
+        longitudeInput.value = longitude.toFixed(6);
+        if (marker) {
+            marker.setLatLng([latitude, longitude]);
+        } else {
+            marker = L.marker([latitude, longitude]).addTo(map);
+        }
+        map.setView([latitude, longitude], 15);
+        status.textContent = "Location selected. Saving your profile will store these coordinates.";
+        if (reverseLookup) {
+            try {
+                const url = new URL(reverseUrl, window.location.href);
+                url.searchParams.set("lat", latitude.toFixed(6));
+                url.searchParams.set("lon", longitude.toFixed(6));
+                const response = await fetch(url, {
+                    headers: {"Accept": "application/json"},
+                    credentials: "same-origin"
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || "Could not look up the address.");
+                }
+                if (addressInput && result.address) {
+                    addressInput.value = result.address;
+                }
+                status.textContent = "Location and address selected. Save your profile to persist them.";
+            } catch (error) {
+                status.textContent = error.message || "Location selected; address lookup failed.";
+            }
+        }
+    }
+
+    map.on("click", function (event) {
+        setPoint(event.latlng.lat, event.latlng.lng, true);
+    });
+    document.getElementById("providerLocateButton").addEventListener("click", function () {
+        if (!navigator.geolocation) {
+            status.textContent = "Your browser does not support location access.";
+            return;
+        }
+        status.textContent = "Finding your location...";
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                setPoint(position.coords.latitude, position.coords.longitude, true);
+            },
+            function () {
+                status.textContent = "Location access failed. Select a point on the map instead.";
+            },
+            {enableHighAccuracy: true, timeout: 10000}
+        );
+    });
+    document.getElementById("providerClearLocationButton").addEventListener("click", function () {
+        latitudeInput.value = "";
+        longitudeInput.value = "";
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+        status.textContent = "Map coordinates cleared. Your address text is unchanged.";
+    });
+    if (hasSavedPoint) {
+        status.textContent = "Saved service location. Select another map point to update it.";
+    }
+});
+</script>
+{% endblock %}

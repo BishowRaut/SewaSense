@@ -458,7 +458,7 @@
 
         <div class="nav-container">
 
-            <a href="{% url 'home' %}" class="logo">
+            <a href="{% url 'accounts:public:home' %}" class="logo">
 
                 <div class="logo-icon">S</div>
 
@@ -467,7 +467,7 @@
             </a>
 
 
-            <a href="{% url 'home' %}" class="back-home">
+            <a href="{% url 'accounts:public:home' %}" class="back-home">
                 ← Back to Home
             </a>
 
@@ -831,7 +831,7 @@
 
                 Already have an account?
 
-                <a href="{% url 'login' %}">
+                <a href="{% url 'accounts:public:login' %}">
                     Login
                 </a>
 
@@ -1471,7 +1471,7 @@
                 setTimeout(function () {
 
                     fetch(
-                        "{% url 'check_phone_availability' %}?phone=" +
+                        "{% url 'accounts:public:check_phone_availability' %}?phone=" +
                         encodeURIComponent(value)
                     )
 

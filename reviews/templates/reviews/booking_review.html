@@ -1,0 +1,52 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Review {{ booking.service.name }} | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .review-form-page { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+    .review-panel {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(11, 46, 89, .06); padding: 28px;
+    }
+    .review-panel h1 { color: #0B2E59; margin: 0 0 8px; }
+    .review-panel p { color: #64748B; }
+    .review-field { margin-top: 20px; }
+    .review-field label { display: block; color: #0B2E59; font-weight: 600; margin-bottom: 8px; }
+    .review-field input, .review-field select, .review-field textarea {
+        width: 100%; border: 1px solid #CBD5E1; border-radius: 8px;
+        padding: 11px 12px; font: inherit;
+    }
+    .review-errors { color: #B91C1C; margin-top: 6px; }
+    .review-actions { display: flex; gap: 12px; margin-top: 24px; }
+    @media (max-width: 600px) {
+        .review-form-page { padding: 24px 16px; }
+        .review-panel { padding: 20px; }
+    }
+</style>
+
+<main class="review-form-page">
+    <section class="review-panel">
+        <h1>Review {{ booking.service.name }}</h1>
+        <p>
+            Provider: {{ booking.provider.full_name|default:booking.provider.user.username }}
+            &middot; Booking #{{ booking.id }}
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="review-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="review-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="review-errors">{{ form.non_field_errors }}</div>
+            <div class="review-actions">
+                <button class="primary-button" type="submit">Save review</button>
+                <a class="secondary-button" href="{% url 'accounts:customer:reviews:my_reviews' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

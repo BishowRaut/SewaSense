@@ -60,6 +60,9 @@ class BookingAdmin(admin.ModelAdmin):
         '-created_at',
     )
 
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(PriceOffer)
 class PriceOfferAdmin(admin.ModelAdmin):
@@ -96,6 +99,7 @@ class MessageAdmin(admin.ModelAdmin):
         'sender',
         'receiver',
         'message',
+        'is_read',
         'created_at',
     )
 
@@ -164,3 +168,6 @@ class PaymentAdmin(admin.ModelAdmin):
     ordering = (
         '-created_at',
     )
+
+    def has_delete_permission(self, request, obj=None):
+        return False

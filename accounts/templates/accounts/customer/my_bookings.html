@@ -563,7 +563,7 @@
             <p>Manage your service requests and payment status.</p>
         </div>
 
-        <a href="{% url 'customer_dashboard' %}"
+        <a href="{% url 'accounts:customer:dashboard' %}"
            class="button button-outline">
             ← Back to Dashboard
         </a>
@@ -745,13 +745,20 @@
                         <div class="action-buttons">
 
                             <a
-                                href="{% url 'customer_booking_details' booking.id %}"
+                                href="{% url 'accounts:customer:booking_details' booking.id %}"
                                 class="button button-outline"
                             >
                                 View Details →
                             </a>
 
                             {% if booking.status == 'completed' %}
+
+                                <a
+                                    href="{% url 'accounts:customer:reviews:booking_review' booking.id %}"
+                                    class="button button-outline"
+                                >
+                                    Review Provider
+                                </a>
 
                                 {% if booking.payment.payment_status == 'successful' %}
 
@@ -762,7 +769,7 @@
                                 {% elif booking.payment.payment_status == 'pending' %}
 
                                     <a
-                                        href="{% url 'payment_page' booking.id %}"
+                                        href="{% url 'payments:payment_page' booking.id %}"
                                         class="button"
                                     >
                                         Pay Now
@@ -771,7 +778,7 @@
                                 {% elif booking.payment.payment_status == 'failed' %}
 
                                     <a
-                                        href="{% url 'payment_page' booking.id %}"
+                                        href="{% url 'payments:payment_page' booking.id %}"
                                         class="button"
                                     >
                                         Retry Payment
@@ -786,7 +793,7 @@
                                 {% else %}
 
                                     <a
-                                        href="{% url 'payment_page' booking.id %}"
+                                        href="{% url 'payments:payment_page' booking.id %}"
                                         class="button"
                                     >
                                         Pay Now
@@ -827,7 +834,7 @@
                 Explore available services to get started.
             </p>
 
-            <a href="{% url 'service_list' %}" class="button">
+            <a href="{% url 'services:list' %}" class="button">
                 Explore Services →
             </a>
         </section>

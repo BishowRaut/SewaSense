@@ -102,6 +102,7 @@
 
         .main-content {
             flex: 1;
+
             display: flex;
             justify-content: center;
             align-items: center;
@@ -448,7 +449,7 @@
         <!-- Header -->
         <header class="topbar">
             <a
-                href="{% url 'customer_dashboard' %}"
+                href="{% url 'accounts:customer:dashboard' %}"
                 class="brand"
                 aria-label="SewaSense customer dashboard"
             >
@@ -597,7 +598,7 @@
                     <div class="actions">
 
                         <a
-                            href="{% url 'customer_booking_details' booking.id %}"
+                            href="{% url 'accounts:customer:booking_details' booking.id %}"
                             class="button button-primary"
                         >
                             View Booking
@@ -605,7 +606,7 @@
                         </a>
 
                         <a
-                            href="{% url 'customer_dashboard' %}"
+                            href="{% url 'accounts:customer:dashboard' %}"
                             class="button button-secondary"
                         >
                             <span aria-hidden="true">←</span>

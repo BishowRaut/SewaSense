@@ -1,6 +1,12 @@
+from decimal import Decimal
+
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
+
+from services.models import ProviderService
 
 from .models import Profile
 
@@ -334,3 +340,157 @@ class RegistrationForm(forms.Form):
 
 
         return role
+
+
+class ProviderProfileForm(forms.ModelForm):
+    experience_years = forms.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=32767,
+    )
+    phone = forms.CharField(
+        required=False,
+        max_length=10,
+        validators=[
+            RegexValidator(
+                regex=r"^\d{10}$",
+                message="Phone number must contain exactly 10 digits.",
+            )
+        ],
+    )
+
+    class Meta:
+        model = Profile
+        fields = (
+            "full_name",
+            "business_name",
+            "professional_description",
+            "experience_years",
+            "skills",
+            "phone",
+            "address",
+            "city",
+            "latitude",
+            "longitude",
+            "profile_photo",
+            "is_online",
+            "urgent_service_enabled",
+        )
+        widgets = {
+            "professional_description": forms.Textarea(attrs={"rows": 4}),
+            "skills": forms.Textarea(attrs={"rows": 3}),
+            "latitude": forms.HiddenInput(),
+            "longitude": forms.HiddenInput(),
+            "profile_photo": forms.ClearableFileInput(
+                attrs={"accept": "image/*"}
+            ),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("experience_years") is None:
+            cleaned_data["experience_years"] = self.instance.experience_years or 0
+        phone = cleaned_data.get("phone")
+        if phone and Profile.objects.filter(phone=phone).exclude(
+            pk=self.instance.pk
+        ).exists():
+            self.add_error("phone", "This phone number is already registered.")
+
+        latitude = cleaned_data.get("latitude")
+        longitude = cleaned_data.get("longitude")
+        if (latitude is None) != (longitude is None):
+            raise ValidationError(
+                "Choose a location with both latitude and longitude."
+            )
+        if latitude is not None and not (
+            -90 <= latitude <= 90 and -180 <= longitude <= 180
+        ):
+            raise ValidationError("Enter valid location coordinates.")
+        return cleaned_data
+
+
+class ProviderNotificationPreferencesForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = (
+            "notify_bookings",
+            "notify_messages",
+            "notify_reviews",
+            "notify_payments",
+            "notify_account",
+        )
+
+
+class ProviderServicePricingForm(forms.ModelForm):
+    minimum_price = forms.DecimalField(
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={"class": "form-input", "min": "0.01", "step": "0.01"}
+        ),
+    )
+    starting_price = forms.DecimalField(
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={"class": "form-input", "min": "0.01", "step": "0.01"}
+        ),
+    )
+    maximum_price = forms.DecimalField(
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={"class": "form-input", "min": "0.01", "step": "0.01"}
+        ),
+    )
+    duration_minutes = forms.IntegerField(
+        min_value=1,
+        max_value=32767,
+        widget=forms.NumberInput(
+            attrs={"class": "form-input", "min": "1", "max": "32767"}
+        ),
+    )
+    preparation_buffer_minutes = forms.IntegerField(
+        min_value=0,
+        max_value=32767,
+        widget=forms.NumberInput(
+            attrs={"class": "form-input", "min": "0", "max": "32767"}
+        ),
+    )
+
+    class Meta:
+        model = ProviderService
+        fields = (
+            "minimum_price",
+            "starting_price",
+            "maximum_price",
+            "duration_minutes",
+            "preparation_buffer_minutes",
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        minimum_price = cleaned_data.get("minimum_price")
+        starting_price = cleaned_data.get("starting_price")
+        maximum_price = cleaned_data.get("maximum_price")
+
+        if (
+            minimum_price is not None
+            and starting_price is not None
+            and maximum_price is not None
+        ):
+            if minimum_price > starting_price:
+                self.add_error(
+                    "starting_price",
+                    "Starting price must be at least the minimum price.",
+                )
+            if starting_price > maximum_price:
+                self.add_error(
+                    "maximum_price",
+                    "Maximum price must be at least the starting price.",
+                )
+
+        return cleaned_data

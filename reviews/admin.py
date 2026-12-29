@@ -27,3 +27,6 @@ class ReviewAdmin(admin.ModelAdmin):
     ordering = (
         '-created_at',
     )
+
+    def has_delete_permission(self, request, obj=None):
+        return False

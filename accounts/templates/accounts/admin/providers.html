@@ -304,11 +304,11 @@
 <body>
 
     <nav class="navbar">
-        <a href="{% url 'admin_dashboard' %}" class="brand">
+        <a href="{% url 'accounts:admin_dashboard:dashboard' %}" class="brand">
             Sewa<span>Sense</span>
         </a>
 
-        <a href="{% url 'admin_dashboard' %}" class="nav-link">
+        <a href="{% url 'accounts:admin_dashboard:dashboard' %}" class="nav-link">
             &larr; Admin Dashboard
         </a>
     </nav>
@@ -356,7 +356,7 @@
             </div>
 
             <form method="GET"
-                  action="{% url 'admin_providers' %}"
+                  action="{% url 'accounts:admin_dashboard:providers' %}"
                   class="filters">
 
                 <input
@@ -390,7 +390,7 @@
                 </button>
 
                 {% if query or selected_status %}
-                    <a href="{% url 'admin_providers' %}"
+                    <a href="{% url 'accounts:admin_dashboard:providers' %}"
                        class="button button-secondary">
                         Clear
                     </a>
@@ -449,7 +449,7 @@
 
                                 <td>
                                     <a
-                                        href="{% url 'admin_user_detail' provider.id %}"
+                                        href="{% url 'accounts:admin_dashboard:user_detail' provider.id %}"
                                         class="view-link"
                                     >
                                         View Details

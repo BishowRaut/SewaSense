@@ -1,0 +1,272 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Earnings | SewaSense{% endblock %}
+
+{% block content %}
+<main class="earnings-workspace">
+    <header class="earnings-heading">
+        <h2>Earnings overview</h2>
+        <p>Payment totals from bookings linked to your provider account.</p>
+    </header>
+
+    {% if filter_errors %}
+        <div class="earnings-errors" role="alert">
+            <ul>{% for error in filter_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+
+    <div class="commission-note">
+        Payment amounts are gross. No platform commission is configured in SewaSense, so provider net equals the recorded amount for successful payments. Pending payments are not counted as earned; failed and refunded payments are excluded.
+    </div>
+
+    <section class="earnings-stats" aria-label="Earnings summary">
+        <article class="earnings-stat">
+            <span>Total earnings · net</span>
+            <strong>Rs. {{ total_earnings|floatformat:2 }}</strong>
+            <small>All successful payments</small>
+        </article>
+        <article class="earnings-stat">
+            <span>Today · net</span>
+            <strong>Rs. {{ today_earnings|floatformat:2 }}</strong>
+            <small>Successful payments today</small>
+        </article>
+        <article class="earnings-stat">
+            <span>This week · net</span>
+            <strong>Rs. {{ weekly_earnings|floatformat:2 }}</strong>
+            <small>Monday through today</small>
+        </article>
+        <article class="earnings-stat">
+            <span>This month · net</span>
+            <strong>Rs. {{ monthly_earnings_total|floatformat:2 }}</strong>
+            <small>Successful payments this month</small>
+        </article>
+        <article class="earnings-stat pending-stat">
+            <span>Pending earnings · gross</span>
+            <strong>Rs. {{ pending_earnings|floatformat:2 }}</strong>
+            <small>{{ pending_payment_count }} payment{{ pending_payment_count|pluralize }} awaiting completion</small>
+        </article>
+        <article class="earnings-stat balance-stat">
+            <span>Available balance</span>
+            <strong>Not available</strong>
+            <small>SewaSense has no payout or settlement tracking.</small>
+        </article>
+    </section>
+
+    <section class="earnings-panel" aria-labelledby="monthly-chart-title">
+        <div class="panel-heading">
+            <div>
+                <h3 id="monthly-chart-title">Monthly earnings</h3>
+                <p>Last six calendar months · successful payments · net equals gross under current policy</p>
+            </div>
+        </div>
+        {% if has_monthly_earnings %}
+            <div class="earnings-chart" role="img" aria-label="Successful payment amounts by month for the last six months">
+                {% for month in monthly_earnings %}
+                    <div class="chart-month">
+                        <div class="chart-track">
+                            {% if month.height %}
+                                <div
+                                    class="chart-bar"
+                                    style="height: {{ month.height }}%;"
+                                    title="Rs. {{ month.total|floatformat:2 }}"
+                                ></div>
+                            {% endif %}
+                        </div>
+                        <strong>{{ month.label }}</strong>
+                        <small>Rs. {{ month.total|floatformat:2 }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="earnings-empty">Successful payment history will appear here.</div>
+        {% endif %}
+    </section>
+
+    <section class="earnings-panel" aria-labelledby="transactions-title">
+        <div class="panel-heading">
+            <div>
+                <h3 id="transactions-title">Transaction history</h3>
+                <p>Gross payment amounts and provider net are shown separately.</p>
+            </div>
+        </div>
+
+        <form class="transaction-filters" method="get" action="{% url 'accounts:provider:earnings' %}">
+            <label>
+                From
+                <input type="date" name="from_date" value="{{ from_date }}">
+            </label>
+            <label>
+                To
+                <input type="date" name="to_date" value="{{ to_date }}">
+            </label>
+            <label>
+                Payment status
+                <select name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in payment_statuses %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="filter-actions">
+                <button type="submit">Apply filters</button>
+                <a href="{% url 'accounts:provider:earnings' %}">Clear</a>
+            </div>
+        </form>
+
+        <div class="transactions-table-wrap">
+            <table class="transactions-table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Booking</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Gross amount</th>
+                        <th>Provider net</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>
+                                {% if payment.transaction_reference %}
+                                    {{ payment.transaction_reference }}
+                                {% else %}
+                                    Payment #{{ payment.id }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:provider:booking_details' payment.booking_id %}">
+                                    #{{ payment.booking_id }}
+                                </a>
+                            </td>
+                            <td>{{ payment.booking.customer.full_name|default:payment.booking.customer.user.username }}</td>
+                            <td>{{ payment.booking.service.name }}</td>
+                            <td>Rs. {{ payment.amount|floatformat:2 }}</td>
+                            <td>
+                                {% if payment.payment_status == "successful" %}
+                                    Rs. {{ payment.amount|floatformat:2 }}
+                                {% elif payment.payment_status == "pending" %}
+                                    Pending
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.effective_date|date:"M j, Y · g:i A" }}</td>
+                            <td><span class="payment-status status-{{ payment.payment_status }}">{{ payment.get_payment_status_display }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9">
+                                <div class="earnings-empty">No transactions match these filters.</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if payment_page.paginator.num_pages > 1 %}
+            <nav class="earnings-pagination" aria-label="Transaction pages">
+                {% if payment_page.has_previous %}
+                    <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ payment_page.previous_page_number }}">Previous</a>
+                {% endif %}
+                <span>Page {{ payment_page.number }} of {{ payment_page.paginator.num_pages }}</span>
+                {% if payment_page.has_next %}
+                    <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ payment_page.next_page_number }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</main>
+
+<style>
+    .earnings-workspace { max-width: 1250px; margin: 0 auto; }
+    .earnings-heading { margin: 0 0 17px; }
+    .earnings-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 21px; }
+    .earnings-heading p, .panel-heading p { margin: 0; color: #64748B; font-size: 12px; }
+    .commission-note {
+        margin-bottom: 17px; padding: 13px 15px; border: 1px solid #99F6E4;
+        border-radius: 9px; background: #F0FDFA; color: #0F766E;
+        font-size: 11px; line-height: 1.55;
+    }
+    .earnings-errors {
+        margin-bottom: 14px; padding: 12px 15px; border: 1px solid #FECACA;
+        border-radius: 8px; background: #FEF2F2; color: #991B1B; font-size: 12px;
+    }
+    .earnings-errors ul { margin: 0; padding-left: 18px; }
+    .earnings-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 17px; }
+    .earnings-stat {
+        display: grid; gap: 8px; min-height: 115px; padding: 17px;
+        border: 1px solid #E2E8F0; border-radius: 11px; background: #fff;
+        box-shadow: 0 4px 14px rgba(11,46,89,.04);
+    }
+    .earnings-stat > span { color: #64748B; font-size: 11px; font-weight: 700; }
+    .earnings-stat strong { color: #0B2E59; font-size: 21px; }
+    .earnings-stat small { color: #64748B; font-size: 10px; line-height: 1.4; }
+    .pending-stat strong { color: #B45309; }
+    .balance-stat strong { font-size: 16px; }
+    .earnings-panel {
+        margin-bottom: 17px; padding: 20px; border: 1px solid #E2E8F0;
+        border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.04);
+    }
+    .panel-heading { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
+    .panel-heading h3 { margin: 0 0 5px; color: #0B2E59; font-size: 15px; }
+    .earnings-chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 15px; }
+    .chart-month { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+    .chart-track {
+        display: flex; align-items: flex-end; justify-content: center; width: 100%;
+        height: 140px; padding: 0 20%; border-bottom: 1px solid #CBD5E1;
+    }
+    .chart-bar { width: 100%; min-height: 4px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #14B8A6, #0B2E59); }
+    .chart-month strong { color: #334155; font-size: 11px; }
+    .chart-month small { color: #64748B; font-size: 9px; text-align: center; }
+    .earnings-empty { padding: 19px; border: 1px dashed #CBD5E1; border-radius: 8px; color: #64748B; text-align: center; font-size: 12px; }
+    .transaction-filters {
+        display: flex; align-items: flex-end; flex-wrap: wrap; gap: 11px;
+        margin-bottom: 16px; padding: 13px; border-radius: 9px; background: #F8FAFC;
+    }
+    .transaction-filters label { display: grid; gap: 5px; color: #475569; font-size: 10px; font-weight: 700; }
+    .transaction-filters input, .transaction-filters select {
+        min-height: 36px; padding: 7px 9px; border: 1px solid #CBD5E1;
+        border-radius: 7px; background: #fff; color: #172033; font-size: 11px;
+    }
+    .filter-actions { display: flex; align-items: center; gap: 12px; }
+    .filter-actions button {
+        min-height: 36px; padding: 0 13px; border: 0; border-radius: 7px;
+        background: #0D9488; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .filter-actions a { color: #0F766E; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .transactions-table-wrap { width: 100%; overflow-x: auto; }
+    .transactions-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    .transactions-table th, .transactions-table td { padding: 11px 10px; border-bottom: 1px solid #E2E8F0; text-align: left; font-size: 10px; }
+    .transactions-table th { background: #F8FAFC; color: #475569; font-size: 9px; text-transform: uppercase; }
+    .transactions-table td { color: #334155; }
+    .transactions-table a { color: #0F766E; font-weight: 700; text-decoration: none; }
+    .payment-status { display: inline-block; padding: 4px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; }
+    .status-successful { background: #DCFCE7; color: #166534; }
+    .status-pending { background: #FEF3C7; color: #92400E; }
+    .status-failed, .status-refunded { background: #FEE2E2; color: #991B1B; }
+    .earnings-pagination { display: flex; justify-content: center; align-items: center; gap: 15px; padding-top: 15px; color: #64748B; font-size: 11px; }
+    .earnings-pagination a { color: #0F766E; font-weight: 700; text-decoration: none; }
+    @media (max-width: 900px) {
+        .earnings-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .earnings-panel { padding: 16px; }
+    }
+    @media (max-width: 540px) {
+        .earnings-stats { grid-template-columns: 1fr; }
+        .earnings-stat { min-height: auto; }
+        .earnings-chart { gap: 6px; }
+        .chart-track { height: 105px; padding: 0 14%; }
+        .chart-month small { font-size: 8px; }
+        .transaction-filters { align-items: stretch; flex-direction: column; }
+        .transaction-filters input, .transaction-filters select { width: 100%; }
+        .filter-actions { justify-content: space-between; }
+    }
+</style>
+{% endblock %}

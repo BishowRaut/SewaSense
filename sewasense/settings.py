@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,14 +22,73 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-xf-+3by-@+j3z6#7aa3$2ztld^p@b%j$=4vbjb18%)-5tny+dg'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env_bool(name, default):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    if value.lower() in {"true", "1", "yes", "on"}:
+        return True
+    if value.lower() in {"false", "0", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(
+        f"{name} must be a boolean value (true/false)."
+    )
 
-ALLOWED_HOSTS = []
 
+DJANGO_ENVIRONMENT = os.environ.get("DJANGO_ENVIRONMENT", "production").strip().lower()
+if DJANGO_ENVIRONMENT not in {"development", "test", "production"}:
+    raise ImproperlyConfigured(
+        "DJANGO_ENVIRONMENT must be development, test, or production."
+    )
+
+if DJANGO_ENVIRONMENT == "production":
+    if "DJANGO_DEBUG" not in os.environ:
+        raise ImproperlyConfigured(
+            "DJANGO_DEBUG must be explicitly set to false in production."
+        )
+    DEBUG = env_bool("DJANGO_DEBUG", False)
+    if DEBUG:
+        raise ImproperlyConfigured("DJANGO_DEBUG must be false in production.")
+else:
+    DEBUG = env_bool("DJANGO_DEBUG", True)
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-local-development-only"
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false."
+        )
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,[::1],testserver" if DEBUG else "",
+    ).split(",")
+    if host.strip()
+]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured(
+        "DJANGO_ALLOWED_HOSTS must contain production hostnames "
+        "when DJANGO_DEBUG is false."
+    )
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = 0 if DEBUG else 31_536_000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = not DEBUG
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 # Application definition
 
@@ -61,7 +122,7 @@ ROOT_URLCONF = 'sewasense.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -117,7 +178,7 @@ USE_I18N = True
 
 USE_TZ = True
 
-LOGIN_URL = '/login/'
+LOGIN_URL = "accounts:public:login"
 
 
 # Static files (CSS, JavaScript, Images)
@@ -127,33 +188,69 @@ LOGIN_URL = '/login/'
 STATIC_URL = 'static/'
 
 # eSewa Payment Configuration
-ESEWA_PAYMENT_URL = os.environ.get(
-    'ESEWA_PAYMENT_URL',
-    'https://rc-epay.esewa.com.np/api/epay/main/v2/form'
+ESEWA_PAYMENT_URL = os.environ.get("ESEWA_PAYMENT_URL") or (
+    "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+    if DEBUG
+    else ""
+)
+ESEWA_PRODUCT_CODE = os.environ.get("ESEWA_PRODUCT_CODE", "")
+ESEWA_SECRET_KEY = os.environ.get("ESEWA_SECRET_KEY", "")
+ESEWA_STATUS_URL = os.environ.get("ESEWA_STATUS_URL") or (
+    "https://rc.esewa.com.np/api/epay/transaction/status/"
 )
 
-ESEWA_PRODUCT_CODE = os.environ.get(
-    'ESEWA_PRODUCT_CODE',
-    'EPAYTEST'
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    (
+        "django.core.mail.backends.console.EmailBackend"
+        if DEBUG
+        else "django.core.mail.backends.smtp.EmailBackend"
+    ),
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    EMAIL_HOST_USER or "webmaster@localhost",
 )
 
-ESEWA_SECRET_KEY = os.environ.get(
-    'ESEWA_SECRET_KEY',
-    '8gBm/:&EnhH.1/q'
-)
+if not DEBUG:
+    if EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend":
+        raise ImproperlyConfigured(
+            "Production must use Django's SMTP email backend."
+        )
+    missing_email_settings = [
+        name
+        for name, value in (
+            ("EMAIL_HOST_USER", EMAIL_HOST_USER),
+            ("EMAIL_HOST_PASSWORD", EMAIL_HOST_PASSWORD),
+        )
+        if not value
+    ]
+    if missing_email_settings:
+        raise ImproperlyConfigured(
+            "Set these environment variables for production email: "
+            + ", ".join(missing_email_settings)
+            + "."
+        )
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        'OPTIONS': {
-            'host': 'smtp.gmail.com',
-            'port': 587,
-            'username': 'sewasense@gmail.com',
-            'password': 'dfqf dkmf mrbn gdct',
-            'use_tls': True,
-        },
-    },
-}
+    missing_esewa_settings = [
+        name
+        for name, value in (
+            ("ESEWA_PAYMENT_URL", ESEWA_PAYMENT_URL),
+            ("ESEWA_PRODUCT_CODE", ESEWA_PRODUCT_CODE),
+            ("ESEWA_SECRET_KEY", ESEWA_SECRET_KEY),
+            ("ESEWA_STATUS_URL", os.environ.get("ESEWA_STATUS_URL")),
+        )
+        if not value
+    ]
+    if missing_esewa_settings:
+        raise ImproperlyConfigured(
+            "Set these environment variables for production eSewa payments: "
+            + ", ".join(missing_esewa_settings)
+            + "."
+        )

@@ -394,7 +394,7 @@
 
         <div class="nav-container">
 
-            <a href="{% url 'home' %}" class="logo">
+            <a href="{% url 'accounts:public:home' %}" class="logo">
 
                 <div class="logo-icon">
                     S
@@ -408,7 +408,7 @@
 
 
             <a
-                href="{% url 'home' %}"
+                href="{% url 'accounts:public:home' %}"
                 class="back-home"
             >
                 ← Back to Home
@@ -511,7 +511,7 @@
 
                 Don't have an account?
 
-                <a href="{% url 'register' %}">
+                <a href="{% url 'accounts:public:register' %}">
                     Create an account
                 </a>
 

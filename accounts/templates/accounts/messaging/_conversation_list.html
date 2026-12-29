@@ -1,0 +1,69 @@
+<style>
+    .message-inbox { display: grid; gap: 12px; }
+    .conversation-card {
+        display: flex; align-items: center; gap: 13px; min-width: 0;
+        padding: 15px; border: 1px solid #E2E8F0; border-radius: 11px;
+        background: #fff; color: inherit; text-decoration: none;
+        box-shadow: 0 3px 12px rgba(11,46,89,.04);
+    }
+    .conversation-card:hover { border-color: #5EEAD4; background: #F8FFFE; }
+    .conversation-avatar {
+        display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px;
+        overflow: hidden; border-radius: 50%; background: #CCFBF1;
+        color: #0B2E59; font-size: 16px; font-weight: 700;
+    }
+    .conversation-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .conversation-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+    .conversation-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .conversation-topline strong { overflow: hidden; color: #0B2E59; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .conversation-topline time, .conversation-service { color: #64748B; font-size: 10px; white-space: nowrap; }
+    .conversation-preview { overflow: hidden; color: #475569; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .unread-count {
+        display: grid; place-items: center; min-width: 23px; height: 23px; padding: 0 6px;
+        border-radius: 999px; background: #0D9488; color: #fff; font-size: 10px; font-weight: 700;
+    }
+    .message-empty {
+        padding: 28px 20px; border: 1px dashed #CBD5E1; border-radius: 11px;
+        background: #F8FAFC; color: #64748B; text-align: center; font-size: 13px;
+    }
+    @media (max-width: 520px) {
+        .conversation-card { align-items: flex-start; gap: 10px; padding: 12px; }
+        .conversation-avatar { flex-basis: 38px; width: 38px; height: 38px; }
+        .conversation-topline { align-items: flex-start; flex-direction: column; gap: 3px; }
+        .conversation-service { white-space: normal; }
+    }
+</style>
+
+<div class="message-inbox">
+    {% for conversation in conversations %}
+        {% if is_provider %}
+            {% with contact=conversation.customer %}
+                {% include "accounts/messaging/_conversation_card.html" %}
+            {% endwith %}
+        {% else %}
+            {% with contact=conversation.provider %}
+                {% include "accounts/messaging/_conversation_card.html" %}
+            {% endwith %}
+        {% endif %}
+    {% empty %}
+        <div class="message-empty">
+            <strong>No conversations yet</strong>
+            <p>Messages about your bookings will appear here.</p>
+        </div>
+    {% endfor %}
+</div>
+{% if conversation_page.paginator.num_pages > 1 %}
+    <nav class="conversation-pagination" aria-label="Conversation pages">
+        {% if conversation_page.has_previous %}
+            <a href="?page={{ conversation_page.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span>Page {{ conversation_page.number }} of {{ conversation_page.paginator.num_pages }}</span>
+        {% if conversation_page.has_next %}
+            <a href="?page={{ conversation_page.next_page_number }}">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}
+<style>
+    .conversation-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; padding-top: 15px; color: #64748B; font-size: 11px; }
+    .conversation-pagination a { color: #0F766E; font-weight: 700; text-decoration: none; }
+</style>

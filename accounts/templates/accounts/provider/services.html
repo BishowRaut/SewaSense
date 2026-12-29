@@ -1,0 +1,673 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}My Services | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .services-workspace {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0 32px;
+    }
+
+    .provider-identity,
+    .workspace-nav,
+    .section-heading,
+    .service-card-header,
+    .service-card-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .provider-identity {
+        justify-content: flex-start;
+        margin-bottom: 22px;
+    }
+
+    .provider-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: grid;
+        place-items: center;
+        background: #E6F7F5;
+        color: #0B2E59;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .provider-identity h1 {
+        color: #0B2E59;
+        font-size: 19px;
+        margin-bottom: 3px;
+    }
+
+    .provider-identity p,
+    .muted {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+    .workspace-nav {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+        margin-bottom: 30px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(11, 46, 89, 0.04);
+    }
+
+    .workspace-nav a {
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 13px;
+        border-radius: 8px;
+    }
+
+    .workspace-nav a:hover {
+        color: #0B2E59;
+        background: #F1F5F9;
+    }
+
+    .workspace-nav a.active {
+        color: #FFFFFF;
+        background: #0B2E59;
+    }
+
+    .workspace-nav a.logout-link {
+        margin-left: auto;
+        color: #B91C1C;
+    }
+
+    .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .page-heading h2 {
+        color: #0B2E59;
+        font-size: clamp(26px, 4vw, 34px);
+        margin-bottom: 6px;
+    }
+
+    .page-heading p {
+        color: #64748B;
+        font-size: 14px;
+    }
+
+    .message-list {
+        display: grid;
+        gap: 9px;
+        margin-bottom: 20px;
+    }
+
+    .message {
+        padding: 12px 15px;
+        border: 1px solid #99F6E4;
+        border-radius: 9px;
+        background: #F0FDFA;
+        color: #0F766E;
+        font-size: 14px;
+    }
+
+    .message.error {
+        color: #991B1B;
+        border-color: #FECACA;
+        background: #FEF2F2;
+    }
+
+    .filter-panel,
+    .service-card,
+    .empty-state {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(11, 46, 89, 0.05);
+    }
+
+    .filter-panel {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(180px, 260px) auto auto;
+        gap: 12px;
+        align-items: end;
+        padding: 18px;
+        margin-bottom: 34px;
+    }
+
+    .field-label,
+    .form-field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .filter-input,
+    .filter-select,
+    .form-input {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #172033;
+        font: inherit;
+        font-size: 13px;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus,
+    .form-input:focus {
+        outline: 3px solid rgba(0, 150, 136, 0.16);
+        border-color: #009688;
+    }
+
+    .button {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 15px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #009688;
+        color: #FFFFFF;
+        text-decoration: none;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .button:hover {
+        background: #00796B;
+    }
+
+    .button.secondary {
+        color: #334155;
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+    }
+
+    .button.secondary:hover {
+        background: #F8FAFC;
+    }
+
+    .button.danger {
+        color: #B91C1C;
+        background: #FFFFFF;
+        border-color: #FECACA;
+    }
+
+    .button.danger:hover {
+        background: #FEF2F2;
+    }
+
+    .services-section {
+        margin-top: 34px;
+    }
+
+    .section-heading {
+        margin-bottom: 15px;
+    }
+
+    .section-heading h3 {
+        color: #0B2E59;
+        font-size: 21px;
+    }
+
+    .count-badge,
+    .category-badge,
+    .status-badge,
+    .platform-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .count-badge,
+    .category-badge {
+        color: #0F766E;
+        background: #E6F7F5;
+    }
+
+    .status-badge.active {
+        color: #047857;
+        background: #D1FAE5;
+    }
+
+    .status-badge.inactive {
+        color: #64748B;
+        background: #F1F5F9;
+    }
+
+    .platform-badge {
+        color: #92400E;
+        background: #FEF3C7;
+        margin-top: 8px;
+    }
+
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .service-card {
+        min-width: 0;
+        padding: 20px;
+    }
+
+    .service-card-header {
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .service-card h4 {
+        color: #0B2E59;
+        font-size: 19px;
+        margin: 8px 0 4px;
+    }
+
+    .service-description {
+        min-height: 40px;
+        margin: 12px 0 16px;
+        color: #64748B;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    .service-facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 13px 0;
+        border-top: 1px solid #F1F5F9;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .service-fact small {
+        display: block;
+        margin-bottom: 4px;
+        color: #64748B;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .service-fact strong {
+        color: #172033;
+        font-size: 13px;
+    }
+
+    .edit-panel {
+        margin-top: 15px;
+    }
+
+    .edit-panel summary {
+        color: #0F766E;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .pricing-form {
+        margin-top: 14px;
+    }
+
+    .form-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .field-error,
+    .form-error {
+        display: block;
+        margin-top: 5px;
+        color: #B91C1C;
+        font-size: 11px;
+    }
+
+    .service-card-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin-top: 15px;
+    }
+
+    .service-card-actions form {
+        margin: 0;
+    }
+
+    .empty-state {
+        padding: 26px;
+        color: #64748B;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    @media (max-width: 820px) {
+        .filter-panel {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .service-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .services-workspace {
+            padding: 22px 15px 40px;
+        }
+
+        .workspace-nav {
+            gap: 2px;
+        }
+
+        .workspace-nav a {
+            padding: 9px 8px;
+            font-size: 12px;
+        }
+
+        .workspace-nav a.logout-link {
+            margin-left: 0;
+        }
+
+        .filter-panel,
+        .form-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-panel .button {
+            width: 100%;
+        }
+
+        .service-card {
+            padding: 16px;
+        }
+
+        .service-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<div class="services-workspace">
+    <header class="provider-identity">
+        {% if provider.profile_photo %}
+            <img
+                class="provider-avatar"
+                src="{{ provider.profile_photo.url }}"
+                alt="{{ provider.full_name|default:request.user.username }}"
+            >
+        {% else %}
+            <div class="provider-avatar" aria-hidden="true">
+                {{ provider.full_name|default:request.user.username|first|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <h1>{{ provider.full_name|default:request.user.username }}</h1>
+            <p>
+                Service provider{% if provider.city %} · {{ provider.city }}{% endif %}
+                · {{ active_service_count }} active service{{ active_service_count|pluralize }}
+            </p>
+        </div>
+    </header>
+
+    <header class="page-heading">
+        <h2>My Services</h2>
+        <p>Manage the services you offer, pricing, duration, and availability.</p>
+    </header>
+
+    <form method="get" class="filter-panel" role="search">
+        <div>
+            <label class="field-label" for="service-search">Search services</label>
+            <input
+                class="filter-input"
+                type="search"
+                id="service-search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Name, description, or category"
+            >
+        </div>
+        <div>
+            <label class="field-label" for="service-category">Filter by category</label>
+            <select class="filter-select" id="service-category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if selected_category_id == category.id %}selected{% endif %}
+                    >{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button" type="submit">Search &amp; Filter</button>
+        <a class="button secondary" href="{% url 'accounts:provider:services' %}">Clear</a>
+    </form>
+
+    <section class="services-section" aria-labelledby="your-services-title">
+        <div class="section-heading">
+            <h3 id="your-services-title">Services on Your Profile</h3>
+            <span class="count-badge">{{ provider_services|length }} shown</span>
+        </div>
+
+        {% if managed_services %}
+            <div class="service-grid">
+                {% for item in managed_services %}
+                    {% with provider_service=item.provider_service %}
+                        <article class="service-card">
+                            <div class="service-card-header">
+                                <div>
+                                    <span class="category-badge">
+                                        {{ provider_service.service.category.name }}
+                                    </span>
+                                    <h4>{{ provider_service.service.name }}</h4>
+                                </div>
+                                {% if provider_service.is_active %}
+                                    <span class="status-badge active">Active</span>
+                                {% else %}
+                                    <span class="status-badge inactive">Inactive</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="service-description">
+                                {{ provider_service.service.description|default:"No service description provided." }}
+                            </p>
+
+                            <div class="service-facts">
+                                <div class="service-fact">
+                                    <small>Starting price</small>
+                                    <strong>Rs. {{ provider_service.starting_price|default_if_none:"Not set" }}</strong>
+                                </div>
+                                <div class="service-fact">
+                                    <small>Minimum price</small>
+                                    <strong>Rs. {{ provider_service.minimum_price|default_if_none:"Not set" }}</strong>
+                                </div>
+                                <div class="service-fact">
+                                    <small>Maximum price</small>
+                                    <strong>Rs. {{ provider_service.maximum_price|default_if_none:"Not set" }}</strong>
+                                </div>
+                                <div class="service-fact">
+                                    <small>Duration</small>
+                                    <strong>{{ provider_service.duration_minutes }} min</strong>
+                                </div>
+                                <div class="service-fact">
+                                    <small>Prep buffer</small>
+                                    <strong>{{ provider_service.preparation_buffer_minutes }} min</strong>
+                                </div>
+                                <div class="service-fact">
+                                    <small>Availability</small>
+                                    <strong>
+                                        {% if provider_service.is_active %}Available{% else %}Unavailable{% endif %}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            {% if not provider_service.service.is_active or not provider_service.service.category.is_active %}
+                                <span class="platform-badge">Unavailable on SewaSense</span>
+                            {% endif %}
+
+                            <details
+                                class="edit-panel"
+                                {% if item.form.errors %}open{% endif %}
+                            >
+                                <summary>Edit pricing and duration</summary>
+                                <form method="post" class="pricing-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update">
+                                    <input
+                                        type="hidden"
+                                        name="provider_service_id"
+                                        value="{{ provider_service.id }}"
+                                    >
+                                    {% if item.form.non_field_errors %}
+                                        {% for error in item.form.non_field_errors %}
+                                            <p class="form-error">{{ error }}</p>
+                                        {% endfor %}
+                                    {% endif %}
+                                    <div class="form-fields">
+                                        {% for field in item.form %}
+                                            <div class="form-field">
+                                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                {{ field }}
+                                                {% for error in field.errors %}
+                                                    <span class="field-error">{{ error }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button class="button" type="submit">Save Changes</button>
+                                </form>
+                            </details>
+
+                            <div class="service-card-actions">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input
+                                        type="hidden"
+                                        name="provider_service_id"
+                                        value="{{ provider_service.id }}"
+                                    >
+                                    {% if provider_service.is_active %}
+                                        <button
+                                            class="button secondary"
+                                            type="submit"
+                                            name="action"
+                                            value="deactivate"
+                                        >Deactivate</button>
+                                    {% else %}
+                                        <button
+                                            class="button secondary"
+                                            type="submit"
+                                            name="action"
+                                            value="activate"
+                                        >Activate</button>
+                                    {% endif %}
+                                </form>
+                                <form
+                                    method="post"
+                                    onsubmit="return confirm('Remove this service from your profile? Existing bookings will be preserved.');"
+                                >
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="remove">
+                                    <input
+                                        type="hidden"
+                                        name="provider_service_id"
+                                        value="{{ provider_service.id }}"
+                                    >
+                                    <button class="button danger" type="submit">Remove</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No provider services match your filters. Browse the service catalog below to add one.
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="services-section" aria-labelledby="catalog-title">
+        <div class="section-heading">
+            <h3 id="catalog-title">Browse Available Services</h3>
+            <span class="muted">{{ catalog_services|length }} available</span>
+        </div>
+
+        {% if catalog_services %}
+            <div class="service-grid">
+                {% for item in catalog_services %}
+                    <article class="service-card">
+                        <div class="service-card-header">
+                            <div>
+                                <span class="category-badge">{{ item.service.category.name }}</span>
+                                <h4>{{ item.service.name }}</h4>
+                            </div>
+                        </div>
+                        <p class="service-description">
+                            {{ item.service.description|default:"No service description provided." }}
+                        </p>
+                        <p class="muted">
+                            Platform starting price: Rs. {{ item.service.starting_price }}
+                            · Minimum charge: Rs. {{ item.service.minimum_charge }}
+                        </p>
+
+                        <details
+                            class="edit-panel"
+                            {% if item.form.errors %}open{% endif %}
+                        >
+                            <summary>Set your pricing and duration</summary>
+                            <form method="post" class="pricing-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="add">
+                                <input
+                                    type="hidden"
+                                    name="service_id"
+                                    value="{{ item.service.id }}"
+                                >
+                                {% if item.form.non_field_errors %}
+                                    {% for error in item.form.non_field_errors %}
+                                        <p class="form-error">{{ error }}</p>
+                                    {% endfor %}
+                                {% endif %}
+                                <div class="form-fields">
+                                    {% for field in item.form %}
+                                        <div class="form-field">
+                                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                            {{ field }}
+                                            {% for error in field.errors %}
+                                                <span class="field-error">{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <button class="button" type="submit">Add Service</button>
+                            </form>
+                        </details>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No additional services are available for your current search and category filter.
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

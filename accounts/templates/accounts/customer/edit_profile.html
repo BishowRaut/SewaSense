@@ -385,13 +385,13 @@
 <body>
 
     <nav class="navbar">
-        <a href="{% url 'customer_dashboard' %}" class="logo">
+        <a href="{% url 'accounts:customer:dashboard' %}" class="logo">
             Sewa<span>Sense</span>
         </a>
 
         <div class="nav-links">
-            <a href="{% url 'home' %}" class="nav-link">Home</a>
-            <a href="{% url 'customer_dashboard' %}" class="nav-link">
+            <a href="{% url 'accounts:public:home' %}" class="nav-link">Home</a>
+            <a href="{% url 'accounts:customer:dashboard' %}" class="nav-link">
                 Dashboard
             </a>
         </div>
@@ -521,7 +521,7 @@
 
                 <div class="actions">
                     <a
-                        href="{% url 'customer_profile' %}"
+                        href="{% url 'accounts:customer:profile' %}"
                         class="cancel-button"
                     >
                         Cancel

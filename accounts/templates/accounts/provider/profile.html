@@ -1,0 +1,98 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Provider Profile | SewaSense{% endblock %}
+
+{% block content %}
+<style>
+    .provider-profile { max-width: 1050px; margin: 0 auto; padding: 0 0 24px; }
+    .provider-profile h1 { color: #0B2E59; }
+    .profile-card {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px; background: #fff; padding: 24px;
+        border: 1px solid #E2E8F0; border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(11, 46, 89, .06);
+    }
+    .profile-card dt { color: #64748B; font-size: 13px; margin-bottom: 5px; }
+    .profile-card dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .profile-intro { display: flex; align-items: center; gap: 18px; margin: 18px 0; padding: 20px; border: 1px solid #E2E8F0; border-radius: 13px; background: #fff; }
+    .profile-photo { width: 76px; height: 76px; display: grid; place-items: center; flex: 0 0 76px; overflow: hidden; border-radius: 50%; background: #CCFBF1; color: #0B2E59; font-size: 28px; font-weight: 700; }
+    .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-intro strong { display: block; color: #0B2E59; font-size: 19px; }
+    .profile-intro p { margin: 5px 0 0; color: #64748B; font-size: 12px; }
+    .profile-section { margin-top: 18px; }
+    .profile-section h2 { margin: 0 0 12px; color: #0B2E59; font-size: 16px; }
+    .profile-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .profile-tag { padding: 6px 10px; border-radius: 999px; background: #F0FDFA; color: #0F766E; font-size: 11px; }
+    .profile-description { white-space: pre-wrap; line-height: 1.6; color: #334155; }
+    .profile-actions { margin-top: 22px; }
+    @media (max-width: 600px) {
+        .profile-card { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="provider-profile">
+    <h1>My Profile</h1>
+    <p>Manage and review your public provider information.</p>
+    <section class="profile-intro">
+        <div class="profile-photo">
+            {% if profile.profile_photo %}
+                <img src="{{ profile.profile_photo.url }}" alt="Profile photo">
+            {% else %}
+                {{ profile.full_name|default:profile.user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <strong>{{ profile.business_name|default:profile.full_name|default:profile.user.username }}</strong>
+            <p>{{ profile.experience_years }} year{{ profile.experience_years|pluralize }} of experience · {% if profile.is_online %}Available for bookings{% else %}Not currently available{% endif %}</p>
+        </div>
+    </section>
+    <section class="profile-card">
+        <div><dt>Name</dt><dd>{{ profile.full_name|default:profile.user.username }}</dd></div>
+        <div><dt>Business/provider name</dt><dd>{{ profile.business_name|default:"Not provided" }}</dd></div>
+        <div><dt>Username</dt><dd>{{ profile.user.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ profile.user.email|default:"Not provided" }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ profile.phone|default:"Not provided" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ profile.address|default:"Not provided" }}</dd></div>
+        <div><dt>City</dt><dd>{{ profile.city|default:"Not provided" }}</dd></div>
+        <div><dt>Availability status</dt><dd>{% if profile.is_online %}Online{% else %}Offline{% endif %}</dd></div>
+        <div><dt>Urgent service</dt><dd>{% if profile.urgent_service_enabled %}Enabled{% else %}Disabled{% endif %}</dd></div>
+        <div><dt>Saved coordinates</dt><dd>{% if profile.latitude and profile.longitude %}{{ profile.latitude }}, {{ profile.longitude }}{% else %}Not set{% endif %}</dd></div>
+    </section>
+    <section class="profile-section">
+        <h2>Professional description</h2>
+        <div class="profile-card profile-description">{{ profile.professional_description|default:"No professional description added." }}</div>
+    </section>
+    <section class="profile-section">
+        <h2>Skills</h2>
+        <div class="profile-card profile-description">{{ profile.skills|default:"No skills added." }}</div>
+    </section>
+    <section class="profile-section">
+        <h2>Service categories</h2>
+        <div class="profile-card">
+            <div class="profile-tags">
+                {% for category in service_categories %}
+                    <span class="profile-tag">{{ category.name }}</span>
+                {% empty %}
+                    <span>No service categories yet. Add services in My Services.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="profile-section">
+        <h2>Services offered</h2>
+        <div class="profile-card">
+            <div class="profile-tags">
+                {% for provider_service in provider_services %}
+                    <span class="profile-tag">{{ provider_service.service.name }}{% if not provider_service.is_active %} · inactive{% endif %}</span>
+                {% empty %}
+                    <span>No provider services added.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <div class="profile-actions">
+        <a class="primary-button" href="{% url 'accounts:provider:edit_profile' %}">Edit profile</a>
+        <a class="secondary-button" href="{% url 'accounts:provider:settings' %}">Settings</a>
+    </div>
+</main>
+{% endblock %}

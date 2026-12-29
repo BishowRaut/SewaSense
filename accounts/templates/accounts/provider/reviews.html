@@ -1,0 +1,198 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Reviews | SewaSense{% endblock %}
+
+{% block content %}
+<main class="reviews-workspace">
+    <header class="reviews-heading">
+        <h2>Customer reviews</h2>
+        <p>Feedback submitted by customers for services you provided.</p>
+    </header>
+
+    {% if filter_errors %}
+        <div class="review-errors" role="alert">
+            <ul>{% for error in filter_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+
+    <section class="review-summary" aria-label="Review summary">
+        <article class="review-summary-card rating-overview">
+            <span>Average rating</span>
+            <strong>
+                {% if average_rating %}{{ average_rating|floatformat:1 }} <small>/ 5</small>{% else %}—{% endif %}
+            </strong>
+            <div class="rating-stars" aria-hidden="true">
+                {% if average_rating %}
+                    {% for rating in rating_values %}
+                        {% if average_rating >= rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                {% else %}
+                    ☆☆☆☆☆
+                {% endif %}
+            </div>
+        </article>
+        <article class="review-summary-card">
+            <span>Total reviews</span>
+            <strong>{{ total_reviews }}</strong>
+            <small>All customer ratings</small>
+        </article>
+        <article class="review-summary-card distribution-card">
+            <span>Rating distribution</span>
+            {% for item in rating_distribution %}
+                <div class="distribution-row">
+                    <span>{{ item.rating }} ★</span>
+                    <div class="distribution-track" aria-hidden="true">
+                        <span style="width: {{ item.percent }}%;"></span>
+                    </div>
+                    <small>{{ item.count }}</small>
+                </div>
+            {% endfor %}
+        </article>
+    </section>
+
+    <section class="reviews-panel" aria-labelledby="review-list-title">
+        <div class="reviews-panel-heading">
+            <div>
+                <h3 id="review-list-title">Review details</h3>
+                <p>Reviews are customer-written and cannot be edited by providers.</p>
+            </div>
+        </div>
+
+        <form class="review-filters" method="get" action="{% url 'accounts:provider:reviews' %}">
+            <label>
+                Filter by rating
+                <select name="rating">
+                    <option value="">All ratings</option>
+                    {% for rating in rating_values reversed %}
+                        <option value="{{ rating }}" {% if rating_filter == rating %}selected{% endif %}>{{ rating }} stars</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Sort by
+                <select name="sort">
+                    <option value="newest" {% if sort_order == "newest" %}selected{% endif %}>Newest first</option>
+                    <option value="oldest" {% if sort_order == "oldest" %}selected{% endif %}>Oldest first</option>
+                </select>
+            </label>
+            <div class="review-filter-actions">
+                <button type="submit">Apply filters</button>
+                <a href="{% url 'accounts:provider:reviews' %}">Clear</a>
+            </div>
+        </form>
+
+        <div class="review-list">
+            {% for review in reviews %}
+                <article class="review-card">
+                    <header class="review-card-header">
+                        <div class="review-customer">
+                            <span class="review-avatar">
+                                {{ review.customer.full_name|default:review.customer.user.username|first|upper }}
+                            </span>
+                            <div>
+                                <strong>{{ review.customer.full_name|default:review.customer.user.username }}</strong>
+                                <small>Booking #{{ review.booking_id }}</small>
+                            </div>
+                        </div>
+                        <div class="review-rating" aria-label="{{ review.rating }} out of 5 stars">
+                            <span aria-hidden="true">{% for rating in rating_values %}{% if rating <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                            <strong>{{ review.rating }} / 5</strong>
+                        </div>
+                    </header>
+                    <div class="review-meta">
+                        <span>{{ review.booking.service.name }}</span>
+                        <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"M j, Y · g:i A" }}</time>
+                    </div>
+                    <p class="review-comment">
+                        {% if review.comment %}{{ review.comment }}{% else %}<span class="no-comment">No written comment was provided.</span>{% endif %}
+                    </p>
+                </article>
+            {% empty %}
+                <div class="reviews-empty">
+                    {% if rating_filter %}
+                        No {{ rating_filter }}-star reviews match this filter.
+                    {% else %}
+                        You do not have any customer reviews yet.
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if review_page.paginator.num_pages > 1 %}
+            <nav class="reviews-pagination" aria-label="Review pages">
+                {% if review_page.has_previous %}
+                    <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ review_page.previous_page_number }}">Previous</a>
+                {% endif %}
+                <span>Page {{ review_page.number }} of {{ review_page.paginator.num_pages }}</span>
+                {% if review_page.has_next %}
+                    <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ review_page.next_page_number }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</main>
+
+<style>
+    .reviews-workspace { max-width: 1120px; margin: 0 auto; }
+    .reviews-heading { margin-bottom: 17px; }
+    .reviews-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 21px; }
+    .reviews-heading p { margin: 0; color: #64748B; font-size: 12px; }
+    .review-errors { margin-bottom: 14px; padding: 12px 15px; border: 1px solid #FECACA; border-radius: 8px; background: #FEF2F2; color: #991B1B; font-size: 12px; }
+    .review-errors ul { margin: 0; padding-left: 18px; }
+    .review-summary { display: grid; grid-template-columns: .9fr .7fr 1.4fr; gap: 13px; margin-bottom: 17px; }
+    .review-summary-card {
+        display: grid; align-content: start; gap: 9px; min-height: 135px; padding: 17px;
+        border: 1px solid #E2E8F0; border-radius: 11px; background: #fff;
+        box-shadow: 0 4px 14px rgba(11,46,89,.04);
+    }
+    .review-summary-card > span { color: #64748B; font-size: 11px; font-weight: 700; }
+    .review-summary-card > strong { color: #0B2E59; font-size: 23px; }
+    .review-summary-card > strong small { color: #64748B; font-size: 12px; font-weight: 400; }
+    .review-summary-card > small { color: #64748B; font-size: 10px; }
+    .rating-stars { color: #D97706; font-size: 17px; letter-spacing: 2px; }
+    .distribution-card { gap: 7px; }
+    .distribution-row { display: grid; grid-template-columns: 38px minmax(60px, 1fr) 24px; align-items: center; gap: 9px; color: #475569; font-size: 10px; }
+    .distribution-row > small { color: #64748B; text-align: right; }
+    .distribution-track { height: 7px; overflow: hidden; border-radius: 99px; background: #E2E8F0; }
+    .distribution-track span { display: block; height: 100%; border-radius: inherit; background: #0D9488; }
+    .reviews-panel { padding: 20px; border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.04); }
+    .reviews-panel-heading { margin-bottom: 15px; }
+    .reviews-panel-heading h3 { margin: 0 0 5px; color: #0B2E59; font-size: 15px; }
+    .reviews-panel-heading p { margin: 0; color: #64748B; font-size: 11px; }
+    .review-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 11px; margin-bottom: 16px; padding: 13px; border-radius: 9px; background: #F8FAFC; }
+    .review-filters label { display: grid; gap: 5px; color: #475569; font-size: 10px; font-weight: 700; }
+    .review-filters select { min-width: 150px; min-height: 36px; padding: 7px 9px; border: 1px solid #CBD5E1; border-radius: 7px; background: #fff; color: #172033; font-size: 11px; }
+    .review-filter-actions { display: flex; align-items: center; gap: 12px; }
+    .review-filter-actions button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 7px; background: #0D9488; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .review-filter-actions a { color: #0F766E; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .review-list { display: grid; gap: 12px; }
+    .review-card { padding: 17px; border: 1px solid #E2E8F0; border-radius: 10px; background: #fff; }
+    .review-card-header, .review-customer, .review-meta { display: flex; align-items: center; justify-content: space-between; gap: 13px; }
+    .review-customer { justify-content: flex-start; min-width: 0; }
+    .review-avatar { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; background: #CCFBF1; color: #0B2E59; font-size: 13px; font-weight: 700; }
+    .review-customer strong, .review-customer small { display: block; }
+    .review-customer strong { color: #0B2E59; font-size: 12px; }
+    .review-customer small { margin-top: 3px; color: #64748B; font-size: 9px; }
+    .review-rating { display: grid; justify-items: end; gap: 2px; color: #B45309; white-space: nowrap; }
+    .review-rating span { letter-spacing: 1px; }
+    .review-rating strong { font-size: 10px; }
+    .review-meta { justify-content: flex-start; margin: 12px 0 8px; color: #64748B; font-size: 10px; }
+    .review-meta span { color: #0F766E; font-weight: 700; }
+    .review-comment { margin: 0; color: #334155; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .no-comment { color: #94A3B8; font-style: italic; }
+    .reviews-empty { padding: 22px; border: 1px dashed #CBD5E1; border-radius: 9px; color: #64748B; text-align: center; font-size: 12px; }
+    .reviews-pagination { display: flex; justify-content: center; align-items: center; gap: 15px; padding-top: 15px; color: #64748B; font-size: 11px; }
+    .reviews-pagination a { color: #0F766E; font-weight: 700; text-decoration: none; }
+    @media (max-width: 800px) { .review-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .distribution-card { grid-column: 1 / -1; } }
+    @media (max-width: 540px) {
+        .review-summary { grid-template-columns: 1fr; }
+        .distribution-card { grid-column: auto; }
+        .reviews-panel { padding: 15px; }
+        .review-filters { align-items: stretch; flex-direction: column; }
+        .review-filters select { width: 100%; }
+        .review-filter-actions { justify-content: space-between; }
+        .review-card-header { align-items: flex-start; }
+        .review-meta { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+</style>
+{% endblock %}

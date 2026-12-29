@@ -1,0 +1,33 @@
+<a
+    class="conversation-card"
+    href="{{ messages_url }}?booking_id={{ conversation.id }}"
+    aria-label="Open conversation with {{ contact.full_name|default:contact.user.username }}"
+>
+    <span class="conversation-avatar">
+        {% if contact.profile_photo %}
+            <img src="{{ contact.profile_photo.url }}" alt="">
+        {% else %}
+            {{ contact.full_name|default:contact.user.username|first|upper }}
+        {% endif %}
+    </span>
+    <span class="conversation-copy">
+        <span class="conversation-topline">
+            <strong>{{ contact.full_name|default:contact.user.username }}</strong>
+            <time datetime="{{ conversation.latest_message_at|date:'c' }}">
+                {{ conversation.latest_message_at|date:"M j, g:i A" }}
+            </time>
+        </span>
+        <span class="conversation-service">
+            {{ conversation.service.name }} · Booking #{{ conversation.id }}
+        </span>
+        <span class="conversation-preview">
+            {% if conversation.latest_message_sender_id == profile.id %}You: {% endif %}
+            {{ conversation.latest_message_text|truncatechars:100 }}
+        </span>
+    </span>
+    {% if conversation.unread_count %}
+        <span class="unread-count" aria-label="{{ conversation.unread_count }} unread messages">
+            {{ conversation.unread_count }}
+        </span>
+    {% endif %}
+</a>

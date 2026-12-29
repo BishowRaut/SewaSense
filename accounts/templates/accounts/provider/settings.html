@@ -1,0 +1,90 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Settings | SewaSense{% endblock %}
+
+{% block content %}
+<main class="provider-settings">
+    <header class="settings-heading">
+        <h2>Account settings</h2>
+        <p>Manage verified contact information, in-app notifications, and account security.</p>
+    </header>
+
+    <section class="settings-card">
+        <h3>Contact information</h3>
+        <div class="settings-info-row">
+            <div>
+                <strong>Email address</strong>
+                <p>{{ request.user.email|default:"No email set" }}</p>
+                <small>Email changes take effect only after verifying a code sent to the new address.</small>
+            </div>
+            <form method="post" action="{% url 'accounts:provider:email_update' %}">
+                {% csrf_token %}
+                <label class="sr-only" for="providerNewEmail">New email address</label>
+                <input id="providerNewEmail" name="email" type="email" required maxlength="254" placeholder="New email address">
+                <button class="settings-button" type="submit">Update email</button>
+            </form>
+        </div>
+        <div class="settings-info-row">
+            <div>
+                <strong>Phone number</strong>
+                <p>{{ profile.phone|default:"Not provided" }}</p>
+                <small>Update your phone and address from your profile.</small>
+            </div>
+            <a class="settings-link-button" href="{% url 'accounts:provider:edit_profile' %}">Edit profile</a>
+        </div>
+    </section>
+
+    <section class="settings-card">
+        <h3>In-app notification preferences</h3>
+        <p class="settings-description">These preferences control which notifications are saved to your SewaSense notification inbox.</p>
+        <form method="post" action="{% url 'accounts:provider:settings' %}">
+            {% csrf_token %}
+            <div class="preference-list">
+                <label>{{ preferences_form.notify_bookings }} <span><strong>Bookings and status changes</strong><small>New requests and booking status events.</small></span></label>
+                <label>{{ preferences_form.notify_messages }} <span><strong>Messages</strong><small>New messages in your booking conversations.</small></span></label>
+                <label>{{ preferences_form.notify_reviews }} <span><strong>Reviews</strong><small>New customer reviews.</small></span></label>
+                <label>{{ preferences_form.notify_payments }} <span><strong>Payments</strong><small>Payment status notifications.</small></span></label>
+                <label>{{ preferences_form.notify_account }} <span><strong>Account activity</strong><small>Email address and account security notices.</small></span></label>
+            </div>
+            <button class="settings-button" type="submit">Save notification preferences</button>
+        </form>
+    </section>
+
+    <section class="settings-card">
+        <h3>Account security</h3>
+        <p class="settings-description">Your account is authenticated using Django’s secure session handling. Password updates require the current password and keep this session signed in.</p>
+        <a class="settings-link-button" href="{% url 'accounts:provider:change_password' %}">Change password</a>
+    </section>
+</main>
+
+<style>
+    .provider-settings { max-width: 900px; margin: 0 auto; }
+    .settings-heading { margin-bottom: 17px; }
+    .settings-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 21px; }
+    .settings-heading p, .settings-description { margin: 0 0 14px; color: #64748B; font-size: 12px; line-height: 1.55; }
+    .settings-card { margin-bottom: 15px; padding: 20px; border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(11,46,89,.04); }
+    .settings-card h3 { margin: 0 0 14px; color: #0B2E59; font-size: 15px; }
+    .settings-info-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #E2E8F0; }
+    .settings-info-row:first-of-type { border-top: 0; }
+    .settings-info-row strong { color: #334155; font-size: 12px; }
+    .settings-info-row p { margin: 4px 0; color: #172033; font-size: 12px; }
+    .settings-info-row small { color: #64748B; font-size: 10px; }
+    .settings-info-row form { display: flex; align-items: center; gap: 8px; }
+    .settings-info-row input { min-height: 36px; width: min(250px, 42vw); padding: 8px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 11px; }
+    .settings-button, .settings-link-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 7px; background: #0D9488; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .settings-link-button { border: 1px solid #CBD5E1; background: #fff; color: #0F766E; }
+    .preference-list { display: grid; gap: 10px; margin: 0 0 16px; }
+    .preference-list label { display: flex; align-items: flex-start; gap: 10px; padding: 11px; border: 1px solid #E2E8F0; border-radius: 8px; }
+    .preference-list input { margin-top: 2px; accent-color: #0D9488; }
+    .preference-list strong, .preference-list small { display: block; }
+    .preference-list strong { color: #334155; font-size: 11px; }
+    .preference-list small { margin-top: 4px; color: #64748B; font-size: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 600px) {
+        .settings-card { padding: 16px; }
+        .settings-info-row { align-items: flex-start; flex-direction: column; }
+        .settings-info-row form { width: 100%; }
+        .settings-info-row input { flex: 1; width: auto; min-width: 0; }
+    }
+</style>
+{% endblock %}

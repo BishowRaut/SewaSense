@@ -1,0 +1,42 @@
+<div class="booking-actions">
+    {% if booking.status == "pending" %}
+        <form
+            method="post"
+            action="{% url 'accounts:provider:accept_booking' booking.id %}"
+            onsubmit="return confirm('Accept booking #{{ booking.id }}?');"
+        >
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="bookings">
+            <button class="booking-action primary" type="submit">Accept</button>
+        </form>
+        <form
+            method="post"
+            action="{% url 'accounts:provider:decline_booking' booking.id %}"
+            onsubmit="return confirm('Reject booking #{{ booking.id }}?');"
+        >
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="bookings">
+            <button class="booking-action danger" type="submit">Reject</button>
+        </form>
+    {% elif booking.status == "accepted" or booking.status == "confirmed" %}
+        <form
+            method="post"
+            action="{% url 'accounts:provider:start_booking' booking.id %}"
+            onsubmit="return confirm('Start service for booking #{{ booking.id }}?');"
+        >
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="bookings">
+            <button class="booking-action primary" type="submit">Start service</button>
+        </form>
+    {% elif booking.status == "in_progress" %}
+        <form
+            method="post"
+            action="{% url 'accounts:provider:complete_booking' booking.id %}"
+            onsubmit="return confirm('Mark booking #{{ booking.id }} as completed?');"
+        >
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="bookings">
+            <button class="booking-action primary" type="submit">Complete service</button>
+        </form>
+    {% endif %}
+</div>

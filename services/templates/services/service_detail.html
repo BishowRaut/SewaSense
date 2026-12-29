@@ -382,7 +382,7 @@
 
 
         <a
-            href="{% url 'service_list' %}"
+            href="{% url 'services:list' %}"
             class="nav-link"
         >
             Services
@@ -400,7 +400,7 @@
         <!-- Back to Services -->
 
         <a
-            href="{% url 'service_list' %}"
+            href="{% url 'services:list' %}"
             class="back-link"
         >
             ← Back to Services
@@ -500,7 +500,7 @@
             <!-- Find Providers -->
 
             <a
-                href="{% url 'provider_list' service.id %}"
+                href="{% url 'services:providers' service.id %}"
                 class="action-button"
             >
                 Find Providers

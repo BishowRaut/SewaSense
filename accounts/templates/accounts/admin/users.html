@@ -371,11 +371,11 @@
 
     <!-- Navigation -->
     <nav class="navbar">
-        <a href="{% url 'admin_dashboard' %}" class="brand">
+        <a href="{% url 'accounts:admin_dashboard:dashboard' %}" class="brand">
             Sewa<span>Sense</span>
         </a>
 
-        <a href="{% url 'admin_dashboard' %}" class="dashboard-link">
+        <a href="{% url 'accounts:admin_dashboard:dashboard' %}" class="dashboard-link">
             &larr; Admin Dashboard
         </a>
     </nav>
@@ -438,7 +438,7 @@
 
             <!-- Search and filters -->
             <form method="GET"
-                  action="{% url 'admin_users' %}"
+                  action="{% url 'accounts:admin_dashboard:users' %}"
                   class="filters">
 
                 <input
@@ -496,7 +496,7 @@
                 </button>
 
                 {% if query or selected_role or selected_status %}
-                    <a href="{% url 'admin_users' %}"
+                    <a href="{% url 'accounts:admin_dashboard:users' %}"
                        class="button button-secondary">
                         Clear
                     </a>
@@ -577,7 +577,7 @@
 
                                 <td>
                                     <a
-                                        href="{% url 'admin_user_detail' user.id %}"
+                                        href="{% url 'accounts:admin_dashboard:user_detail' user.id %}"
                                         class="view-link"
                                     >
                                         View Details

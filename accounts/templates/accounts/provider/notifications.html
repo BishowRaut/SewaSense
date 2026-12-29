@@ -1,0 +1,101 @@
+{% extends "accounts/provider/base.html" %}
+
+{% block title %}Notifications | SewaSense{% endblock %}
+
+{% block content %}
+<main class="provider-notifications">
+    <header class="notifications-heading">
+        <div>
+            <h2>Notifications</h2>
+            <p>{{ unread_count }} unread notification{{ unread_count|pluralize }}.</p>
+        </div>
+        {% if unread_count %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all">
+                <button class="mark-all-button" type="submit">Mark all as read</button>
+            </form>
+        {% endif %}
+    </header>
+
+    <section class="notification-list" aria-label="Provider notifications">
+        {% for notification in notifications %}
+            <article class="notification-card{% if not notification.is_read %} unread{% endif %}">
+                <div class="notification-copy">
+                    <span class="notification-type">{{ notification.get_notification_type_display }}</span>
+                    <p>{{ notification.message }}</p>
+                    <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"M j, Y · g:i A" }}</time>
+                    {% if notification.booking_id %}
+                        <div class="notification-links">
+                            {% if notification.notification_type == "message" %}
+                                <a href="{% url 'accounts:provider:messages' %}?booking_id={{ notification.booking_id }}">Open conversation</a>
+                            {% else %}
+                                <a href="{% url 'accounts:provider:booking_details' notification.booking_id %}">Open booking #{{ notification.booking_id }}</a>
+                            {% endif %}
+                            {% if notification.notification_type == "review" %}
+                                <a href="{% url 'accounts:provider:reviews' %}">View reviews</a>
+                            {% endif %}
+                        </div>
+                    {% elif notification.notification_type == "account" %}
+                        <a class="notification-action-link" href="{% url 'accounts:provider:settings' %}">Review account settings</a>
+                    {% endif %}
+                </div>
+                {% if not notification.is_read %}
+                    <form method="post" class="mark-read-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_read">
+                        <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                        <button class="mark-read-button" type="submit">Mark as read</button>
+                    </form>
+                {% else %}
+                    <span class="read-label">Read</span>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="notifications-empty">
+                <strong>No notifications yet</strong>
+                <p>Booking, message, review, payment, and account updates will appear here.</p>
+            </div>
+        {% endfor %}
+    </section>
+    {% if notification_page.paginator.num_pages > 1 %}
+        <nav class="notifications-pagination" aria-label="Notification pages">
+            {% if notification_page.has_previous %}
+                <a href="?page={{ notification_page.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span>Page {{ notification_page.number }} of {{ notification_page.paginator.num_pages }}</span>
+            {% if notification_page.has_next %}
+                <a href="?page={{ notification_page.next_page_number }}">Next</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</main>
+
+<style>
+    .provider-notifications { max-width: 1000px; margin: 0 auto; }
+    .notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .notifications-heading h2 { margin: 0 0 5px; color: #0B2E59; font-size: 21px; }
+    .notifications-heading p { margin: 0; color: #64748B; font-size: 11px; }
+    .mark-all-button, .mark-read-button { min-height: 34px; padding: 7px 11px; border: 1px solid #0D9488; border-radius: 7px; background: #fff; color: #0F766E; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .mark-all-button { background: #0D9488; color: #fff; }
+    .notification-list { display: grid; gap: 10px; }
+    .notification-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding: 16px; border: 1px solid #E2E8F0; border-radius: 10px; background: #fff; }
+    .notification-card.unread { border-left: 4px solid #0D9488; background: #FCFFFE; }
+    .notification-copy { display: grid; gap: 7px; min-width: 0; }
+    .notification-type { width: fit-content; padding: 4px 7px; border-radius: 999px; background: #F1F5F9; color: #475569; font-size: 9px; font-weight: 700; }
+    .notification-copy p { margin: 0; color: #334155; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .notification-copy time { color: #64748B; font-size: 10px; }
+    .notification-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .notification-links a, .notification-action-link { color: #0F766E; font-size: 10px; font-weight: 700; text-decoration: none; }
+    .read-label { color: #64748B; font-size: 10px; }
+    .notifications-empty { padding: 24px; border: 1px dashed #CBD5E1; border-radius: 10px; color: #64748B; text-align: center; font-size: 12px; }
+    .notifications-empty strong { color: #0B2E59; }
+    .notifications-empty p { margin-bottom: 0; }
+    .notifications-pagination { display: flex; justify-content: center; align-items: center; gap: 14px; padding-top: 15px; color: #64748B; font-size: 11px; }
+    .notifications-pagination a { color: #0F766E; font-weight: 700; text-decoration: none; }
+    @media (max-width: 600px) {
+        .notifications-heading { align-items: flex-start; flex-direction: column; }
+        .notification-card { flex-direction: column; }
+    }
+</style>
+{% endblock %}

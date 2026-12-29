@@ -286,11 +286,31 @@
         </div>
 
         <a
-            href="{% url 'service_list' %}"
+            href="{% url 'services:list' %}"
             class="nav-link"
         >
             Services
         </a>
+
+        {% if user.is_authenticated %}
+            {% if user.profile.role == "customer" %}
+                <a href="{% url 'accounts:customer:dashboard' %}" class="nav-link">
+                    Back to Dashboard
+                </a>
+            {% elif user.profile.role == "provider" %}
+                <a href="{% url 'accounts:provider:dashboard' %}" class="nav-link">
+                    Back to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:public:home' %}" class="nav-link">
+                    Home
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'accounts:public:home' %}" class="nav-link">
+                Home
+            </a>
+        {% endif %}
 
     </nav>
 
@@ -380,7 +400,7 @@
                         <!-- View Details -->
 
                         <a
-                            href="{% url 'service_detail' service.id %}"
+                            href="{% url 'services:detail' service.id %}"
                             class="details-button"
                         >
                             View Details

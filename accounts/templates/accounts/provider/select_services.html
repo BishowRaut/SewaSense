@@ -1,11 +1,11 @@
 
-{% extends "accounts/base.html" %}
+{% extends "accounts/provider/base.html" %}
 {% regroup services by category as category_groups %}
 
 {% block title %}Select Your Services | SewaSense{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 900px; margin: 40px auto; padding: 24px;">
+<div class="container" style="max-width: 900px; margin: 0 auto; padding: 0 0 24px;">
     <h1>Select Your Services</h1>
     <p>Choose the services you want to provide through SewaSense.</p>
 
@@ -43,7 +43,7 @@
     {% endfor %}
 
     <p style="margin-top: 20px;">
-        <a href="{% url 'provider_dashboard' %}">Back to Dashboard</a>
+        <a href="{% url 'accounts:provider:dashboard' %}">Back to Dashboard</a>
     </p>
 </div>
 
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             try {
                 const response = await fetch(
-                    "{% url 'provider_select_services' %}",
+                    "{% url 'accounts:provider:select_services' %}",
                     {
                         method: "POST",
                         headers: {

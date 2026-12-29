@@ -1,194 +1,1944 @@
-
-{% extends "base.html" %}
+{% extends "accounts/base.html" %}
 
 {% block title %}Book a Service | SewaSense{% endblock %}
 
 {% block content %}
+
 <style>
-    .booking-page {
-        max-width: 850px;
-        margin: 40px auto;
-        padding: 0 20px;
-        color: #102b4e;
+    @import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+
+    :root {
+        --booking-primary: #008577;
+        --booking-primary-dark: #006f64;
+        --booking-primary-light: #eaf8f5;
+        --booking-text: #172b4d;
+        --booking-muted: #64748b;
+        --booking-border: #e2e8f0;
+        --booking-white: #ffffff;
     }
 
-    .booking-card {
-        background: #fff;
-        border: 1px solid #dce5ef;
-        border-radius: 16px;
-        padding: 32px;
-        box-shadow: 0 8px 25px rgba(15, 42, 75, 0.06);
-    }
-
-    .booking-subtitle {
-        color: #64748b;
-        margin-bottom: 26px;
-        line-height: 1.6;
-    }
-
-    .booking-form label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .booking-form input,
-    .booking-form select,
-    .booking-form textarea {
+    .booking-page,
+    .booking-page * {
         box-sizing: border-box;
-        width: 100%;
-        padding: 12px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font: inherit;
-        margin-bottom: 20px;
-        background: #fff;
     }
 
-    .booking-form input:focus,
-    .booking-form select:focus,
-    .booking-form textarea:focus {
-        outline: 2px solid #b7ece5;
-        border-color: #009688;
-    }
-
-    .booking-service {
-        background: #f0fdfa;
-        border-radius: 10px;
-        padding: 18px;
-        margin-bottom: 24px;
-    }
-
-    .booking-button {
-        display: block;
-        width: 100%;
-        padding: 14px;
-        border: 0;
-        border-radius: 8px;
-        background: #009688;
-        color: white;
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .booking-button:hover {
-        background: #007f73;
+    .booking-page {
+        max-width: 1120px;
+        margin: 35px auto 60px;
+        padding: 0 22px;
+        color: var(--booking-text);
     }
 
     .booking-back {
-        display: inline-block;
-        margin-bottom: 20px;
-        color: #008f83;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 25px;
+        color: var(--booking-primary);
         text-decoration: none;
         font-weight: 600;
+        font-size: 14px;
     }
 
-    .booking-message {
-        padding: 12px 16px;
-        margin-bottom: 18px;
+    .booking-back:hover {
+        color: var(--booking-primary-dark);
+    }
+
+    .booking-header {
+        margin-bottom: 26px;
+    }
+
+    .booking-header h1 {
+        margin: 0 0 9px;
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+    }
+
+    .booking-header p {
+        margin: 0;
+        color: var(--booking-muted);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    /* Service card */
+
+    .service-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        padding: 25px;
+        margin-bottom: 27px;
+        background: var(--booking-white);
+        border: 1px solid var(--booking-border);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 42, 75, 0.035);
+    }
+
+    .service-details {
+        min-width: 0;
+    }
+
+    .service-category {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 5px 10px;
+        background: var(--booking-primary-light);
+        color: var(--booking-primary-dark);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .service-details h2 {
+        margin: 0 0 13px;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .service-details p {
+        margin: 7px 0;
+        color: var(--booking-muted);
+        font-size: 14px;
+    }
+
+    .service-details strong {
+        color: var(--booking-text);
+    }
+
+    .starting-price {
+        min-width: 190px;
+        padding-left: 28px;
+        border-left: 1px solid var(--booking-border);
+    }
+
+    .starting-price span {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--booking-muted);
+        font-size: 13px;
+    }
+
+    .starting-price h2 {
+        margin: 0;
+        color: var(--booking-primary);
+        font-size: 26px;
+        font-weight: 750;
+    }
+
+    /* Main layout */
+
+    .booking-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.85fr);
+        gap: 23px;
+        align-items: start;
+    }
+
+    .booking-main {
+        min-width: 0;
+    }
+
+    .form-section,
+    .summary-card {
+        margin-bottom: 17px;
+        padding: 24px;
+        background: var(--booking-white);
+        border: 1px solid var(--booking-border);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 42, 75, 0.035);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .section-number {
+        display: flex;
+        flex-shrink: 0;
+        justify-content: center;
+        align-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: var(--booking-primary-light);
+        color: var(--booking-primary);
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .section-heading h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .section-heading p {
+        margin: 4px 0 0;
+        color: var(--booking-muted);
+        font-size: 13px;
+    }
+
+    /* Form fields */
+
+    .booking-form label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--booking-text);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .booking-form input[type="text"],
+    .booking-form input[type="date"],
+    .booking-form input[type="number"],
+    .booking-form textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #d5dee8;
+        border-radius: 9px;
+        background: #fff;
+        color: var(--booking-text);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .booking-form input:focus,
+    .booking-form textarea:focus {
+        outline: none;
+        border-color: var(--booking-primary);
+        box-shadow: 0 0 0 3px rgba(0, 133, 119, 0.10);
+    }
+
+    .booking-form textarea {
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 19px;
+    }
+
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px;
+    }
+
+    .field-help {
+        display: block;
+        margin-top: 7px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* Booking type */
+
+    .booking-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 21px;
+    }
+
+    .booking-option {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 15px;
+        margin: 0 !important;
+        border: 1px solid var(--booking-border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .booking-option:has(input:checked) {
+        border-color: var(--booking-primary);
+        background: var(--booking-primary-light);
+    }
+
+    .booking-option input {
+        width: 16px;
+        height: 16px;
+        margin: 2px 0 0;
+        accent-color: var(--booking-primary);
+    }
+
+    .booking-option span {
+        line-height: 1.5;
+    }
+
+    .booking-option strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .booking-option small {
+        display: block;
+        margin-top: 3px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    /* Available time slots */
+
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .time-slot-button {
+        min-height: 42px;
+        padding: 9px 8px;
+        border: 1px solid var(--booking-border);
         border-radius: 8px;
+        background: #fff;
+        color: var(--booking-text);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .time-slot-button:hover {
+        border-color: var(--booking-primary);
+        color: var(--booking-primary-dark);
+        background: var(--booking-primary-light);
+    }
+
+    .time-slot-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    .time-slot-button:disabled:hover {
+        border-color: var(--booking-border);
+        color: inherit;
+        background: #fff;
+    }
+
+    .time-slot-button.selected {
+        border-color: var(--booking-primary);
+        background: var(--booking-primary);
+        color: #fff;
+    }
+
+    .time-slot-button:focus-visible {
+        outline: 3px solid rgba(0, 133, 119, 0.2);
+        outline-offset: 2px;
+    }
+
+    .slot-message {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 12px;
+        border: 1px dashed var(--booking-border);
+        border-radius: 8px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* Pricing */
+
+    .price-range {
+        padding: 17px;
+        margin-bottom: 20px;
+        background: var(--booking-primary-light);
+        border: 1px solid #d2eee7;
+        border-radius: 11px;
+    }
+
+    .price-range-title {
+        margin-bottom: 13px;
+        color: var(--booking-text);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .price-range-values {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .price-range-item span {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--booking-muted);
+        font-size: 12px;
+    }
+
+    .price-range-item strong {
+        color: var(--booking-primary-dark);
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .price-input {
+        display: flex;
+        align-items: stretch;
+        overflow: hidden;
+        border: 1px solid #d5dee8;
+        border-radius: 9px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .price-input:focus-within {
+        border-color: var(--booking-primary);
+        box-shadow: 0 0 0 3px rgba(0, 133, 119, 0.10);
+    }
+
+    .price-input span {
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        background: #f1f5f9;
+        border-right: 1px solid var(--booking-border);
+        color: var(--booking-muted);
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .price-input input {
+        flex: 1;
+        min-width: 0;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .price-help {
+        display: block;
+        margin-top: 9px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* Summary */
+
+    .summary-card {
+        position: sticky;
+        top: 22px;
+    }
+
+    .summary-card h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .summary-description {
+        margin: 0 0 17px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .summary-row span {
+        color: var(--booking-muted);
+        font-size: 13px;
+    }
+
+    .summary-row strong {
+        max-width: 60%;
+        color: var(--booking-text);
+        font-size: 13px;
+        font-weight: 650;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-note {
+        margin-top: 19px;
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid var(--booking-border);
+        border-radius: 10px;
+    }
+
+    .summary-note strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+    }
+
+    .summary-note p {
+        margin: 0;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* Messages */
+
+    .booking-message {
+        padding: 13px 15px;
+        margin-bottom: 16px;
         background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-radius: 9px;
         color: #9a3412;
+        font-size: 13px;
+    }
+
+    .location-search-row,
+    .location-picker-actions,
+    .location-dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .location-search-row input {
+        flex: 1;
+        min-width: 180px;
+        padding: 12px 14px;
+        border: 1px solid #d5dee8;
+        border-radius: 9px;
+        background: #fff;
+        color: var(--booking-text);
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .location-button {
+        min-height: 43px;
+        padding: 10px 15px;
+        border: 1px solid var(--booking-primary);
+        border-radius: 8px;
+        background: var(--booking-primary);
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .location-button:hover {
+        background: var(--booking-primary-dark);
+    }
+
+    .location-button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .location-button-secondary {
+        background: #fff;
+        color: var(--booking-primary-dark);
+    }
+
+    .location-button-secondary:hover {
+        background: var(--booking-primary-light);
+        color: var(--booking-primary-dark);
+    }
+
+    .location-search-results {
+        display: grid;
+        gap: 7px;
+        margin-top: 10px;
+    }
+
+    .location-result {
+        padding: 10px 12px;
+        border: 1px solid var(--booking-border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--booking-text);
+        font: inherit;
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .location-result:hover {
+        border-color: var(--booking-primary);
+        background: var(--booking-primary-light);
+    }
+
+    .location-selection-summary,
+    .location-picker-status {
+        margin-top: 10px;
+        color: var(--booking-muted);
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .location-picker-status:empty {
+        display: none;
+    }
+
+    .location-modal[hidden] {
+        display: none;
+    }
+
+    .location-modal {
+        position: fixed;
+        z-index: 10000;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.64);
+    }
+
+    .location-dialog {
+        width: min(920px, 100%);
+        max-height: 94vh;
+        overflow-y: auto;
+        padding: 20px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+    }
+
+    .location-dialog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .location-dialog-header h4 {
+        margin: 0;
+        color: var(--booking-text);
+        font-size: 18px;
+    }
+
+    .location-map {
+        height: min(58vh, 520px);
+        min-height: 300px;
+        margin-top: 12px;
+        border: 1px solid var(--booking-border);
+        border-radius: 10px;
+        z-index: 0;
+    }
+
+    .location-dialog-actions {
+        justify-content: flex-end;
+        margin-top: 14px;
+    }
+
+    .leaflet-container {
+        font-family: inherit;
+    }
+
+    /* Submit button */
+
+    .submit-button {
+        display: block;
+        width: 100%;
+        padding: 15px 20px;
+        margin-top: 5px;
+        border: none;
+        border-radius: 9px;
+        background: var(--booking-primary);
+        color: white;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .submit-button:hover {
+        background: var(--booking-primary-dark);
+    }
+
+    .submit-button:active {
+        transform: translateY(1px);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 850px) {
+        .booking-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-card {
+            position: static;
+        }
     }
 
     @media (max-width: 600px) {
-        .booking-card {
-            padding: 22px 18px;
+        .booking-page {
+            margin-top: 20px;
+            padding: 0 14px;
+        }
+
+        .booking-header h1 {
+            font-size: 25px;
+        }
+
+        .service-card {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 19px;
+        }
+
+        .starting-price {
+            width: 100%;
+            min-width: 0;
+            padding: 15px 0 0;
+            border-left: none;
+            border-top: 1px solid var(--booking-border);
+        }
+
+        .form-section,
+        .summary-card {
+            padding: 18px;
+        }
+
+        .form-row,
+        .booking-options {
+            grid-template-columns: 1fr;
+        }
+
+        .price-range-values {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .time-slots {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .location-modal {
+            padding: 0;
+        }
+
+        .location-dialog {
+            width: 100%;
+            max-height: 100dvh;
+            min-height: 100dvh;
+            padding: 16px;
+            border-radius: 0;
+        }
+
+        .location-map {
+            height: 48dvh;
+            min-height: 280px;
+        }
+
+        .location-button {
+            flex: 1 1 auto;
         }
     }
 </style>
 
+
 <div class="booking-page">
+
     <a class="booking-back"
-       href="{% url 'provider_list' service.id %}">
-        &larr; Back to providers
+       href="{% url 'services:providers' service.id %}">
+        &larr; Back to Providers
     </a>
 
-    <div class="booking-card">
+    <div class="booking-header">
         <h1>Book a Service</h1>
-
-        <p class="booking-subtitle">
-            Submit your booking request to your selected service provider.
+        <p>
+            Provide your booking details and send a request to your selected provider.
         </p>
+    </div>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="booking-message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
+    <!-- Selected service -->
 
-        <div class="booking-service">
-            <strong>Service:</strong> {{ service.name }}<br>
+    <div class="service-card">
 
-            <strong>Provider:</strong>
-            {% if provider.full_name %}
-                {{ provider.full_name }}
-            {% else %}
-                {{ provider.user.username }}
-            {% endif %}
+        <div class="service-details">
 
-            <br>
+            <span class="service-category">Selected Service</span>
 
-            <strong>Starting price:</strong>
-            NPR {{ service.starting_price|floatformat:2 }}
+            <h2>{{ service.name }}</h2>
+
+            <p>
+                <strong>Service Provider:</strong>
+
+                {% if provider.full_name %}
+                    {{ provider.full_name }}
+                {% else %}
+                    {{ provider.user.username }}
+                {% endif %}
+            </p>
+
         </div>
 
-        <form method="post"
-              class="booking-form"
-              action="{% url 'booking_form' service.id provider.id %}">
+        <div class="starting-price">
+            <span>Starting Price</span>
+            <h2>NPR {{ base_price|floatformat:2 }}</h2>
+        </div>
 
-            {% csrf_token %}
-
-            <label for="booking_type">Booking type</label>
-            <select id="booking_type" name="booking_type" required>
-                <option value="normal">Normal service</option>
-
-                {% if provider.is_online and provider.urgent_service_enabled %}
-                    <option value="urgent">Urgent service</option>
-                {% endif %}
-            </select>
-
-            <label for="booking_date">Preferred date</label>
-            <input
-                type="date"
-                id="booking_date"
-                name="booking_date"
-                min="{% now 'Y-m-d' %}"
-                required
-            >
-
-            <label for="booking_time">Preferred time</label>
-            <input
-                type="time"
-                id="booking_time"
-                name="booking_time"
-                required
-            >
-
-            <label for="address">Service address</label>
-            <textarea
-                id="address"
-                name="address"
-                rows="3"
-                placeholder="Enter the complete address where the service is needed"
-                required
-            ></textarea>
-
-            <label for="notes">Additional details (optional)</label>
-            <textarea
-                id="notes"
-                name="notes"
-                rows="3"
-                placeholder="Describe the problem or any special instructions"
-            ></textarea>
-
-            <button type="submit" class="booking-button">
-                Submit Booking Request
-            </button>
-        </form>
     </div>
+
+
+    <div class="booking-layout">
+
+        <div class="booking-main">
+
+            <!-- Django messages -->
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="booking-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <form method="post"
+                  class="booking-form"
+                  action="{% url 'services:booking_form' service.id provider.id %}">
+
+                {% csrf_token %}
+
+                <!-- Section 1: Booking details -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">01</span>
+                        <div>
+                            <h3>Booking Details</h3>
+                            <p>Select your preferred service type and schedule.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Booking Type</label>
+
+                        <div class="booking-options">
+
+                            <label class="booking-option">
+                                <input
+                                    type="radio"
+                                    name="booking_type"
+                                    value="normal"
+                                    checked
+                                >
+
+                                <span>
+                                    <strong>Normal Service</strong>
+                                    <small>Standard scheduled booking</small>
+                                </span>
+                            </label>
+
+                            {% if provider.is_online and provider.urgent_service_enabled %}
+
+                                <label class="booking-option">
+                                    <input
+                                        type="radio"
+                                        name="booking_type"
+                                        value="urgent"
+                                    >
+
+                                    <span>
+                                        <strong>Urgent Service</strong>
+                                        <small>Request priority assistance</small>
+                                    </span>
+                                </label>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="booking_date">
+                                Preferred Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="booking_date"
+                                name="booking_date"
+                                min="{% now 'Y-m-d' %}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Preferred Time</label>
+
+                            <!-- Actual selected time submitted to Django -->
+
+                            <input
+                                type="hidden"
+                                id="booking_time"
+                                name="booking_time"
+                                required
+                            >
+
+                            <!-- Dynamic time slots -->
+
+                            <div
+                                id="time-slots"
+                                class="time-slots"
+                                data-slots-url="{% url 'services:available_time_slots' provider.id %}"
+                                data-service-id="{{ service.id }}"
+                                aria-live="polite"
+                            >
+
+                                <p class="slot-message">
+                                    Select a date first to view available time slots.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Section 2: Service location -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">02</span>
+                        <div>
+                            <h3>Service Location</h3>
+                            <p>Where should the provider deliver the service?</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="address">
+                            Complete Service Address
+                        </label>
+
+                        <textarea
+                            id="address"
+                            name="address"
+                            rows="3"
+                            maxlength="255"
+                            placeholder="Enter your complete address, area, street or nearby landmark..."
+                            required
+                        >{{ submitted_address }}</textarea>
+
+                        <small class="field-help">
+                            Confirm a map location, then add apartment, floor or landmark details here.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group" id="location-picker"
+                         data-search-url="{% url 'services:location_search' %}"
+                         data-reverse-url="{% url 'services:location_reverse' %}">
+
+                        <label for="location-search-query">
+                            Search Address
+                        </label>
+
+                        <div class="location-search-row">
+                            <input
+                                type="search"
+                                id="location-search-query"
+                                maxlength="200"
+                                placeholder="Search a street, area or landmark"
+                                autocomplete="street-address"
+                            >
+                            <button
+                                type="button"
+                                class="location-button"
+                                id="location-search-button"
+                            >
+                                Search
+                            </button>
+                        </div>
+
+                        <div
+                            id="location-search-results"
+                            class="location-search-results"
+                            aria-live="polite"
+                        ></div>
+
+                        <div class="location-picker-actions">
+                            <button
+                                type="button"
+                                class="location-button location-button-secondary"
+                                id="open-location-map"
+                            >
+                                Choose on Map
+                            </button>
+                            <button
+                                type="button"
+                                class="location-button location-button-secondary"
+                                id="use-current-location"
+                            >
+                                Use My Current Location
+                            </button>
+                        </div>
+
+                        <div
+                            id="selected-location-summary"
+                            class="location-selection-summary"
+                            aria-live="polite"
+                        >
+                            {% if submitted_latitude and submitted_longitude %}
+                                Confirmed location: {{ submitted_address }}
+                            {% else %}
+                                No map location confirmed yet.
+                            {% endif %}
+                        </div>
+
+                        <p
+                            id="location-picker-status"
+                            class="location-picker-status"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                        <input
+                            type="hidden"
+                            id="service-latitude"
+                            name="service_latitude"
+                            value="{{ submitted_latitude }}"
+                        >
+                        <input
+                            type="hidden"
+                            id="service-longitude"
+                            name="service_longitude"
+                            value="{{ submitted_longitude }}"
+                        >
+
+                        <div
+                            id="location-map-modal"
+                            class="location-modal"
+                            hidden
+                        >
+                            <section
+                                class="location-dialog"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="location-dialog-title"
+                            >
+                                <div class="location-dialog-header">
+                                    <h4 id="location-dialog-title">
+                                        Choose Service Location
+                                    </h4>
+                                    <button
+                                        type="button"
+                                        class="location-button location-button-secondary"
+                                        id="close-location-map"
+                                        aria-label="Close map"
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+
+                                <p class="field-help">
+                                    Tap the map or drag the marker to the service location.
+                                </p>
+
+                                <div
+                                    id="service-location-map"
+                                    class="location-map"
+                                    aria-label="Map for choosing service location"
+                                ></div>
+
+                                <p
+                                    id="location-candidate-address"
+                                    class="location-selection-summary"
+                                    aria-live="polite"
+                                >
+                                    Choose a point to look up its address.
+                                </p>
+
+                                <p
+                                    id="location-map-status"
+                                    class="location-picker-status"
+                                    role="status"
+                                    aria-live="polite"
+                                ></p>
+
+                                <div class="location-dialog-actions">
+                                    <button
+                                        type="button"
+                                        class="location-button location-button-secondary"
+                                        id="cancel-location-selection"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="location-button"
+                                        id="confirm-location"
+                                        disabled
+                                    >
+                                        Confirm Location
+                                    </button>
+                                </div>
+                            </section>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Section 3: Price offer -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">03</span>
+                        <div>
+                            <h3>Price Offer</h3>
+                            <p>Review the price and submit your offer.</p>
+                        </div>
+                    </div>
+
+                    <div class="price-range">
+
+                        <div class="price-range-title">
+                            Available Price Range
+                        </div>
+
+                        <div class="price-range-values">
+
+                            <div class="price-range-item">
+                                <span>Minimum Price</span>
+                                <strong>
+                                    NPR {{ min_allowed_price|floatformat:2 }}
+                                </strong>
+                            </div>
+
+                            <div class="price-range-item">
+                                <span>Maximum Price</span>
+                                <strong>
+                                    NPR {{ max_allowed_price|floatformat:2 }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="offered_price">
+                            Your Price Offer
+                        </label>
+
+                        <div class="price-input">
+
+                            <span>NPR</span>
+
+                            <input
+                                type="number"
+                                id="offered_price"
+                                name="offered_price"
+                                min="{{ min_allowed_price }}"
+                                max="{{ max_allowed_price }}"
+                                step="0.01"
+                                value="{{ base_price }}"
+                                required
+                            >
+
+                        </div>
+
+                        <small class="price-help">
+                            You can adjust your offer within the available price range.
+                            The provider may accept, reject or suggest another price.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Section 4: Additional information -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">04</span>
+                        <div>
+                            <h3>Additional Information</h3>
+                            <p>Tell the provider more about your requirements.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="notes">
+                            Description or Special Instructions
+                            <span style="color: #94a3b8; font-weight: 400;">
+                                (Optional)
+                            </span>
+                        </label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            rows="4"
+                            maxlength="300"
+                            placeholder="Describe the issue, required work or any special instructions..."
+                        ></textarea>
+
+                        <small class="field-help">
+                            Maximum 300 characters.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="submit-button">
+                    Submit Booking Request
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Booking summary -->
+
+        <aside class="summary-card">
+
+            <h2>Booking Summary</h2>
+
+            <p class="summary-description">
+                Review your selected service and pricing details.
+            </p>
+
+            <div class="summary-row">
+                <span>Service</span>
+                <strong>{{ service.name }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Provider</span>
+                <strong>
+                    {% if provider.full_name %}
+                        {{ provider.full_name }}
+                    {% else %}
+                        {{ provider.user.username }}
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Starting Price</span>
+                <strong>
+                    NPR {{ base_price|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Minimum Price</span>
+                <strong>
+                    NPR {{ min_allowed_price|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Maximum Price</span>
+                <strong>
+                    NPR {{ max_allowed_price|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="summary-note">
+                <strong>Before You Submit</strong>
+                <p>
+                    Your booking request and price offer will be sent to the selected provider.
+                    Your booking will proceed after the required confirmation.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
 </div>
+
+
+<!-- JavaScript: Load available time slots -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dateInput = document.getElementById("booking_date");
+    const timeInput = document.getElementById("booking_time");
+    const slotsContainer = document.getElementById("time-slots");
+
+    if (!dateInput || !timeInput || !slotsContainer) {
+        return;
+    }
+
+    const slotsUrl = slotsContainer.dataset.slotsUrl;
+    const serviceId = slotsContainer.dataset.serviceId;
+
+    let requestNumber = 0;
+
+
+    function showMessage(message) {
+
+        slotsContainer.replaceChildren();
+
+        const paragraph = document.createElement("p");
+
+        paragraph.className = "slot-message";
+        paragraph.textContent = message;
+
+        slotsContainer.appendChild(paragraph);
+    }
+
+
+    function formatTime(value) {
+
+        const parts = value.split(":");
+
+        const hour = Number(parts[0]);
+        const minute = parts[1];
+
+        const period = hour >= 12 ? "PM" : "AM";
+
+        const displayHour = hour % 12 || 12;
+
+        return `${displayHour}:${minute} ${period}`;
+    }
+
+
+    async function loadAvailableSlots() {
+
+        const currentRequest = ++requestNumber;
+
+        timeInput.value = "";
+
+        showMessage("Loading available time slots...");
+
+
+        if (!dateInput.value) {
+
+            showMessage(
+                "Select a date first to view available time slots."
+            );
+
+            return;
+        }
+
+
+        try {
+
+            const response = await fetch(
+                `${slotsUrl}?date=${encodeURIComponent(dateInput.value)}`
+                    + `&service_id=${encodeURIComponent(serviceId)}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+
+            const data = await response.json();
+
+
+            // Ignore an older response if another date was selected.
+
+            if (currentRequest !== requestNumber) {
+                return;
+            }
+
+
+            if (!response.ok) {
+
+                showMessage(
+                    data.error || "Unable to load available time slots."
+                );
+
+                return;
+            }
+
+
+            const availableSlots = Array.isArray(data.slots)
+                ? data.slots
+                : [];
+            const unavailableSlots = Array.isArray(data.unavailable_slots)
+                ? data.unavailable_slots
+                : [];
+            const slotStates = new Map();
+
+            availableSlots.forEach(function (slot) {
+                slotStates.set(slot, false);
+            });
+            unavailableSlots.forEach(function (slot) {
+                slotStates.set(slot, true);
+            });
+
+            if (slotStates.size === 0) {
+
+                showMessage(
+                    data.message || "No available time slots for this date."
+                );
+
+                return;
+            }
+
+
+            slotsContainer.replaceChildren();
+
+
+            Array.from(slotStates.entries())
+                .sort(function (first, second) {
+                    return first[0].localeCompare(second[0]);
+                })
+                .forEach(function (entry) {
+
+                    const slot = entry[0];
+                    const isUnavailable = entry[1];
+                    const button = document.createElement("button");
+
+                    button.type = "button";
+
+                    button.className = "time-slot-button";
+
+                    button.textContent = formatTime(slot);
+
+                    button.setAttribute("aria-pressed", "false");
+                    button.disabled = isUnavailable;
+
+                    if (isUnavailable) {
+                        button.setAttribute(
+                            "aria-label",
+                            `${formatTime(slot)} unavailable`
+                        );
+                        button.title = "Conflicts with an existing booking.";
+                    } else {
+                        button.addEventListener("click", function () {
+
+                            timeInput.value = slot;
+
+
+                            slotsContainer
+                                .querySelectorAll(".time-slot-button")
+                                .forEach(function (item) {
+
+                                    item.classList.remove("selected");
+
+                                    item.setAttribute(
+                                        "aria-pressed",
+                                        "false"
+                                    );
+
+                                });
+
+
+                            button.classList.add("selected");
+
+                            button.setAttribute(
+                                "aria-pressed",
+                                "true"
+                            );
+
+                        });
+                    }
+
+                    slotsContainer.appendChild(button);
+                });
+
+            if (availableSlots.length === 0) {
+                const paragraph = document.createElement("p");
+                paragraph.className = "slot-message";
+                paragraph.textContent = data.message || "No available time.";
+                slotsContainer.appendChild(paragraph);
+            }
+
+
+        } catch (error) {
+
+            if (currentRequest === requestNumber) {
+
+                showMessage(
+                    "Could not load time slots. Please refresh the page and try again."
+                );
+
+            }
+
+            console.error(
+                "Available time slots error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // Load slots whenever customer changes date.
+
+    dateInput.addEventListener(
+        "change",
+        loadAvailableSlots
+    );
+
+
+    // Load slots if date already has a value.
+
+    if (dateInput.value) {
+        loadAvailableSlots();
+    }
+
+
+    // Prevent submission without selecting a time slot.
+
+    const bookingForm = dateInput.closest("form");
+
+    if (bookingForm) {
+
+        bookingForm.addEventListener("submit", function (event) {
+
+            if (!timeInput.value) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please select an available time slot."
+                );
+
+            }
+
+        });
+
+    }
+
+});
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const picker = document.getElementById("location-picker");
+    const addressInput = document.getElementById("address");
+    const latitudeInput = document.getElementById("service-latitude");
+    const longitudeInput = document.getElementById("service-longitude");
+    const searchInput = document.getElementById("location-search-query");
+    const searchButton = document.getElementById("location-search-button");
+    const searchResults = document.getElementById("location-search-results");
+    const openMapButton = document.getElementById("open-location-map");
+    const currentLocationButton = document.getElementById("use-current-location");
+    const mapModal = document.getElementById("location-map-modal");
+    const mapElement = document.getElementById("service-location-map");
+    const candidateAddress = document.getElementById("location-candidate-address");
+    const selectedSummary = document.getElementById("selected-location-summary");
+    const status = document.getElementById("location-picker-status");
+    const mapStatus = document.getElementById("location-map-status");
+    const confirmButton = document.getElementById("confirm-location");
+    const closeButton = document.getElementById("close-location-map");
+    const cancelButton = document.getElementById("cancel-location-selection");
+
+    if (!picker || !addressInput || !latitudeInput || !longitudeInput) {
+        return;
+    }
+
+    const searchUrl = picker.dataset.searchUrl;
+    const reverseUrl = picker.dataset.reverseUrl;
+    const form = addressInput.closest("form");
+    let map = null;
+    let marker = null;
+    let pendingLocation = null;
+    let reverseTimer = null;
+    let reverseRequestNumber = 0;
+    let geolocationRequestInProgress = false;
+
+    function setStatus(message) {
+        status.textContent = message;
+        mapStatus.textContent = message;
+    }
+
+    function validCoordinates(latitude, longitude) {
+        return Number.isFinite(latitude)
+            && Number.isFinite(longitude)
+            && latitude >= -90
+            && latitude <= 90
+            && longitude >= -180
+            && longitude <= 180;
+    }
+
+    function savedCoordinates() {
+        if (!latitudeInput.value.trim() || !longitudeInput.value.trim()) {
+            return null;
+        }
+        const latitude = Number(latitudeInput.value);
+        const longitude = Number(longitudeInput.value);
+        return validCoordinates(latitude, longitude)
+            ? {latitude: latitude, longitude: longitude}
+            : null;
+    }
+
+    function ensureMap() {
+        if (typeof L === "undefined") {
+            mapElement.textContent = "The map could not be loaded. Please try again.";
+            setStatus("The map service is unavailable. Please refresh the page.");
+            return false;
+        }
+
+        if (map) {
+            return true;
+        }
+
+        map = L.map(mapElement).setView([27.7172, 85.3240], 12);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        map.on("click", function (event) {
+            selectPoint(event.latlng.lat, event.latlng.lng);
+        });
+        return true;
+    }
+
+    function showMarker(latitude, longitude) {
+        const point = [latitude, longitude];
+        if (!marker) {
+            marker = L.marker(point, {draggable: true}).addTo(map);
+            marker.on("dragend", function () {
+                const position = marker.getLatLng();
+                selectPoint(position.lat, position.lng);
+            });
+        } else {
+            marker.setLatLng(point);
+        }
+        map.setView(point, Math.max(map.getZoom(), 16));
+    }
+
+    function setPendingLocation(latitude, longitude, address) {
+        if (!validCoordinates(latitude, longitude)) {
+            pendingLocation = null;
+            confirmButton.disabled = true;
+            candidateAddress.textContent = "That location has invalid coordinates.";
+            return false;
+        }
+
+        pendingLocation = {
+            latitude: latitude,
+            longitude: longitude,
+            address: address || ""
+        };
+        showMarker(latitude, longitude);
+        candidateAddress.textContent = pendingLocation.address
+            || "Finding the address for this point...";
+        confirmButton.disabled = !pendingLocation.address;
+        return true;
+    }
+
+    function openMap() {
+        mapModal.hidden = false;
+        if (!ensureMap()) {
+            return false;
+        }
+
+        const saved = savedCoordinates();
+        if (!pendingLocation && saved) {
+            pendingLocation = {
+                latitude: saved.latitude,
+                longitude: saved.longitude,
+                address: addressInput.value.trim()
+            };
+        }
+
+        if (pendingLocation) {
+            showMarker(pendingLocation.latitude, pendingLocation.longitude);
+            candidateAddress.textContent = pendingLocation.address
+                || "Finding the address for this point...";
+            confirmButton.disabled = !pendingLocation.address;
+        }
+
+        window.setTimeout(function () {
+            map.invalidateSize();
+        }, 100);
+        return true;
+    }
+
+    function cancelMapSelection() {
+        window.clearTimeout(reverseTimer);
+        reverseRequestNumber += 1;
+        pendingLocation = null;
+        if (marker && map) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        const saved = savedCoordinates();
+        if (saved) {
+            pendingLocation = {
+                latitude: saved.latitude,
+                longitude: saved.longitude,
+                address: addressInput.value.trim()
+            };
+            if (ensureMap()) {
+                showMarker(saved.latitude, saved.longitude);
+            }
+        }
+
+        mapModal.hidden = true;
+    }
+
+    function selectPoint(latitude, longitude) {
+        if (!setPendingLocation(latitude, longitude, "")) {
+            return;
+        }
+
+        const requestNumber = ++reverseRequestNumber;
+        window.clearTimeout(reverseTimer);
+        confirmButton.disabled = true;
+        reverseTimer = window.setTimeout(async function () {
+            candidateAddress.textContent = "Looking up the selected address...";
+            try {
+                const response = await fetch(
+                    `${reverseUrl}?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+                    {headers: {"X-Requested-With": "XMLHttpRequest"}}
+                );
+                const data = await response.json();
+                if (requestNumber !== reverseRequestNumber) {
+                    return;
+                }
+                if (!response.ok || !data.address) {
+                    throw new Error(data.error || "No address found.");
+                }
+
+                pendingLocation.address = data.address;
+                candidateAddress.textContent = data.address;
+                confirmButton.disabled = false;
+            } catch (error) {
+                if (requestNumber === reverseRequestNumber) {
+                    candidateAddress.textContent =
+                        "Could not find an address. Try another point or search for an address.";
+                    setStatus("Address lookup failed. You can try another map point.");
+                }
+            }
+        }, 1100);
+    }
+
+    searchButton.addEventListener("click", async function () {
+        const query = searchInput.value.trim();
+        searchResults.replaceChildren();
+        setStatus("");
+        if (query.length < 3) {
+            setStatus("Enter at least 3 characters to search for an address.");
+            return;
+        }
+
+        searchButton.disabled = true;
+        setStatus("Searching addresses...");
+        try {
+            const response = await fetch(
+                `${searchUrl}?q=${encodeURIComponent(query)}`,
+                {headers: {"X-Requested-With": "XMLHttpRequest"}}
+            );
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Address search failed.");
+            }
+            if (!data.results.length) {
+                setStatus("No matching addresses found. Try a nearby street or landmark.");
+                return;
+            }
+
+            data.results.forEach(function (location) {
+                const resultButton = document.createElement("button");
+                resultButton.type = "button";
+                resultButton.className = "location-result";
+                resultButton.textContent = location.address;
+                resultButton.addEventListener("click", function () {
+                    searchResults.replaceChildren();
+                    setStatus("");
+                    openMap();
+                    if (ensureMap()) {
+                        setPendingLocation(
+                            Number(location.latitude),
+                            Number(location.longitude),
+                            location.address
+                        );
+                    }
+                });
+                searchResults.appendChild(resultButton);
+            });
+            setStatus("Choose a search result to place it on the map.");
+        } catch (error) {
+            setStatus(error.message || "Address search is temporarily unavailable.");
+        } finally {
+            searchButton.disabled = false;
+        }
+    });
+
+    searchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchButton.click();
+        }
+    });
+
+    openMapButton.addEventListener("click", function () {
+        setStatus("");
+        openMap();
+    });
+
+    currentLocationButton.addEventListener("click", function () {
+        if (geolocationRequestInProgress) {
+            return;
+        }
+
+        setStatus("");
+        if (!openMap()) {
+            return;
+        }
+        if (!navigator.geolocation) {
+            setStatus(
+                "Location access is not available in this browser. "
+                + "Close the map to search for an address, or choose a point here."
+            );
+            return;
+        }
+
+        geolocationRequestInProgress = true;
+        currentLocationButton.disabled = true;
+        const originalButtonText = currentLocationButton.textContent.trim();
+        currentLocationButton.textContent = "Locating...";
+        setStatus("Requesting your current location...");
+
+        Promise.resolve()
+            .then(function () {
+                return new Promise(function (resolve, reject) {
+                    navigator.geolocation.getCurrentPosition(
+                        resolve,
+                        reject,
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 60000
+                        }
+                    );
+                });
+            })
+            .then(function (position) {
+                selectPoint(
+                    position.coords.latitude,
+                    position.coords.longitude
+                );
+                setStatus(
+                    "Location found. Review the address and confirm it on the map."
+                );
+            })
+            .catch(function (error) {
+                if (error && error.code === 1) {
+                    setStatus(
+                        "Location permission was denied. Allow location access "
+                        + "to retry, close the map to search, or choose a point here."
+                    );
+                } else if (error && error.code === 2) {
+                    setStatus(
+                        "Your location is unavailable. Check device location "
+                        + "services, retry, close the map to search, or choose a point here."
+                    );
+                } else if (error && error.code === 3) {
+                    setStatus(
+                        "Finding your location timed out. Please retry or "
+                        + "close the map to search, or choose a point here."
+                    );
+                } else {
+                    setStatus(
+                        "Could not get your location. Please retry, search for "
+                        + "an address after closing the map, or choose a point here."
+                    );
+                }
+            })
+            .finally(function () {
+                geolocationRequestInProgress = false;
+                currentLocationButton.disabled = false;
+                currentLocationButton.textContent = originalButtonText;
+            });
+    });
+
+    confirmButton.addEventListener("click", function () {
+        if (!pendingLocation || !pendingLocation.address) {
+            return;
+        }
+
+        latitudeInput.value = pendingLocation.latitude.toFixed(6);
+        longitudeInput.value = pendingLocation.longitude.toFixed(6);
+        addressInput.value = pendingLocation.address;
+        selectedSummary.textContent =
+            `Confirmed location: ${pendingLocation.address}`;
+        setStatus("");
+        mapModal.hidden = true;
+    });
+
+    closeButton.addEventListener("click", cancelMapSelection);
+    cancelButton.addEventListener("click", cancelMapSelection);
+    mapModal.addEventListener("click", function (event) {
+        if (event.target === mapModal) {
+            cancelMapSelection();
+        }
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !mapModal.hidden) {
+            cancelMapSelection();
+        }
+    });
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            if (
+                !latitudeInput.value
+                || !longitudeInput.value
+                || !addressInput.value.trim()
+            ) {
+                event.preventDefault();
+                setStatus("Choose and confirm a service location before submitting.");
+                picker.scrollIntoView({behavior: "smooth", block: "center"});
+            }
+        });
+    }
+});
+</script>
+
 {% endblock %}

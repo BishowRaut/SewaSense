@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -33,7 +35,7 @@ class Service(models.Model):
 
     category = models.ForeignKey(
         ServiceCategory,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='services'
     )
 
@@ -106,6 +108,17 @@ class ProviderService(models.Model):
         help_text="Maximum estimated price for this service."
     )
 
+    duration_minutes = models.PositiveSmallIntegerField(
+        default=60,
+        validators=[MinValueValidator(1)],
+        help_text="Service duration in minutes."
+    )
+
+    preparation_buffer_minutes = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="Extra minutes to reserve after the service."
+    )
+
     is_active = models.BooleanField(
         default=True
     )
@@ -153,6 +166,16 @@ class ProviderAvailability(models.Model):
 
     end_time = models.TimeField()
 
+    break_start_time = models.TimeField(
+        blank=True,
+        null=True,
+    )
+
+    break_end_time = models.TimeField(
+        blank=True,
+        null=True,
+    )
+
     is_available = models.BooleanField(
         default=True
     )
@@ -162,8 +185,80 @@ class ProviderAvailability(models.Model):
             models.UniqueConstraint(
                 fields=['provider', 'day_of_week'],
                 name='unique_provider_day'
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(start_time__lt=models.F("end_time")),
+                name="valid_provider_availability_hours",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        break_start_time__isnull=True,
+                        break_end_time__isnull=True,
+                    )
+                    | models.Q(
+                        break_start_time__isnull=False,
+                        break_end_time__isnull=False,
+                        break_start_time__gte=models.F("start_time"),
+                        break_start_time__lt=models.F("break_end_time"),
+                        break_end_time__lte=models.F("end_time"),
+                    )
+                ),
+                name="valid_provider_availability_break",
+            ),
         ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.start_time and self.end_time and self.start_time >= self.end_time:
+            errors["end_time"] = "Closing time must be later than start time."
+        if (self.break_start_time is None) != (self.break_end_time is None):
+            errors["break_end_time"] = "Enter both break start and end times."
+        elif self.break_start_time and self.break_end_time:
+            if self.break_start_time >= self.break_end_time:
+                errors["break_end_time"] = "Break end must follow break start."
+            elif (
+                self.start_time
+                and self.end_time
+                and not (
+                    self.start_time
+                    <= self.break_start_time
+                    < self.break_end_time
+                    <= self.end_time
+                )
+            ):
+                errors["break_start_time"] = (
+                    "Break times must fall within working hours."
+                )
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return f"{self.provider.full_name} - {self.get_day_of_week_display()}"
+
+
+class ProviderUnavailableDate(models.Model):
+    provider = models.ForeignKey(
+        'accounts.Profile',
+        on_delete=models.CASCADE,
+        related_name='unavailable_dates',
+    )
+    date = models.DateField()
+    reason = models.CharField(
+        max_length=120,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("date", "id")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("provider", "date"),
+                name="unique_provider_unavailable_date",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.provider.full_name} unavailable on {self.date}"
